@@ -14,6 +14,15 @@ interface InsightsPageProps {
   onNavigate: (href: string) => void;
 }
 
+const INSIGHT_CATEGORIES = [
+  "Search Engine Optimisation",
+  "Technical SEO",
+  "Content Marketing",
+  "Digital Marketing",
+  "Social Media",
+  "Web & Technology",
+];
+
 function renderSafeMarkdown(content: string) {
   return content.split("\n").map((line, idx) => {
     const trimmed = line.trim();
@@ -151,7 +160,15 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
   });
 
   const categories = useMemo(
-    () => ["All", ...Array.from(new Set(posts.map((p) => p.category).filter(Boolean)))],
+    () => [
+      "All",
+      ...Array.from(
+        new Set([
+          ...INSIGHT_CATEGORIES,
+          ...posts.map((p) => p.category).filter(Boolean),
+        ])
+      ),
+    ],
     [posts]
   );
 
@@ -316,14 +333,16 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                 onNavigate={onNavigate}
                 items={[{ label: "Home", href: "/" }, { label: "Insights" }]}
               />
-              <p className="text-xs sm:text-sm font-medium text-[#2F5BFF] pt-1">Insights</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#2F5BFF] pt-1">
+                INSIGHTS &amp; KNOWLEDGE
+              </p>
               <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.07] text-[#0E1320]">
-                Explore Ideas.
+                Ideas That Inspire.
                 <br />
-                Discover What&apos;s Next.
+                Insights That Drive Growth.
               </h1>
               <p className="font-sans text-base text-[#4D5A72] leading-[1.65] max-w-lg">
-                Stay informed with practical insights, industry perspectives and actionable knowledge across SEO, digital marketing, content strategy and the evolving digital landscape.
+                Explore expert perspectives, practical guides and the latest insights across SEO, digital marketing, content strategy and technology. Discover useful ideas to stay informed, make smarter decisions and grow your digital presence.
               </p>
               <div className="pt-2">
                 <a
@@ -336,7 +355,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                   }}
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#1F44D6] text-white font-sans font-semibold text-sm transition-colors"
                 >
-                  Explore Articles
+                  Explore Latest Articles
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </a>
               </div>
@@ -355,9 +374,19 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
         className="scroll-mt-20 bg-[#F6F8FC] text-[#0E1320] py-20 sm:py-24 border-b border-[#E1E6F0]"
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 space-y-10">
+          {/* Featured Section Heading */}
+          <div className="max-w-2xl space-y-2.5">
+            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em] leading-[1.15] text-[#0E1320]">
+              Explore Our Latest Insights.
+            </h2>
+            <p className="font-sans text-base text-[#4D5A72] leading-[1.65]">
+              Discover fresh ideas, actionable strategies and knowledge to help you stay ahead in the digital world.
+            </p>
+          </div>
+
           {/* Controls */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="relative w-full md:max-w-sm">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="relative w-full lg:max-w-sm shrink-0">
               <Search
                 className="w-4 h-4 text-[#64728A] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
@@ -372,24 +401,22 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
               />
             </div>
 
-            {categories.length > 1 && (
-              <div className="flex flex-wrap items-center gap-2">
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setActiveCategory(cat)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
-                      activeCategory === cat
-                        ? "bg-[#0E1320] text-white"
-                        : "bg-white text-[#4D5A72] border border-[#DCE2EE] hover:border-[#2F5BFF]/50 hover:text-[#0E1320]"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setActiveCategory(cat)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                    activeCategory === cat
+                      ? "bg-[#0E1320] text-white"
+                      : "bg-white text-[#4D5A72] border border-[#DCE2EE] hover:border-[#2F5BFF]/50 hover:text-[#0E1320]"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Content Grid */}
