@@ -51,6 +51,15 @@ function slugify(value: string) {
     .replace(/-+/g, "-");
 }
 
+const INSIGHT_CATEGORY_PRESETS = [
+  "Search Engine Optimisation",
+  "Technical SEO",
+  "Content Marketing",
+  "Digital Marketing",
+  "Social Media",
+  "Web & Technology",
+];
+
 function renderSafeMarkdownPreview(text: string) {
   const lines = text.split("\n");
   return lines.map((line, idx) => {
@@ -58,7 +67,7 @@ function renderSafeMarkdownPreview(text: string) {
     if (!trimmed) return <div key={idx} className="h-3" />;
     if (trimmed.startsWith("## ")) {
       return (
-        <h3 key={idx} className="font-display font-semibold text-lg text-[#F5F7FF] mt-4 mb-1.5">
+        <h3 key={idx} className="font-display font-semibold text-lg text-[#0E1320] mt-4 mb-1.5">
           {trimmed.slice(3)}
         </h3>
       );
@@ -67,7 +76,7 @@ function renderSafeMarkdownPreview(text: string) {
       return (
         <blockquote
           key={idx}
-          className="border-l-2 border-[#3D6BFF]/70 pl-3.5 py-1 italic text-[#B8C4DE] my-2"
+          className="border-l-2 border-[#2F5BFF] pl-3.5 py-1 italic text-[#364359] bg-[#F4F7FC] rounded-r my-2"
         >
           {trimmed.slice(2)}
         </blockquote>
@@ -75,13 +84,13 @@ function renderSafeMarkdownPreview(text: string) {
     }
     if (trimmed.startsWith("- ")) {
       return (
-        <li key={idx} className="ml-5 list-disc text-sm text-[#C3CCE0] leading-relaxed">
+        <li key={idx} className="ml-5 list-disc text-sm text-[#364359] leading-relaxed">
           {trimmed.slice(2)}
         </li>
       );
     }
     return (
-      <p key={idx} className="text-sm text-[#C3CCE0] leading-relaxed">
+      <p key={idx} className="text-sm text-[#364359] leading-relaxed">
         {trimmed}
       </p>
     );
@@ -765,11 +774,11 @@ function BlogManager() {
     if (isNew) {
       setBlogPosts((prev) => [normalized, ...prev]);
       logActivity(`Created blog post "${normalized.title}"`, "Blog Manager");
-      notify(normalized.status === "Published" ? "Blog post published to /blog" : "Blog draft saved to Firestore");
+      notify(normalized.status === "Published" ? "Blog post published to /insights" : "Blog draft saved to Firestore");
     } else {
       setBlogPosts((prev) => prev.map((b) => (b.id === normalized.id ? normalized : b)));
       logActivity(`Updated blog post "${normalized.title}"`, "Blog Manager");
-      notify(normalized.status === "Published" ? "Published post updated live" : "Blog post saved to Firestore");
+      notify(normalized.status === "Published" ? "Published post updated on /insights" : "Blog post saved to Firestore");
     }
     setEditing(null);
     setPreviewMode(false);
@@ -779,66 +788,76 @@ function BlogManager() {
     <>
       <PageHeader
         title="Blog Manager"
-        subtitle="Write, save, and publish SEO articles live to /blog via Firestore."
+        subtitle="Write, save, and publish articles directly to the public Insights page via Firestore."
         action={
-          <button
-            type="button"
-            onClick={() => {
-              setIsNew(true);
-              setPreviewMode(false);
-              setEditing({
-                id: `post-${Date.now()}`,
-                title: "",
-                slug: "",
-                category: "Technical SEO",
-                tags: "",
-                featuredImage: "",
-                content: "## Key Takeaways\n\nWrite your article content here...",
-                metaTitle: "",
-                metaDescription: "",
-                status: "Draft",
-                updatedAt: new Date().toISOString().slice(0, 10),
-              });
-            }}
-            className={BTN_PRIMARY}
-          >
-            <Plus className="w-4 h-4" /> New Post
-          </button>
+          <div className="flex items-center gap-2">
+            <a
+              href="/insights"
+              target="_blank"
+              rel="noreferrer"
+              className={BTN_SECONDARY}
+            >
+              <ExternalLink className="w-4 h-4" /> View Insights
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                setIsNew(true);
+                setPreviewMode(false);
+                setEditing({
+                  id: `post-${Date.now()}`,
+                  title: "",
+                  slug: "",
+                  category: INSIGHT_CATEGORY_PRESETS[0],
+                  tags: "",
+                  featuredImage: "",
+                  content: "## Key Takeaways\n\nWrite your article content here...",
+                  metaTitle: "",
+                  metaDescription: "",
+                  status: "Published",
+                  updatedAt: new Date().toISOString().slice(0, 10),
+                });
+              }}
+              className={BTN_PRIMARY}
+            >
+              <Plus className="w-4 h-4" /> New Post
+            </button>
+          </div>
         }
       />
-      <div className="rounded-xl border border-white/[0.08] bg-[#0A0F1D] overflow-hidden">
+      <div className="rounded-xl border border-[#DCE2EE] bg-white overflow-hidden shadow-[0_6px_24px_-16px_rgba(14,19,32,0.12)]">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-white/[0.07] bg-[#080C17] text-[11px] uppercase tracking-[0.06em] text-[#7D8AA8]">
-                <th className="py-3.5 px-5 font-medium">Article Title</th>
-                <th className="py-3.5 px-5 font-medium">Category</th>
-                <th className="py-3.5 px-5 font-medium">Updated</th>
-                <th className="py-3.5 px-5 font-medium">Status</th>
-                <th className="py-3.5 px-5 font-medium text-right">Actions</th>
+              <tr className="border-b border-[#E6EAF2] bg-[#F8FAFD] text-[11px] uppercase tracking-[0.06em] text-[#64728A]">
+                <th className="py-3.5 px-5 font-semibold">Article Title</th>
+                <th className="py-3.5 px-5 font-semibold">Category</th>
+                <th className="py-3.5 px-5 font-semibold">Updated</th>
+                <th className="py-3.5 px-5 font-semibold">Status</th>
+                <th className="py-3.5 px-5 font-semibold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06] text-sm">
+            <tbody className="divide-y divide-[#EEF1F7] text-sm">
               {filtered.map((post) => (
-                <tr key={post.id} className="hover:bg-white/[0.02] transition-colors">
+                <tr key={post.id} className="hover:bg-[#F8FAFD] transition-colors">
                   <td className="py-3.5 px-5">
-                    <p className="font-medium text-[#F5F7FF]">{post.title}</p>
+                    <p className="font-semibold text-[#0E1320]">{post.title}</p>
                     {post.status === "Published" ? (
                       <a
-                        href={`/blog/${post.slug}`}
+                        href={`/insights/${post.slug}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-mono text-[#7AA2FF] hover:underline mt-0.5"
+                        className="inline-flex items-center gap-1 text-xs font-mono text-[#2F5BFF] hover:underline mt-0.5"
                       >
-                        /blog/{post.slug}
+                        /insights/{post.slug}
                         <ExternalLink className="w-3 h-3" />
                       </a>
                     ) : (
-                      <p className="text-xs font-mono text-[#7D8AA8] mt-0.5">/blog/{post.slug}</p>
+                      <p className="text-xs font-mono text-[#7A87A0] mt-0.5">/insights/{post.slug}</p>
                     )}
                   </td>
-                  <td className="py-3.5 px-5 text-[#929DB8]">{post.category}</td>
-                  <td className="py-3.5 px-5 font-mono text-xs text-[#929DB8] tabular-nums">
+                  <td className="py-3.5 px-5 text-[#4D5A72]">{post.category}</td>
+                  <td className="py-3.5 px-5 font-mono text-xs text-[#64728A] tabular-nums">
                     {post.updatedAt}
                   </td>
                   <td className="py-3.5 px-5">
@@ -851,12 +870,12 @@ function BlogManager() {
                     <div className="inline-flex items-center gap-1">
                       {post.status === "Published" && (
                         <a
-                          href={`/blog/${post.slug}`}
+                          href={`/insights/${post.slug}`}
                           target="_blank"
                           rel="noreferrer"
                           title="Open live article"
                           aria-label={`Open live ${post.title}`}
-                          className="p-2 rounded-lg text-[#7AA2FF] hover:text-white hover:bg-white/[0.06]"
+                          className="p-2 rounded-lg text-[#2F5BFF] hover:bg-[#EEF2FF]"
                         >
                           <ExternalLink className="w-4 h-4" />
                         </a>
@@ -869,7 +888,7 @@ function BlogManager() {
                           setPreviewMode(false);
                           setEditing({ ...post });
                         }}
-                        className="p-2 rounded-lg text-[#929DB8] hover:text-white hover:bg-white/[0.06] cursor-pointer"
+                        className="p-2 rounded-lg text-[#526078] hover:text-[#0E1320] hover:bg-[#EEF1F7] cursor-pointer"
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
@@ -879,7 +898,7 @@ function BlogManager() {
                         onClick={() =>
                           requestConfirm({
                             title: "Delete Blog Post",
-                            description: `Remove "${post.title}" from this session's blog queue?`,
+                            description: `Permanently remove "${post.title}" from Firestore and the public Insights page?`,
                             onConfirm: () => {
                               setBlogPosts((prev) => prev.filter((b) => b.id !== post.id));
                               logActivity(`Deleted blog post "${post.title}"`, "Blog Manager");
@@ -887,7 +906,7 @@ function BlogManager() {
                             },
                           })
                         }
-                        className="p-2 rounded-lg text-[#929DB8] hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+                        className="p-2 rounded-lg text-[#526078] hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -903,6 +922,7 @@ function BlogManager() {
       <AdminModal
         isOpen={Boolean(editing)}
         title={isNew ? "Create Blog Post" : "Edit Blog Post"}
+        subtitle="Posts set to Published appear immediately on /insights."
         maxWidth="max-w-3xl"
         onClose={() => {
           setEditing(null);
@@ -926,10 +946,11 @@ function BlogManager() {
                     });
                   }}
                   className={INPUT_CLS}
+                  placeholder="e.g. Practical Technical SEO Checklist"
                 />
               </div>
               <div>
-                <label className={LABEL_CLS}>URL Slug</label>
+                <label className={LABEL_CLS}>URL Slug (/insights/...)</label>
                 <input
                   value={editing.slug}
                   onChange={(e) => setEditing({ ...editing, slug: slugify(e.target.value) })}
@@ -939,11 +960,28 @@ function BlogManager() {
               </div>
               <div>
                 <label className={LABEL_CLS}>Category</label>
-                <input
-                  value={editing.category}
-                  onChange={(e) => setEditing({ ...editing, category: e.target.value })}
+                <select
+                  value={
+                    INSIGHT_CATEGORY_PRESETS.includes(editing.category)
+                      ? editing.category
+                      : "__custom"
+                  }
+                  onChange={(e) => {
+                    if (e.target.value !== "__custom") {
+                      setEditing({ ...editing, category: e.target.value });
+                    }
+                  }}
                   className={INPUT_CLS}
-                />
+                >
+                  {INSIGHT_CATEGORY_PRESETS.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                  {!INSIGHT_CATEGORY_PRESETS.includes(editing.category) && (
+                    <option value="__custom">{editing.category || "Custom"}</option>
+                  )}
+                </select>
               </div>
               <div>
                 <label className={LABEL_CLS}>Status</label>
@@ -954,8 +992,8 @@ function BlogManager() {
                   }
                   className={INPUT_CLS}
                 >
-                  <option value="Draft">Draft</option>
-                  <option value="Published">Published</option>
+                  <option value="Draft">Draft (Hidden)</option>
+                  <option value="Published">Published (Live on /insights)</option>
                 </select>
               </div>
               <div>
@@ -964,22 +1002,22 @@ function BlogManager() {
                   value={editing.tags}
                   onChange={(e) => setEditing({ ...editing, tags: e.target.value })}
                   className={INPUT_CLS}
-                  placeholder="international seo, gsc, uk"
+                  placeholder="seo, checklist, indexing"
                 />
               </div>
               <div>
-                <label className={LABEL_CLS}>Featured Image</label>
+                <label className={LABEL_CLS}>Featured Image URL (optional)</label>
                 <input
                   value={editing.featuredImage}
                   onChange={(e) => setEditing({ ...editing, featuredImage: e.target.value })}
                   className={INPUT_CLS}
-                  placeholder="cover-image.jpg"
+                  placeholder="https://... or cover-image.jpg"
                 />
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/[0.1] bg-[#080C17] overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-white/[0.08] bg-[#0C1222]">
+            <div className="rounded-xl border border-[#D4DCEE] bg-white overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[#E6EAF2] bg-[#F8FAFD]">
                 <div className="flex items-center gap-1">
                   {[
                     { icon: Heading2, label: "Heading", fn: () => applyFormat("## ", "", "Section Heading") },
@@ -996,7 +1034,7 @@ function BlogManager() {
                       aria-label={tool.label}
                       onClick={tool.fn}
                       disabled={previewMode}
-                      className="p-1.5 rounded-md text-[#A5B1CA] hover:text-white hover:bg-white/[0.08] disabled:opacity-40 cursor-pointer"
+                      className="p-1.5 rounded-md text-[#526078] hover:text-[#0E1320] hover:bg-[#E6ECF5] disabled:opacity-40 cursor-pointer"
                     >
                       <tool.icon className="w-4 h-4" />
                     </button>
@@ -1005,14 +1043,14 @@ function BlogManager() {
                 <button
                   type="button"
                   onClick={() => setPreviewMode((v) => !v)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7AA2FF] hover:text-white px-2 py-1 rounded cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F5BFF] hover:text-[#1F44D6] px-2 py-1 rounded cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" />
                   {previewMode ? "Edit Markdown" : "Preview"}
                 </button>
               </div>
               {previewMode ? (
-                <div className="p-4 min-h-[200px] max-h-[300px] overflow-y-auto">
+                <div className="p-4 min-h-[200px] max-h-[300px] overflow-y-auto bg-white">
                   {renderSafeMarkdownPreview(editing.content)}
                 </div>
               ) : (
@@ -1021,12 +1059,12 @@ function BlogManager() {
                   rows={8}
                   value={editing.content}
                   onChange={(e) => setEditing({ ...editing, content: e.target.value })}
-                  className="w-full bg-transparent px-4 py-3 text-sm text-[#E2E8F0] focus:outline-none resize-y leading-relaxed"
+                  className="w-full bg-white px-4 py-3 text-sm text-[#0E1320] placeholder:text-[#8894AB] focus:outline-none resize-y leading-relaxed"
                 />
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/[0.06]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E6EAF2]">
               <div>
                 <label className={LABEL_CLS}>SEO Meta Title</label>
                 <input

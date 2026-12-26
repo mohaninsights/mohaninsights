@@ -8,7 +8,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#05070D] text-[#F5F7FF] flex">
+    <div className="admin-light min-h-screen bg-[#F4F6FB] text-[#0E1320] flex">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((prev) => !prev)}

@@ -35,14 +35,14 @@ class AdminErrorBoundary extends Component<BoundaryProps, BoundaryState> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#05070D] text-[#F5F7FF] flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-2xl border border-rose-500/30 bg-[#0B1020] p-8 text-center space-y-4">
-            <h1 className="font-display font-bold text-xl">Something went wrong</h1>
-            <p className="text-xs font-mono text-rose-300/90 break-words">{this.state.message}</p>
+        <div className="min-h-screen bg-[#F4F6FB] text-[#0E1320] flex items-center justify-center p-6">
+          <div className="max-w-md w-full rounded-2xl border border-rose-200 bg-white p-8 text-center space-y-4 shadow-sm">
+            <h1 className="font-display font-bold text-xl text-[#0E1320]">Something went wrong</h1>
+            <p className="text-xs font-mono text-rose-600 break-words">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-5 py-2.5 rounded-lg bg-[#3D6BFF] text-white text-sm font-semibold cursor-pointer"
+              className="px-5 py-2.5 rounded-lg bg-[#2F5BFF] hover:bg-[#1F44D6] text-white text-sm font-semibold cursor-pointer"
             >
               Reload Dashboard
             </button>

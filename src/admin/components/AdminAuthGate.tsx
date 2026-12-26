@@ -8,8 +8,8 @@ export default function AdminAuthGate({ children }: { children: ReactNode }) {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#05070D] text-[#9AA6C2] flex flex-col items-center justify-center gap-3 p-6">
-        <Loader2 className="w-6 h-6 text-[#3D6BFF] animate-spin" />
+      <div className="min-h-screen bg-[#F4F6FB] text-[#526078] flex flex-col items-center justify-center gap-3 p-6">
+        <Loader2 className="w-6 h-6 text-[#2F5BFF] animate-spin" />
         <p className="text-sm font-sans">Checking admin session...</p>
       </div>
     );
@@ -17,31 +17,31 @@ export default function AdminAuthGate({ children }: { children: ReactNode }) {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#05070D] text-[#F5F7FF] flex items-center justify-center p-5">
-        <div className="w-full max-w-md rounded-2xl border border-[#6E91FF]/20 bg-[#0B1020] p-8 space-y-6 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
+      <div className="min-h-screen bg-gradient-to-br from-[#F4F6FF] via-[#F7F9FC] to-[#E8EEFF] text-[#0E1320] flex items-center justify-center p-5">
+        <div className="w-full max-w-md rounded-2xl border border-[#DCE3F2] bg-white p-8 space-y-6 shadow-[0_24px_60px_-24px_rgba(32,56,140,0.2)]">
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#3D6BFF] to-[#7258FF] flex items-center justify-center font-display font-bold text-lg text-white">
+            <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2F5BFF] to-[#6C4EFF] flex items-center justify-center font-display font-bold text-lg text-white">
               M
             </span>
             <div>
-              <h1 className="font-display font-bold text-xl text-[#F5F7FF]">MohanInsights</h1>
-              <p className="text-xs text-[#8C98B5]">Agency Admin Workspace</p>
+              <h1 className="font-display font-bold text-xl text-[#0E1320]">MohanInsights</h1>
+              <p className="text-xs text-[#64728A]">Agency Admin Workspace</p>
             </div>
           </div>
 
-          <div className="space-y-2 border-t border-white/[0.07] pt-5">
-            <div className="inline-flex items-center gap-2 text-xs text-[#7AA2FF] font-medium">
+          <div className="space-y-2 border-t border-[#E6EAF2] pt-5">
+            <div className="inline-flex items-center gap-2 text-xs text-[#2F5BFF] font-medium">
               <ShieldCheck className="w-4 h-4" /> Protected by Firebase Auth &amp; Firestore Rules
             </div>
-            <p className="text-sm text-[#9AA6C2] leading-relaxed">
-              Sign in with your authorized Google account to manage leads, clients, projects, CMS content, and live blog posts.
+            <p className="text-sm text-[#4D5A72] leading-relaxed">
+              Sign in with your authorized Google account to write, manage, and publish blog articles live to the Insights page.
             </p>
           </div>
 
           <button
             type="button"
             onClick={() => void signInWithGoogle()}
-            className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-[#3D6BFF] hover:bg-[#527BFF] text-white font-display font-semibold text-sm transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-[#2F5BFF] hover:bg-[#1F44D6] text-white font-semibold text-sm transition-colors cursor-pointer"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -53,7 +53,7 @@ export default function AdminAuthGate({ children }: { children: ReactNode }) {
           </button>
 
           <div className="pt-2 text-center">
-            <a href="/" className="text-xs text-[#7D8AA8] hover:text-white transition-colors">
+            <a href="/" className="text-xs text-[#64728A] hover:text-[#0E1320] transition-colors">
               Return to Public Site
             </a>
           </div>
@@ -64,26 +64,26 @@ export default function AdminAuthGate({ children }: { children: ReactNode }) {
 
   if (!isAuthorizedAdmin) {
     return (
-      <div className="min-h-screen bg-[#05070D] text-[#F5F7FF] flex items-center justify-center p-5">
-        <div className="w-full max-w-md rounded-2xl border border-amber-500/25 bg-[#0B1020] p-8 space-y-5 text-center">
-          <Lock className="w-10 h-10 text-amber-400 mx-auto" />
+      <div className="min-h-screen bg-[#F4F6FB] text-[#0E1320] flex items-center justify-center p-5">
+        <div className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-8 space-y-5 text-center shadow-sm">
+          <Lock className="w-10 h-10 text-amber-500 mx-auto" />
           <div className="space-y-2">
-            <h1 className="font-display font-bold text-xl text-[#F5F7FF]">Access Restricted</h1>
-            <p className="text-sm text-[#9AA6C2] leading-relaxed">
-              Signed in as <span className="text-[#E2E8F0] font-medium">{user.email}</span>, which is not on the admin allowlist for this workspace.
+            <h1 className="font-display font-bold text-xl text-[#0E1320]">Access Restricted</h1>
+            <p className="text-sm text-[#4D5A72] leading-relaxed">
+              Signed in as <span className="text-[#0E1320] font-semibold">{user.email}</span>, which is not on the admin allowlist for this workspace.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
             <button
               type="button"
               onClick={() => void signOutAdmin()}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] text-sm font-medium text-white cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-[#DCE2EE] bg-white hover:bg-[#F6F8FC] text-sm font-medium text-[#0E1320] cursor-pointer"
             >
               <LogOut className="w-4 h-4" /> Sign out
             </button>
             <a
               href="/"
-              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#3D6BFF] hover:bg-[#527BFF] text-sm font-semibold text-white"
+              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#2F5BFF] hover:bg-[#1F44D6] text-sm font-semibold text-white"
             >
               Public Site
             </a>
@@ -95,8 +95,8 @@ export default function AdminAuthGate({ children }: { children: ReactNode }) {
 
   if (dbLoading) {
     return (
-      <div className="min-h-screen bg-[#05070D] text-[#9AA6C2] flex flex-col items-center justify-center gap-3 p-6">
-        <Loader2 className="w-6 h-6 text-[#3D6BFF] animate-spin" />
+      <div className="min-h-screen bg-[#F4F6FB] text-[#526078] flex flex-col items-center justify-center gap-3 p-6">
+        <Loader2 className="w-6 h-6 text-[#2F5BFF] animate-spin" />
         <p className="text-sm font-sans">Loading workspace from Firestore...</p>
       </div>
     );
@@ -104,15 +104,15 @@ export default function AdminAuthGate({ children }: { children: ReactNode }) {
 
   if (dbError) {
     return (
-      <div className="min-h-screen bg-[#05070D] text-[#F5F7FF] flex items-center justify-center p-5">
-        <div className="w-full max-w-md rounded-2xl border border-rose-500/30 bg-[#0B1020] p-8 space-y-4 text-center">
-          <AlertTriangle className="w-10 h-10 text-rose-400 mx-auto" />
-          <h1 className="font-display font-bold text-xl">Database Connection Issue</h1>
-          <p className="text-sm text-[#9AA6C2]">{dbError}</p>
+      <div className="min-h-screen bg-[#F4F6FB] text-[#0E1320] flex items-center justify-center p-5">
+        <div className="w-full max-w-md rounded-2xl border border-rose-200 bg-white p-8 space-y-4 text-center shadow-sm">
+          <AlertTriangle className="w-10 h-10 text-rose-500 mx-auto" />
+          <h1 className="font-display font-bold text-xl text-[#0E1320]">Database Connection Issue</h1>
+          <p className="text-sm text-[#4D5A72]">{dbError}</p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="px-5 py-2.5 rounded-lg bg-[#3D6BFF] text-white text-sm font-semibold cursor-pointer"
+            className="px-5 py-2.5 rounded-lg bg-[#2F5BFF] hover:bg-[#1F44D6] text-white text-sm font-semibold cursor-pointer"
           >
             Retry
           </button>

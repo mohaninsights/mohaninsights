@@ -442,3 +442,158 @@ export function ResumePreviewVisual() {
     </div>
   );
 }
+
+/* 9. Agency Intro (Light) — Translucent Glass Magnifying Lens + Orbit Ring */
+export function GlassSearchLensVisual({ compact = false }: { compact?: boolean }) {
+  return (
+    <div
+      className={`relative select-none pointer-events-none ${
+        compact ? "w-28 h-28" : "w-56 h-40 lg:w-64 lg:h-44"
+      }`}
+      aria-hidden="true"
+    >
+      <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_48%_52%,rgba(92,118,255,0.22),rgba(139,108,255,0.12)_48%,transparent_76%)] blur-xl" />
+      <svg
+        viewBox="0 0 260 190"
+        className="relative w-full h-full overflow-visible drop-shadow-[0_18px_32px_rgba(62,92,255,0.22)]"
+        fill="none"
+      >
+        <defs>
+          <linearGradient id="lensRingGrad" x1="20" y1="150" x2="240" y2="40" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#4F74FF" stopOpacity="0.9" />
+            <stop offset="0.5" stopColor="#8AA4FF" stopOpacity="0.7" />
+            <stop offset="1" stopColor="#9B7CFF" stopOpacity="0.85" />
+          </linearGradient>
+          <linearGradient id="lensRimGrad" x1="78" y1="30" x2="152" y2="108" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#FFFFFF" stopOpacity="0.95" />
+            <stop offset="0.4" stopColor="#7C9BFF" stopOpacity="0.9" />
+            <stop offset="1" stopColor="#3B5BFF" stopOpacity="0.92" />
+          </linearGradient>
+          <radialGradient id="lensGlassGrad" cx="0.38" cy="0.34" r="0.72">
+            <stop stopColor="#FFFFFF" stopOpacity="0.82" />
+            <stop offset="0.55" stopColor="#B8C9FF" stopOpacity="0.42" />
+            <stop offset="1" stopColor="#5D7CFF" stopOpacity="0.28" />
+          </radialGradient>
+          <linearGradient id="lensHandleGrad" x1="115" y1="100" x2="58" y2="152" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#3B5BFF" />
+            <stop offset="0.55" stopColor="#6D8BFF" />
+            <stop offset="1" stopColor="#9FB5FF" />
+          </linearGradient>
+        </defs>
+
+        {/* Soft halo orbit back */}
+        <ellipse
+          cx="132"
+          cy="112"
+          rx="98"
+          ry="34"
+          transform="rotate(-22 132 112)"
+          stroke="url(#lensRingGrad)"
+          strokeWidth="4.5"
+          strokeOpacity="0.48"
+        />
+
+        {/* Glass handle */}
+        <rect
+          x="36"
+          y="108"
+          width="66"
+          height="19"
+          rx="9.5"
+          transform="rotate(-38 36 108)"
+          fill="url(#lensHandleGrad)"
+        />
+        <rect
+          x="42"
+          y="112"
+          width="48"
+          height="4.5"
+          rx="2.25"
+          transform="rotate(-38 42 112)"
+          fill="#FFFFFF"
+          fillOpacity="0.48"
+        />
+
+        {/* Magnifier circular rim */}
+        <circle cx="118" cy="70" r="46" fill="url(#lensGlassGrad)" stroke="url(#lensRimGrad)" strokeWidth="9" />
+        {/* Inner specular arc */}
+        <path
+          d="M90 54C96 42 108 36 122 36"
+          stroke="#FFFFFF"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeOpacity="0.72"
+        />
+        <circle cx="118" cy="70" r="36" stroke="#FFFFFF" strokeWidth="1.5" strokeOpacity="0.45" />
+
+        {/* Front orbit arc for 3D depth */}
+        <path
+          d="M44 138C76 154 148 148 206 112C222 102 228 91 224 81"
+          stroke="url(#lensRingGrad)"
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeOpacity="0.88"
+        />
+        <path
+          d="M58 142C94 152 152 142 198 114"
+          stroke="#FFFFFF"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeOpacity="0.65"
+        />
+      </svg>
+    </div>
+  );
+}
+
+/* 10. Services Mobile Header (Light) — Compact Translucent Blue-Violet Bars + Orbit Ring */
+export function GlassMiniBarsVisual() {
+  return (
+    <div className="relative w-28 h-24 select-none pointer-events-none shrink-0" aria-hidden="true">
+      <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_55%_55%,rgba(59,91,255,0.22),rgba(130,96,255,0.12)_52%,transparent_78%)] blur-lg" />
+      <svg
+        viewBox="0 0 140 120"
+        className="relative w-full h-full overflow-visible drop-shadow-[0_12px_22px_rgba(47,91,255,0.24)]"
+        fill="none"
+      >
+        <defs>
+          <linearGradient id="miniBarGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop stopColor="#8AA6FF" stopOpacity="0.95" />
+            <stop offset="0.5" stopColor="#4F74FF" stopOpacity="0.88" />
+            <stop offset="1" stopColor="#2F5BFF" stopOpacity="0.92" />
+          </linearGradient>
+          <linearGradient id="miniOrbitGrad" x1="8" y1="92" x2="132" y2="54" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#3B5BFF" stopOpacity="0.7" />
+            <stop offset="0.5" stopColor="#C9D6FF" stopOpacity="0.95" />
+            <stop offset="1" stopColor="#8C6EFF" stopOpacity="0.85" />
+          </linearGradient>
+        </defs>
+
+        <ellipse
+          cx="70"
+          cy="78"
+          rx="58"
+          ry="20"
+          transform="rotate(-14 70 78)"
+          stroke="url(#miniOrbitGrad)"
+          strokeWidth="3.2"
+          strokeOpacity="0.45"
+        />
+
+        {/* Ascending glass bars */}
+        <rect x="26" y="64" width="16" height="28" rx="4" fill="url(#miniBarGrad)" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="1" />
+        <rect x="48" y="48" width="16" height="44" rx="4" fill="url(#miniBarGrad)" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="1" />
+        <rect x="70" y="32" width="16" height="60" rx="4" fill="url(#miniBarGrad)" stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth="1" />
+        <rect x="92" y="14" width="16" height="78" rx="4" fill="url(#miniBarGrad)" stroke="#FFFFFF" strokeOpacity="0.68" strokeWidth="1" />
+
+        {/* Front orbit arc */}
+        <path
+          d="M16 90C44 104 96 96 124 72"
+          stroke="url(#miniOrbitGrad)"
+          strokeWidth="3.6"
+          strokeLinecap="round"
+        />
+      </svg>
+    </div>
+  );
+}

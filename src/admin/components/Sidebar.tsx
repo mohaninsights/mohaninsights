@@ -95,9 +95,9 @@ export default function Sidebar({
     const isNarrow = !isMobile && collapsed;
 
     return (
-      <div className="flex flex-col h-full bg-[#070A13] border-r border-white/[0.07]">
+      <div className="flex flex-col h-full bg-white border-r border-[#E2E7F2]">
         {/* Brand Header */}
-        <div className="h-16 px-4 flex items-center justify-between border-b border-white/[0.07] shrink-0">
+        <div className="h-16 px-4 flex items-center justify-between border-b border-[#E2E7F2] shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -123,7 +123,7 @@ export default function Sidebar({
               />
             </svg>
             {!isNarrow && (
-              <span className="font-display font-bold text-base tracking-tight text-[#F5F7FF] truncate">
+              <span className="font-display font-bold text-base tracking-tight text-[#0E1320] truncate">
                 MohanInsights
               </span>
             )}
@@ -134,7 +134,7 @@ export default function Sidebar({
               type="button"
               onClick={onCloseMobile}
               aria-label="Close navigation menu"
-              className="w-8 h-8 rounded-lg hover:bg-white/[0.06] text-[#929DB8] flex items-center justify-center cursor-pointer"
+              className="w-8 h-8 rounded-lg hover:bg-[#F1F4FA] text-[#526078] flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -143,7 +143,7 @@ export default function Sidebar({
               type="button"
               onClick={onToggleCollapse}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="w-8 h-8 rounded-lg hover:bg-white/[0.06] text-[#8C98B5] hover:text-white flex items-center justify-center cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-lg hover:bg-[#F1F4FA] text-[#526078] hover:text-[#0E1320] flex items-center justify-center cursor-pointer shrink-0"
             >
               {collapsed ? (
                 <PanelLeftOpen className="w-4 h-4" />
@@ -162,7 +162,7 @@ export default function Sidebar({
           {SIDEBAR_GROUPS.map((group) => (
             <div key={group.label} className="space-y-1">
               {!isNarrow && (
-                <p className="px-2.5 pb-1 text-[11px] font-medium text-[#6C7996] tracking-wide">
+                <p className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#7A87A0]">
                   {group.label}
                 </p>
               )}
@@ -181,13 +181,13 @@ export default function Sidebar({
                     title={isNarrow ? item.name : undefined}
                     className={`group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors whitespace-nowrap ${
                       active
-                        ? "bg-[#3D6BFF]/16 text-[#F5F7FF] border border-[#3D6BFF]/30"
-                        : "text-[#929DB8] border border-transparent hover:bg-white/[0.04] hover:text-[#E2E8F0]"
+                        ? "bg-[#EEF2FF] text-[#1D3FD1] border border-[#D4DFFF]"
+                        : "text-[#4D5A72] border border-transparent hover:bg-[#F4F6FB] hover:text-[#0E1320]"
                     } ${isNarrow ? "justify-center" : ""}`}
                   >
                     <Icon
                       className={`w-4 h-4 shrink-0 ${
-                        active ? "text-[#6E96FF]" : "text-[#7A87A4] group-hover:text-[#C3CCE0]"
+                        active ? "text-[#2F5BFF]" : "text-[#7A87A0] group-hover:text-[#0E1320]"
                       }`}
                       aria-hidden="true"
                     />
@@ -200,11 +200,11 @@ export default function Sidebar({
         </nav>
 
         {/* Bottom link back to public site */}
-        <div className="p-3 border-t border-white/[0.07] shrink-0">
+        <div className="p-3 border-t border-[#E2E7F2] shrink-0">
           <a
             href="/"
             title={isNarrow ? "Public Website" : undefined}
-            className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#8C98B5] hover:text-[#F5F7FF] hover:bg-white/[0.04] transition-colors ${
+            className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#526078] hover:text-[#0E1320] hover:bg-[#F4F6FB] transition-colors ${
               isNarrow ? "justify-center" : ""
             }`}
           >
@@ -232,7 +232,7 @@ export default function Sidebar({
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div
             onClick={onCloseMobile}
-            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
             aria-hidden="true"
           />
           <aside className="relative w-[264px] max-w-[82vw] h-full z-10 shadow-2xl">
