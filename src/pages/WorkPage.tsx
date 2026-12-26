@@ -10,13 +10,8 @@ interface WorkPageProps {
   onNavigate: (href: string) => void;
 }
 
-const FILTERS: Array<"All" | WorkItem["category"]> = [
-  "All",
-  "Case Study",
-  "SEO",
-  "Audit Framework",
-  "Web",
-];
+const AVAILABLE_CATEGORIES = Array.from(new Set(WORK_ITEMS.map((item) => item.category)));
+const FILTERS: Array<"All" | WorkItem["category"]> = ["All", ...AVAILABLE_CATEGORIES];
 
 export default function WorkPage({ onNavigate }: WorkPageProps) {
   const [activeFilter, setActiveFilter] = useState<"All" | WorkItem["category"]>("All");
@@ -86,28 +81,30 @@ export default function WorkPage({ onNavigate }: WorkPageProps) {
         className="scroll-mt-20 bg-[#F6F8FC] text-[#0E1320] py-20 sm:py-24 border-b border-[#E1E6F0]"
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          {/* Interactive Filter Controls */}
-          <div className="flex flex-wrap items-center gap-2 mb-12" role="tablist" aria-label="Filter work by category">
-            {FILTERS.map((filter) => {
-              const isActive = activeFilter === filter;
-              return (
-                <button
-                  key={filter}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setActiveFilter(filter)}
-                  className={`px-4 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer ${
-                    isActive
-                      ? "bg-[#0E1320] text-white"
-                      : "bg-white text-[#4D5A72] border border-[#DCE2EE] hover:border-[#2F5BFF]/50 hover:text-[#0E1320]"
-                  }`}
-                >
-                  {filter}
-                </button>
-              );
-            })}
-          </div>
+          {/* Interactive Filter Controls — shown automatically once multiple categories exist */}
+          {AVAILABLE_CATEGORIES.length > 1 && (
+            <div className="flex flex-wrap items-center gap-2 mb-12" role="tablist" aria-label="Filter work by category">
+              {FILTERS.map((filter) => {
+                const isActive = activeFilter === filter;
+                return (
+                  <button
+                    key={filter}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveFilter(filter)}
+                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer ${
+                      isActive
+                        ? "bg-[#0E1320] text-white"
+                        : "bg-white text-[#4D5A72] border border-[#DCE2EE] hover:border-[#2F5BFF]/50 hover:text-[#0E1320]"
+                    }`}
+                  >
+                    {filter}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
             {filtered.map((item, idx) => (

@@ -271,7 +271,7 @@ export function WorkCollageVisual({ onNavigate }: { onNavigate: (href: string) =
             e.preventDefault();
             onNavigate("/case-studies/hanish-bagga");
           }}
-          className="col-span-7 rounded-xl border border-[#D7E0F0] bg-white p-1.5 shadow-[0_16px_38px_-22px_rgba(14,19,32,0.28)] -translate-y-1 hover:border-[#2F5BFF]/60 transition-colors"
+          className="col-span-8 col-start-3 rounded-xl border border-[#D7E0F0] bg-white p-1.5 shadow-[0_16px_38px_-22px_rgba(14,19,32,0.28)] -translate-y-1 hover:border-[#2F5BFF]/60 transition-colors"
         >
           <div className="aspect-[3/2] bg-[#F4F6FA] rounded-lg flex items-center justify-center overflow-hidden">
             <img
@@ -282,16 +282,6 @@ export function WorkCollageVisual({ onNavigate }: { onNavigate: (href: string) =
             />
           </div>
         </a>
-        <div className="col-span-5 rounded-xl border border-[#D7E0F0] bg-white p-1.5 shadow-[0_16px_38px_-22px_rgba(14,19,32,0.25)] translate-y-3 overflow-hidden">
-          <div className="aspect-[3/2] rounded-lg overflow-hidden bg-[#EEF2FA]">
-            <img
-              src={AGENCY_MEDIA.workWeb}
-              alt="MohanInsights web workstation"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </div>
       </div>
     </div>
   );

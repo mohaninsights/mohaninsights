@@ -398,33 +398,6 @@ export const WORK_ITEMS: WorkItem[] = [
     isScreenshot: true,
     href: "/case-studies/thinkbiz-hightech",
   },
-  {
-    id: "w-audit",
-    title: "Technical & On-Page Audit System",
-    category: "Audit Framework",
-    client: "MohanInsights Methodology",
-    summary: "Prioritised crawl, indexing, metadata, and internal link checklist.",
-    image: photoSeoStrategyImg,
-    href: "/services#technical-seo",
-  },
-  {
-    id: "w-seo-arch",
-    title: "International Search Architecture",
-    category: "SEO",
-    client: "UK / UAE / USA Markets",
-    summary: "Regional keyword nuance and metadata frameworks across markets.",
-    image: photoGlobalDeskImg,
-    href: "/services#international-seo",
-  },
-  {
-    id: "w-web-arch",
-    title: "SEO-Ready Agency Web Systems",
-    category: "Web",
-    client: "MohanInsights Web",
-    summary: "Fast, accessible websites built cleanly for search and enquiries.",
-    image: photoWebDeskImg,
-    href: "/services#web-design-development",
-  },
 ];
 
 export const PROCESS_STEPS = [
