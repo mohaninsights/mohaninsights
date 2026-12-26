@@ -1,319 +1,255 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 export default function ThreeGlobe() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
     if (!canvasRef.current || !containerRef.current) return;
 
     const container = containerRef.current;
     const canvas = canvasRef.current;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
 
-    // Dimensions
-    let width = container.clientWidth;
-    let height = container.clientHeight || 400;
+    let width = container.clientWidth || 320;
+    let height = container.clientHeight || 320;
 
-    // Scene
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: "low-power",
+      });
+    } catch {
+      return;
+    }
+
     const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+    camera.position.z = 14;
 
-    // Camera
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-    camera.position.z = 15;
-
-    // Renderer
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: true,
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     renderer.setSize(width, height);
 
-    // Globe Group
     const globeGroup = new THREE.Group();
     scene.add(globeGroup);
 
-    // 1. Particle Dot-Matrix Globe
-    const globeGeometry = new THREE.SphereGeometry(4.5, 36, 36);
-    
-    // Create points material with custom size and glowing color
-    const pointsMaterial = new THREE.PointsMaterial({
-      color: 0x00f2ff,
-      size: 0.08,
+    // Latitude/longitude dot sphere representing international search markets
+    const dotGeometry = new THREE.SphereGeometry(4.1, 32, 24);
+    const dotMaterial = new THREE.PointsMaterial({
+      color: 0x4f7cff,
+      size: 0.085,
       transparent: true,
-      opacity: 0.8,
+      opacity: 0.72,
       blending: THREE.AdditiveBlending,
+      depthWrite: false,
     });
+    const dotSphere = new THREE.Points(dotGeometry, dotMaterial);
+    globeGroup.add(dotSphere);
 
-    const globePoints = new THREE.Points(globeGeometry, pointsMaterial);
-    globeGroup.add(globePoints);
-
-    // 2. Wireframe Inner Core
-    const coreGeometry = new THREE.SphereGeometry(4.4, 16, 16);
-    const coreMaterial = new THREE.MeshBasicMaterial({
-      color: 0x0066ff,
+    // Subtle wireframe core
+    const wireGeometry = new THREE.SphereGeometry(4.02, 16, 12);
+    const wireMaterial = new THREE.MeshBasicMaterial({
+      color: 0x8b6cff,
       wireframe: true,
       transparent: true,
-      opacity: 0.15,
-      blending: THREE.AdditiveBlending,
+      opacity: 0.14,
+      depthWrite: false,
     });
-    const coreMesh = new THREE.Mesh(coreGeometry, coreMaterial);
-    globeGroup.add(coreMesh);
+    const wireSphere = new THREE.Mesh(wireGeometry, wireMaterial);
+    globeGroup.add(wireSphere);
 
-    // 3. Orbital Tech Rings (SEO connections)
-    const ringGroup = new THREE.Group();
-    globeGroup.add(ringGroup);
-
-    const ringCount = 3;
-    const rings: THREE.Line[] = [];
-
-    for (let i = 0; i < ringCount; i++) {
-      const ringGeom = new THREE.RingGeometry(5.2 + i * 0.4, 5.22 + i * 0.4, 64);
-      // Rotate geometry to make a flat circle
-      ringGeom.rotateX(Math.PI / 2);
-      
-      const ringMat = new THREE.LineBasicMaterial({
-        color: i % 2 === 0 ? 0x0066ff : 0x00f2ff,
-        transparent: true,
-        opacity: 0.3 - i * 0.08,
-        blending: THREE.AdditiveBlending,
-      });
-
-      const ringMesh = new THREE.Line(ringGeom, ringMat);
-      // Random tilt
-      ringMesh.rotation.x = Math.random() * Math.PI;
-      ringMesh.rotation.y = Math.random() * Math.PI;
-      
-      ringGroup.add(ringMesh);
-      rings.push(ringMesh);
-    }
-
-    // 4. Floating Atmospheric Particles (Nodes of the web)
-    const particleCount = 120;
-    const particleGeometry = new THREE.BufferGeometry();
-    const positions = new Float32Array(particleCount * 3);
-    const colors = new Float32Array(particleCount * 3);
-
-    for (let i = 0; i < particleCount; i++) {
-      // Random position on a sphere shell of radius 6 - 8
-      const u = Math.random();
-      const v = Math.random();
-      const theta = u * 2.0 * Math.PI;
-      const phi = Math.acos(2.0 * v - 1.0);
-      const r = 5.5 + Math.random() * 2.5;
-
-      const x = r * Math.sin(phi) * Math.cos(theta);
-      const y = r * Math.sin(phi) * Math.sin(theta);
-      const z = r * Math.cos(phi);
-
-      positions[i * 3] = x;
-      positions[i * 3 + 1] = y;
-      positions[i * 3 + 2] = z;
-
-      // Color variation (Cyan to Blue)
-      const isCyan = Math.random() > 0.5;
-      colors[i * 3] = isCyan ? 0.0 : 0.0; // R
-      colors[i * 3 + 1] = isCyan ? 0.95 : 0.4; // G
-      colors[i * 3 + 2] = isCyan ? 1.0 : 1.0; // B
-    }
-
-    particleGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    particleGeometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-
-    const particlesMaterial = new THREE.PointsMaterial({
-      size: 0.06,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.7,
-      blending: THREE.AdditiveBlending,
-    });
-
-    const particleSystem = new THREE.Points(particleGeometry, particlesMaterial);
-    globeGroup.add(particleSystem);
-
-    // Interactive Variables
-    let targetRotationX = 0;
-    let targetRotationY = 0;
-    let mouseX = 0;
-    let mouseY = 0;
-    let isDragging = false;
-    let previousMousePosition = { x: 0, y: 0 };
-
-    // Mouse Parallax (Passive interaction)
-    const handleMouseMove = (event: MouseEvent) => {
-      // Normal mouse move parallax when not dragging
-      if (!isDragging) {
-        const rect = container.getBoundingClientRect();
-        mouseX = ((event.clientX - rect.left) / width) * 2 - 1;
-        mouseY = -((event.clientY - rect.top) / height) * 2 + 1;
-        
-        targetRotationY = mouseX * 0.5;
-        targetRotationX = -mouseY * 0.5;
+    // Two restrained orbital rings
+    const ringConfigs = [
+      { radius: 4.85, color: 0x4f7cff, opacity: 0.3, rx: 1.15, ry: 0.35 },
+      { radius: 5.25, color: 0x8b6cff, opacity: 0.2, rx: -0.95, ry: 0.7 },
+    ];
+    const rings: THREE.LineLoop[] = [];
+    ringConfigs.forEach((cfg) => {
+      const curvePts: THREE.Vector3[] = [];
+      const segments = 96;
+      for (let i = 0; i < segments; i++) {
+        const angle = (i / segments) * Math.PI * 2;
+        curvePts.push(
+          new THREE.Vector3(
+            Math.cos(angle) * cfg.radius,
+            0,
+            Math.sin(angle) * cfg.radius
+          )
+        );
       }
+      const ringGeom = new THREE.BufferGeometry().setFromPoints(curvePts);
+      const ringMat = new THREE.LineBasicMaterial({
+        color: cfg.color,
+        transparent: true,
+        opacity: cfg.opacity,
+      });
+      const ring = new THREE.LineLoop(ringGeom, ringMat);
+      ring.rotation.x = cfg.rx;
+      ring.rotation.y = cfg.ry;
+      globeGroup.add(ring);
+      rings.push(ring);
+    });
+
+    // Subtle market node pins (Delhi, Dubai, London, New York approximations on sphere)
+    const latLonToVec3 = (lat: number, lon: number, radius: number) => {
+      const phi = ((90 - lat) * Math.PI) / 180;
+      const theta = ((lon + 180) * Math.PI) / 180;
+      return new THREE.Vector3(
+        -(radius * Math.sin(phi) * Math.cos(theta)),
+        radius * Math.cos(phi),
+        radius * Math.sin(phi) * Math.sin(theta)
+      );
     };
 
-    // Drag to rotate globe
-    const handleMouseDown = (event: MouseEvent) => {
+    const hubs = [
+      latLonToVec3(28.6, 77.2, 4.18), // Delhi
+      latLonToVec3(25.2, 55.3, 4.18), // Dubai
+      latLonToVec3(51.5, -0.1, 4.18), // London
+      latLonToVec3(40.7, -74.0, 4.18), // New York
+    ];
+
+    const hubGeo = new THREE.SphereGeometry(0.14, 12, 12);
+    const hubMat = new THREE.MeshBasicMaterial({ color: 0xf4f6fb });
+    hubs.forEach((pos) => {
+      const pin = new THREE.Mesh(hubGeo, hubMat);
+      pin.position.copy(pos);
+      globeGroup.add(pin);
+    });
+
+    // Arcs connecting Delhi hub to international markets
+    const arcGeoms: THREE.BufferGeometry[] = [];
+    const arcMat = new THREE.LineBasicMaterial({
+      color: 0x93b4ff,
+      transparent: true,
+      opacity: 0.55,
+    });
+    const origin = hubs[0];
+    hubs.slice(1).forEach((dest) => {
+      const mid = origin.clone().add(dest).multiplyScalar(0.5);
+      mid.normalize().multiplyScalar(5.5);
+      const curve = new THREE.QuadraticBezierCurve3(origin, mid, dest);
+      const pts = curve.getPoints(32);
+      const g = new THREE.BufferGeometry().setFromPoints(pts);
+      arcGeoms.push(g);
+      globeGroup.add(new THREE.Line(g, arcMat));
+    });
+
+    // Start rotated nicely toward Europe / Middle East / India
+    globeGroup.rotation.y = -2.25;
+    globeGroup.rotation.x = 0.35;
+
+    renderer.render(scene, camera);
+
+    if (prefersReducedMotion) {
+      return () => {
+        dotGeometry.dispose();
+        dotMaterial.dispose();
+        wireGeometry.dispose();
+        wireMaterial.dispose();
+        hubGeo.dispose();
+        hubMat.dispose();
+        arcMat.dispose();
+        arcGeoms.forEach((g) => g.dispose());
+        rings.forEach((r) => {
+          r.geometry.dispose();
+          (r.material as THREE.Material).dispose();
+        });
+        renderer.dispose();
+      };
+    }
+
+    let isDragging = false;
+    let prevX = 0;
+    let prevY = 0;
+
+    const handlePointerDown = (e: PointerEvent) => {
       isDragging = true;
-      previousMousePosition = {
-        x: event.clientX,
-        y: event.clientY,
-      };
+      prevX = e.clientX;
+      prevY = e.clientY;
     };
 
-    const handleMouseDrag = (event: MouseEvent) => {
+    const handlePointerMove = (e: PointerEvent) => {
       if (!isDragging) return;
-
-      const deltaMove = {
-        x: event.clientX - previousMousePosition.x,
-        y: event.clientY - previousMousePosition.y,
-      };
-
-      // Adjust rotation speed
-      globeGroup.rotation.y += deltaMove.x * 0.005;
-      globeGroup.rotation.x += deltaMove.y * 0.005;
-
-      previousMousePosition = {
-        x: event.clientX,
-        y: event.clientY,
-      };
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      globeGroup.rotation.y += dx * 0.006;
+      globeGroup.rotation.x = Math.max(
+        -0.9,
+        Math.min(0.9, globeGroup.rotation.x + dy * 0.005)
+      );
+      prevX = e.clientX;
+      prevY = e.clientY;
     };
 
-    const handleMouseUp = () => {
+    const handlePointerUp = () => {
       isDragging = false;
     };
 
-    // Mobile touch controls
-    const handleTouchStart = (event: TouchEvent) => {
-      if (event.touches.length === 1) {
-        isDragging = true;
-        previousMousePosition = {
-          x: event.touches[0].clientX,
-          y: event.touches[0].clientY,
-        };
-      }
-    };
+    container.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("pointerup", handlePointerUp);
 
-    const handleTouchMove = (event: TouchEvent) => {
-      if (!isDragging || event.touches.length !== 1) return;
-
-      const deltaMove = {
-        x: event.touches[0].clientX - previousMousePosition.x,
-        y: event.touches[0].clientY - previousMousePosition.y,
-      };
-
-      globeGroup.rotation.y += deltaMove.x * 0.008;
-      globeGroup.rotation.x += deltaMove.y * 0.008;
-
-      previousMousePosition = {
-        x: event.touches[0].clientX,
-        y: event.touches[0].clientY,
-      };
-    };
-
-    // Attach listeners to container
-    container.addEventListener("mousemove", handleMouseMove);
-    container.addEventListener("mousedown", handleMouseDown);
-    window.addEventListener("mousemove", handleMouseDrag);
-    window.addEventListener("mouseup", handleMouseUp);
-    
-    // Touch support
-    container.addEventListener("touchstart", handleTouchStart, { passive: true });
-    container.addEventListener("touchmove", handleTouchMove, { passive: true });
-    container.addEventListener("touchend", handleMouseUp);
-
-    // Resize Observer to match container resizing dynamically (as per guidelines)
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
-        width = entry.contentRect.width || container.clientWidth;
-        height = entry.contentRect.height || container.clientHeight || 400;
-
+        width = entry.contentRect.width || 320;
+        height = entry.contentRect.height || 320;
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
-
         renderer.setSize(width, height);
       }
     });
     resizeObserver.observe(container);
 
-    // Animation Loop
-    let animationFrameId: number;
-    const clock = new THREE.Clock();
+    let isVisible = true;
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 }
+    );
+    intersectionObserver.observe(container);
 
+    let rafId = 0;
     const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
+      rafId = requestAnimationFrame(animate);
+      if (!isVisible || document.hidden) return;
 
-      const elapsedTime = clock.getElapsedTime();
-
-      // Continuous slow automatic rotation
       if (!isDragging) {
-        globeGroup.rotation.y += 0.002;
-        
-        // Return smoothly to mouse position
-        globeGroup.rotation.y += (targetRotationY - globeGroup.rotation.y % (Math.PI * 2)) * 0.05;
-        globeGroup.rotation.x += (targetRotationX - globeGroup.rotation.x % (Math.PI * 2)) * 0.05;
+        globeGroup.rotation.y += 0.0022;
       }
-
-      // Rotate individual outer rings
-      rings.forEach((ring, index) => {
-        ring.rotation.z += 0.003 * (index % 2 === 0 ? 1 : -1);
+      rings.forEach((ring, i) => {
+        ring.rotation.z += i === 0 ? 0.0012 : -0.001;
       });
-
-      // Atmospheric particles pulsing
-      const positionAttr = particleSystem.geometry.attributes.position as THREE.BufferAttribute;
-      const array = positionAttr.array as Float32Array;
-      for (let i = 0; i < particleCount; i++) {
-        // Subtle ripple / breathing animation
-        const index = i * 3;
-        const x = array[index];
-        const y = array[index + 1];
-        const z = array[index + 2];
-        
-        const dist = Math.sqrt(x*x + y*y + z*z);
-        const scale = 1 + Math.sin(elapsedTime * 2 + i) * 0.0005;
-        
-        array[index] = x * scale;
-        array[index + 1] = y * scale;
-        array[index + 2] = z * scale;
-      }
-      positionAttr.needsUpdate = true;
-
       renderer.render(scene, camera);
     };
 
     animate();
 
-    // Cleanup
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
-      
-      container.removeEventListener("mousemove", handleMouseMove);
-      container.removeEventListener("mousedown", handleMouseDown);
-      window.removeEventListener("mousemove", handleMouseDrag);
-      window.removeEventListener("mouseup", handleMouseUp);
-      container.removeEventListener("touchstart", handleTouchStart);
-      container.removeEventListener("touchmove", handleTouchMove);
-      container.removeEventListener("touchend", handleMouseUp);
-
-      globeGeometry.dispose();
-      pointsMaterial.dispose();
-      coreGeometry.dispose();
-      coreMaterial.dispose();
-      particlesMaterial.dispose();
-      particleGeometry.dispose();
+      intersectionObserver.disconnect();
+      container.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      dotGeometry.dispose();
+      dotMaterial.dispose();
+      wireGeometry.dispose();
+      wireMaterial.dispose();
+      hubGeo.dispose();
+      hubMat.dispose();
+      arcMat.dispose();
+      arcGeoms.forEach((g) => g.dispose());
       rings.forEach((r) => {
         r.geometry.dispose();
-        if (Array.isArray(r.material)) {
-          r.material.forEach((m) => m.dispose());
-        } else {
-          r.material.dispose();
-        }
+        (r.material as THREE.Material).dispose();
       });
-
       renderer.dispose();
     };
   }, []);
@@ -321,22 +257,14 @@ export default function ThreeGlobe() {
   return (
     <div
       ref={containerRef}
-      id="3d-globe-container"
-      className="relative w-full h-[350px] sm:h-[450px] lg:h-[550px] flex items-center justify-center cursor-grab active:cursor-grabbing select-none"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      role="img"
+      aria-label="Interactive 3D globe illustrating remote SEO collaboration across Delhi, Dubai, London, and New York"
+      className="relative w-full h-[290px] sm:h-[340px] cursor-grab active:cursor-grabbing select-none"
     >
-      <canvas ref={canvasRef} className="absolute inset-0 block w-full h-full" />
-      
-      {/* 3D UI Overlay Hint */}
-      <div 
-        className={`absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-[11px] font-mono tracking-wider glass-panel border border-white/5 transition-opacity duration-500 flex items-center gap-2 text-cyan-400 pointer-events-none ${
-          isHovered ? "opacity-100" : "opacity-40"
-        }`}
-      >
-        <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-        DRAG TO ROTATE GLOBE • MOUSE PARALLAX
-      </div>
+      <canvas ref={canvasRef} className="block w-full h-full" />
+      <p className="mt-2 text-center font-mono text-[11px] text-[var(--text-muted)] pointer-events-none">
+        Drag to rotate · Delhi · Dubai · London · New York
+      </p>
     </div>
   );
 }

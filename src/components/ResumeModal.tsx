@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { X, Download, Printer, ExternalLink, FileText, CheckCircle2, Phone, Mail, MapPin, Briefcase, GraduationCap, Award, Globe, User, Loader2 } from "lucide-react";
+import { X, Download, Printer, ExternalLink, FileText, Phone, Mail, MapPin, Briefcase, GraduationCap, Award, Globe, User, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
@@ -102,7 +102,12 @@ export default function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="resume-modal-title"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+        >
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -114,27 +119,27 @@ export default function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
 
           {/* Modal Container */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ type: "spring", duration: 0.5, bounce: 0.2 }}
-            className="relative w-full max-w-4xl max-h-[92vh] bg-[#0B132B] border border-brand-cyan/30 rounded-2xl shadow-[0_0_50px_rgba(0,242,254,0.25)] flex flex-col overflow-hidden text-white z-10 my-auto"
+            exit={{ opacity: 0, scale: 0.96, y: 16 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+            className="relative w-full max-w-4xl max-h-[92vh] bg-[var(--bg-card)] border border-white/15 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden text-white z-10 my-auto"
           >
             {/* Modal Header Bar */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-[#070D1E]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08] bg-[var(--bg-main)]">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-cyan to-brand-purple flex items-center justify-center text-black font-bold shadow-[0_0_15px_rgba(0,242,254,0.4)]">
-                  <FileText className="w-5 h-5" />
+                <div className="w-10 h-10 rounded-xl bg-[var(--accent-blue-soft)] text-[var(--accent-blue)] flex items-center justify-center">
+                  <FileText className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="font-display font-bold text-base sm:text-lg text-white flex items-center gap-2">
+                  <h3
+                    id="resume-modal-title"
+                    className="font-display font-semibold text-base sm:text-lg text-[var(--text-main)]"
+                  >
                     Mohan Kumar Resume
-                    <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                      <CheckCircle2 className="w-3 h-3" /> Verified PDF
-                    </span>
                   </h3>
                   <p className="text-xs text-[var(--text-muted)] font-mono">
-                    SEO Executive • New Delhi, India
+                    SEO Executive · Delhi, India
                   </p>
                 </div>
               </div>
@@ -142,9 +147,10 @@ export default function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
               {/* Action Buttons Header */}
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={handleDownloadPDF}
                   disabled={isDownloading}
-                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-brand-cyan to-brand-purple text-black font-sans font-bold text-xs flex items-center gap-1.5 hover:scale-105 transition-all shadow-[0_0_15px_rgba(0,242,254,0.4)] cursor-pointer disabled:opacity-50"
+                  className="px-3.5 py-2 rounded-xl bg-[var(--accent-blue)] hover:bg-[#6189ff] text-white font-display font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                   title="Download PDF File"
                 >
                   {isDownloading ? (
@@ -174,8 +180,10 @@ export default function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                 </button>
 
                 <button
+                  type="button"
                   onClick={onClose}
-                  className="p-2 rounded-xl bg-white/10 hover:bg-red-500/20 hover:text-red-400 text-white transition-colors cursor-pointer ml-1"
+                  aria-label="Close resume preview"
+                  className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white transition-colors cursor-pointer ml-1"
                   title="Close Resume View"
                 >
                   <X className="w-5 h-5" />
@@ -184,7 +192,7 @@ export default function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
             </div>
 
             {/* Scrollable Document Area (Printable Resume) */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-8 bg-[#0F172A] space-y-6">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-8 bg-[#0C0F16] space-y-6">
               {/* Document Paper Container */}
               <div ref={resumeRef} className="w-full max-w-3xl mx-auto bg-white text-slate-900 rounded-xl shadow-2xl p-6 sm:p-10 font-sans text-sm relative overflow-hidden">
                 
@@ -432,22 +440,24 @@ export default function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
             </div>
 
             {/* Modal Bottom Footer Actions */}
-            <div className="p-4 border-t border-white/10 bg-[#070D1E] flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="p-4 border-t border-white/[0.08] bg-[var(--bg-main)] flex flex-col sm:flex-row items-center justify-between gap-3">
               <p className="text-xs text-[var(--text-muted)] text-center sm:text-left">
-                Click <span className="text-brand-cyan font-semibold">Download PDF</span> to save the official resume file to your device.
+                Download the PDF copy to review or share offline.
               </p>
 
               <div className="flex items-center gap-3 w-full sm:w-auto">
                 <button
+                  type="button"
                   onClick={onClose}
-                  className="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-display text-xs font-semibold transition-colors cursor-pointer"
+                  className="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white font-display text-xs font-semibold transition-colors cursor-pointer"
                 >
                   Close
                 </button>
                 <button
+                  type="button"
                   onClick={handleDownloadPDF}
                   disabled={isDownloading}
-                  className="flex-1 sm:flex-none px-6 py-2 rounded-xl bg-gradient-to-r from-brand-cyan to-brand-purple text-black font-display font-bold text-xs flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,242,254,0.4)] hover:scale-105 transition-all cursor-pointer disabled:opacity-50"
+                  className="flex-1 sm:flex-none px-6 py-2 rounded-xl bg-[var(--accent-blue)] hover:bg-[#6189ff] text-white font-display font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {isDownloading ? (
                     <Loader2 className="w-4 h-4 animate-spin" />

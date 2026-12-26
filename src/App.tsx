@@ -1,21 +1,21 @@
 import { useState } from "react";
+import { motion } from "motion/react";
 import ThreeBackground from "./components/ThreeBackground";
 import Header from "./components/Header";
 import HeroPoster from "./components/HeroPoster";
 import About from "./components/About";
+import Services from "./components/Services";
+import CaseStudy from "./components/CaseStudy";
 import Skills from "./components/Skills";
 import Tools from "./components/Tools";
-import CaseStudy from "./components/CaseStudy";
 import Experience from "./components/Experience";
 import Contact from "./components/Contact";
 import ThankYou from "./components/ThankYou";
 import ResumeModal from "./components/ResumeModal";
-import { motion } from "motion/react";
 
 export default function App() {
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
 
-  // Smooth scroll helper
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
@@ -29,46 +29,45 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen text-[var(--text-main)] bg-[var(--bg-main)] overflow-x-hidden">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
       <motion.div
-        key="content"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
       >
-        {/* 3D Cosmic Particle Background */}
         <ThreeBackground />
 
-        {/* Sticky Glassmorphic Header */}
-        <Header onNavClick={scrollToSection} onResumeClick={handleOpenResume} />
+        <Header onNavClick={scrollToSection} />
 
-        {/* Structured Sections */}
-        <main>
-          {/* Poster Section as Home */}
-          <HeroPoster onBtnClick={scrollToSection} onResumeClick={handleOpenResume} />
+        <main id="main-content">
+          <HeroPoster
+            onBtnClick={scrollToSection}
+            onResumeClick={handleOpenResume}
+          />
 
-          {/* About Section */}
-          <About onBtnClick={scrollToSection} />
+          <About
+            onBtnClick={scrollToSection}
+            onResumeClick={handleOpenResume}
+          />
 
-          {/* Skills Section */}
-          <Skills />
+          <Services onEnquireClick={scrollToSection} />
 
-          {/* Marketing Tools Slider Section */}
-          <Tools />
-
-          {/* SEO Case Study Section */}
           <CaseStudy />
 
-          {/* Professional Experience Section */}
+          <Skills />
+
+          <Tools />
+
           <Experience />
 
-          {/* Contact form & direct lines with spider grid */}
-          <Contact />
+          <Contact onResumeClick={handleOpenResume} />
         </main>
 
-        {/* Thank You Section */}
         <ThankYou onLinkClick={scrollToSection} />
 
-        {/* Full-Screen Interactive Resume Modal */}
         <ResumeModal
           isOpen={isResumeModalOpen}
           onClose={() => setIsResumeModalOpen(false)}

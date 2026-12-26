@@ -1,120 +1,125 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-interface ThreeBackgroundProps {}
-
 export default function ThreeBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     if (!canvasRef.current) return;
 
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
     const canvas = canvasRef.current;
     let width = window.innerWidth;
     let height = window.innerHeight;
 
-    // Scene
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: false,
+        alpha: true,
+        powerPreference: "low-power",
+      });
+    } catch {
+      return;
+    }
+
     const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(55, width / height, 0.1, 100);
+    camera.position.z = 28;
 
-    // Camera
-    const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 100);
-    camera.position.z = 30;
-
-    // Renderer
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: false, // Turn off antialiasing for background particles to optimize performance
-      alpha: true,
-    });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 
-    // Particle Stars Configuration
-    const particleCount = 450;
+    // Restrained ambient particle field in subtle blue, violet, and cool slate
+    const particleCount = width < 768 ? 110 : 220;
     const geometry = new THREE.BufferGeometry();
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);
 
-    const colorCyan = new THREE.Color("#00F2FF");
-    const colorPurple = new THREE.Color("#0066FF");
-    const colorWhite = new THREE.Color("#ffffff");
+    const colorBlue = new THREE.Color("#4F7CFF");
+    const colorViolet = new THREE.Color("#8B6CFF");
+    const colorMist = new THREE.Color("#94A3B8");
 
     for (let i = 0; i < particleCount; i++) {
-      // Position particles randomly in a large volume
-      positions[i * 3] = (Math.random() - 0.5) * 75;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 75;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 50; // Depth
+      positions[i * 3] = (Math.random() - 0.5) * 68;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 58;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 40;
 
-      // Stagger colors: some cyan, some purple, some white
-      let mixedColor = colorWhite;
-      const rand = Math.random();
-      if (rand < 0.35) {
-        mixedColor = colorCyan;
-      } else if (rand < 0.7) {
-        mixedColor = colorPurple;
-      }
-
-      colors[i * 3] = mixedColor.r;
-      colors[i * 3 + 1] = mixedColor.g;
-      colors[i * 3 + 2] = mixedColor.b;
+      const pick = Math.random();
+      const chosen = pick < 0.35 ? colorBlue : pick < 0.6 ? colorViolet : colorMist;
+      colors[i * 3] = chosen.r;
+      colors[i * 3 + 1] = chosen.g;
+      colors[i * 3 + 2] = chosen.b;
     }
 
     geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
 
-    // Simple round dot material with depth size attenuation
     const material = new THREE.PointsMaterial({
-      size: 0.16,
+      size: 0.14,
       vertexColors: true,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.32,
       blending: THREE.AdditiveBlending,
       sizeAttenuation: true,
+      depthWrite: false,
     });
 
     const particles = new THREE.Points(geometry, material);
     scene.add(particles);
 
-    // Mouse movement interactive state
+    renderer.render(scene, camera);
+
+    if (prefersReducedMotion) {
+      return () => {
+        geometry.dispose();
+        material.dispose();
+        renderer.dispose();
+      };
+    }
+
     let mouseX = 0;
     let mouseY = 0;
+    let isTabVisible = !document.hidden;
 
     const handleMouseMove = (event: MouseEvent) => {
       mouseX = (event.clientX / width - 0.5) * 2;
       mouseY = (event.clientY / height - 0.5) * 2;
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
+    const handleVisibility = () => {
+      isTabVisible = !document.hidden;
+    };
 
-    // Resize Handler
     const handleResize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-
       renderer.setSize(width, height);
     };
 
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    window.addEventListener("resize", handleResize, { passive: true });
+    document.addEventListener("visibilitychange", handleVisibility);
 
-    // Animation loop
-    let animationFrameId: number;
+    let animationFrameId = 0;
     const clock = new THREE.Clock();
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
+      if (!isTabVisible) return;
 
-      const elapsedTime = clock.getElapsedTime();
+      const elapsed = clock.getElapsedTime();
+      particles.rotation.y = elapsed * 0.012;
+      particles.rotation.x = elapsed * 0.005;
 
-      // Subtle rotation
-      particles.rotation.y = elapsedTime * 0.02;
-      particles.rotation.x = elapsedTime * 0.01;
-
-      // Mouse interactive drift
-      camera.position.x += (mouseX * 5 - camera.position.x) * 0.05;
-      camera.position.y += (-mouseY * 5 - camera.position.y) * 0.05;
+      camera.position.x += (mouseX * 2.2 - camera.position.x) * 0.025;
+      camera.position.y += (-mouseY * 2.2 - camera.position.y) * 0.025;
       camera.lookAt(scene.position);
 
       renderer.render(scene, camera);
@@ -122,11 +127,11 @@ export default function ThreeBackground() {
 
     animate();
 
-    // Clean up
     return () => {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("resize", handleResize);
+      document.removeEventListener("visibilitychange", handleVisibility);
       geometry.dispose();
       material.dispose();
       renderer.dispose();
@@ -136,7 +141,8 @@ export default function ThreeBackground() {
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 -z-50 block pointer-events-none w-screen h-screen bg-transparent"
+      aria-hidden="true"
+      className="fixed inset-0 -z-10 block pointer-events-none w-full h-full bg-transparent"
     />
   );
 }

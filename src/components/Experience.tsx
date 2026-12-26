@@ -1,122 +1,160 @@
 import { motion } from "motion/react";
-import { Calendar } from "lucide-react";
+import { Calendar, Check } from "lucide-react";
 
 // @ts-ignore
 import acharyaGaneshLogo from "../assets/images/acharya_ganesh_logo_1783166489996.jpg";
 
 interface ExperienceItem {
   company: string;
+  brandNote?: string;
   role: string;
   period: string;
   logoType: "divine" | "thinkbizz";
-  glowClass: string;
-  logoGlow: string;
+  responsibilities: string[];
 }
 
+const EXPERIENCES: ExperienceItem[] = [
+  {
+    company: "Divine Astro Vastu Science LLP",
+    brandNote: "Acharya Ganesh",
+    role: "SEO Executive",
+    period: "August 2025 – August 2026",
+    logoType: "divine",
+    responsibilities: [
+      "Managed day-to-day website SEO operations across on-page, off-page, and technical workstreams.",
+      "Conducted keyword research and competitor benchmarking to guide service and informational pages.",
+      "Performed technical SEO audits to identify and resolve crawl errors, broken links, and speed bottlenecks.",
+      "Optimized landing page metadata, headings, and internal linking structure.",
+      "Tracked organic clicks, impressions, CTR, and average position in Google Search Console and GA4.",
+    ],
+  },
+  {
+    company: "ThinkBizz Hightech",
+    role: "SEO Intern",
+    period: "December 2024 – June 2025",
+    logoType: "thinkbizz",
+    responsibilities: [
+      "Executed off-page SEO activities including directory listings and business citation submissions.",
+      "Built contextual backlink opportunities to support domain authority and indexation.",
+      "Assisted the marketing team with keyword discovery and content optimization for landing pages.",
+    ],
+  },
+];
+
 export default function Experience() {
-  const experiences: ExperienceItem[] = [
-    {
-      company: "Divine Astro Vastu Science LLP",
-      role: "SEO Executive",
-      period: "August 2025 to August 2026",
-      logoType: "divine",
-      glowClass: "hover:shadow-[0_0_50px_rgba(245,158,11,0.12)] hover:border-amber-500/20",
-      logoGlow: "shadow-[0_0_15px_rgba(245,158,11,0.3)]"
-    },
-    {
-      company: "ThinkBizz Hightech",
-      role: "SEO Intern",
-      period: "December 2024 to June 2025",
-      logoType: "thinkbizz",
-      glowClass: "hover:shadow-[0_0_50px_rgba(139,92,246,0.12)] hover:border-purple-500/20",
-      logoGlow: "shadow-[0_0_15px_rgba(139,92,246,0.3)]"
-    }
-  ];
-
   return (
-    <section id="experience" className="py-16 sm:py-20 relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute inset-0 bg-stars pointer-events-none" />
-      <div className="absolute top-1/4 left-1/4 -translate-y-1/2 w-96 h-96 bg-brand-cyan/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 translate-y-1/2 w-96 h-96 bg-brand-purple/5 rounded-full blur-[120px] pointer-events-none" />
-
+    <section
+      id="experience"
+      aria-labelledby="experience-heading"
+      className="py-20 sm:py-24 lg:py-28 relative overflow-hidden border-t border-white/[0.06]"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Section Heading */}
-        <div className="text-left mb-16 overflow-visible py-4 border-b border-white/[0.04] pb-6">
-          <h2 className="font-druk font-black text-[15vw] sm:text-[13vw] md:text-[12vw] lg:text-[10vw] xl:text-[9.5vw] tracking-normal leading-[0.7] text-white uppercase select-none whitespace-nowrap drop-shadow-[0_15px_35px_rgba(0,0,0,0.6)] scale-y-[1.5] origin-left inline-block">
-            WORK EXPERIENCE
-          </h2>
-        </div>
-
-        {/* Clean, beautifully centered experience timeline cards */}
-        <div className="max-w-3xl mx-auto relative space-y-6 pb-8">
-          {experiences.map((exp, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
-              className={`glass-panel border border-[var(--glass-border)] bg-[var(--bg-card)] rounded-2xl p-6 relative overflow-hidden group shadow-[0_15px_35px_rgba(0,0,0,0.2)] transition-all duration-500 ${exp.glowClass}`}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14">
+          {/* Left Sticky Heading */}
+          <div className="lg:col-span-4 space-y-3 lg:self-start lg:sticky lg:top-28">
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--accent-blue)]">
+              Experience
+            </p>
+            <h2
+              id="experience-heading"
+              className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.02em] leading-[1.12] text-[var(--text-main)]"
             >
-              {/* Subtle overlay shading */}
-              <div className="absolute inset-0 bg-gradient-to-b from-white/[0.01] to-black/[0.08] pointer-events-none" />
-              
-              {/* Top accent highlight bar */}
-              <div className="absolute top-0 left-8 right-8 h-[2px] bg-gradient-to-r from-brand-cyan via-brand-purple to-transparent opacity-35 group-hover:opacity-100 transition-opacity duration-500" />
+              Work history
+            </h2>
+            <p className="text-sm sm:text-base text-[var(--text-sub)] leading-relaxed">
+              Hands-on progression from foundational off-page and keyword research support to full-scope SEO execution.
+            </p>
+          </div>
 
-              <div className="flex flex-col sm:flex-row items-center gap-6 relative z-10 w-full">
-                
-                {/* Styled Logo Box */}
-                <div className={`w-20 h-20 rounded-2xl bg-white p-1 flex items-center justify-center transition-transform duration-500 group-hover:scale-105 ${exp.logoGlow} flex-shrink-0`}>
-                  {exp.logoType === "divine" && (
-                    <img 
-                      src={acharyaGaneshLogo} 
-                      alt="Divine Astro Vastu Science LLP - Acharya Ganesh logo optimized by Mohan SEO" 
-                      className="w-full h-full object-cover rounded-xl"
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                    />
-                  )}
+          {/* Right Vertical Timeline */}
+          <div className="lg:col-span-8 relative">
+            {/* Subtle hairline timeline rail */}
+            <div
+              aria-hidden="true"
+              className="hidden sm:block absolute left-[15px] top-4 bottom-4 w-px bg-white/[0.1]"
+            />
 
-                  {exp.logoType === "thinkbizz" && (
-                    <div className="flex flex-col items-center justify-center w-full h-full text-center p-1">
-                      <div className="font-sans font-black text-sm text-gray-900 tracking-tight flex items-center justify-center gap-0.5">
-                        <span>Think</span>
-                        <span className="text-purple-600">Biz</span>
+            <div className="space-y-8">
+              {EXPERIENCES.map((exp, idx) => (
+                <motion.article
+                  key={exp.company}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.45, delay: idx * 0.06, ease: "easeOut" }}
+                  className="relative sm:pl-12"
+                >
+                  {/* Node marker */}
+                  <span
+                    aria-hidden="true"
+                    className={`hidden sm:block absolute left-[10px] top-8 w-[11px] h-[11px] rounded-full border-2 border-[var(--bg-main)] ${
+                      idx === 0 ? "bg-[var(--accent-blue)]" : "bg-[var(--accent-violet)]"
+                    }`}
+                  />
+
+                  <div className="surface-card p-6 sm:p-7 space-y-5 hover:border-white/[0.14] transition-colors">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-white/[0.06]">
+                      <div className="flex items-start gap-4">
+                        <div className="w-14 h-14 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                          {exp.logoType === "divine" ? (
+                            <img
+                              src={acharyaGaneshLogo}
+                              alt="Acharya Ganesh — Divine Astro Vastu Science LLP logo"
+                              className="w-full h-full object-cover rounded-lg"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          ) : (
+                            <div className="flex flex-col items-center justify-center text-center leading-none">
+                              <span className="font-sans font-extrabold text-[11px] text-slate-900 tracking-tight">
+                                Think<span className="text-violet-700">Bizz</span>
+                              </span>
+                              <span className="text-[6px] font-mono font-bold text-slate-500 uppercase tracking-widest mt-1">
+                                Hightech
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="space-y-1">
+                          <h3 className="font-display font-bold text-lg sm:text-xl text-[var(--text-main)] leading-snug">
+                            {exp.company}
+                            {exp.brandNote && (
+                              <span className="text-[var(--text-muted)] font-normal text-base">
+                                {" "}
+                                ({exp.brandNote})
+                              </span>
+                            )}
+                          </h3>
+                          <p className="text-sm font-medium text-[var(--accent-blue)]">
+                            {exp.role}
+                          </p>
+                        </div>
                       </div>
-                      <div className="h-[1px] w-14 bg-gray-200 my-1" />
-                      <span className="text-[6.5px] font-mono font-black text-amber-500 tracking-widest uppercase leading-none">HIGH TECH</span>
-                    </div>
-                  )}
-                </div>
 
-                {/* Company, Designation and Duration */}
-                <div className="flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between w-full text-center sm:text-left gap-3">
-                  <div>
-                    <h3 className="font-display font-bold text-lg sm:text-xl text-[var(--text-main)] tracking-tight group-hover:text-brand-cyan transition-colors duration-300">
-                      {exp.company}
-                    </h3>
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-y-1 sm:gap-x-3.5 mt-1 text-xs sm:text-sm">
-                      <span className="text-brand-purple font-semibold font-mono tracking-wide uppercase text-[11px] bg-brand-purple/10 px-2 py-0.5 rounded-md border border-brand-purple/20 self-center sm:self-auto">
-                        {exp.role}
-                      </span>
-                      <span className="hidden sm:inline text-white/20 select-none">•</span>
-                      <span className="text-[var(--text-muted)] font-medium flex items-center gap-1.5 justify-center sm:justify-start">
-                        <Calendar className="w-3.5 h-3.5 text-brand-cyan/70" />
+                      <div className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)] tabular-nums whitespace-nowrap shrink-0">
+                        <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                         {exp.period}
-                      </span>
+                      </div>
                     </div>
+
+                    <ul className="space-y-2.5 text-sm text-[var(--text-sub)] leading-relaxed">
+                      {exp.responsibilities.map((item) => (
+                        <li key={item} className="flex items-start gap-2.5">
+                          <Check
+                            className="w-4 h-4 text-[var(--accent-blue)] shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                </div>
-
-              </div>
-            </motion.div>
-          ))}
+                </motion.article>
+              ))}
+            </div>
+          </div>
         </div>
-
       </div>
     </section>
   );

@@ -1,243 +1,188 @@
-import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { Check, MapPin, Globe, Calendar, ArrowRight, Zap, Award, Search, Percent, GraduationCap, BookOpen, User, Linkedin, Github, Briefcase } from "lucide-react";
+import { motion } from "motion/react";
+import { ArrowRight, ArrowUpRight, GraduationCap, MapPin, Globe2, FileText } from "lucide-react";
+import ThreeGlobe from "./ThreeGlobe";
 
 interface AboutProps {
   onBtnClick: (sectionId: string) => void;
+  onResumeClick: () => void;
 }
 
-export default function About({ onBtnClick }: AboutProps) {
-  const [activeTab, setActiveTab] = useState<"bio" | "education">("bio");
+const EDUCATION = [
+  {
+    degree: "Bachelor of Arts (BA)",
+    institution: "Delhi University",
+    period: "Graduated 2025",
+    level: "Undergraduate",
+  },
+  {
+    degree: "Diploma in Digital Marketing",
+    institution: "Indian Institution of Computer Science",
+    period: "Completed 2024",
+    level: "1-Year Diploma",
+  },
+  {
+    degree: "Senior Secondary High School",
+    institution: "Central Board of Secondary Education (CBSE)",
+    period: "Completed 2022",
+    level: "High School",
+  },
+];
 
-  // Professional profile links for "Connect With Me"
-  const socialProfiles = [
-    {
-      name: "LinkedIn",
-      platform: "Professional Network",
-      icon: Linkedin,
-      url: "https://www.linkedin.com",
-      accentClass: "hover:border-[#0077b5]/50 hover:bg-[#0077b5]/5 hover:shadow-[0_0_30px_rgba(0,119,181,0.15)]",
-      iconContainerClass: "bg-[#0077b5]/10 border border-[#0077b5]/20 text-[#0077b5]"
-    },
-    {
-      name: "GitHub",
-      platform: "Open Source",
-      icon: Github,
-      url: "https://github.com",
-      accentClass: "hover:border-white/40 hover:bg-white/5 hover:shadow-[0_0_30px_rgba(255,255,255,0.1)]",
-      iconContainerClass: "bg-white/10 border border-white/20 text-white"
-    },
-    {
-      name: "Upwork",
-      platform: "Freelance Services",
-      icon: Briefcase,
-      url: "https://www.upwork.com/freelancers/~01857b4ffa572b2815?mp_source=share",
-      accentClass: "hover:border-[#14a800]/50 hover:bg-[#14a800]/5 hover:shadow-[0_0_30px_rgba(20,168,0,0.15)]",
-      iconContainerClass: "bg-[#14a800]/10 border border-[#14a800]/20 text-[#14a800]"
-    }
-  ];
+const UPWORK_URL = "https://www.upwork.com/freelancers/~01857b4ffa572b2815?mp_source=share";
 
+export default function About({ onBtnClick, onResumeClick }: AboutProps) {
   return (
-    <section id="about" className="py-16 sm:py-20 relative overflow-hidden">
-      {/* Background glowing shapes */}
-      <div className="absolute top-1/2 right-0 -translate-y-1/2 w-80 h-80 bg-brand-cyan/5 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-0 left-10 w-96 h-96 bg-brand-purple/5 rounded-full blur-[120px] pointer-events-none" />
-
+    <section
+      id="about"
+      aria-labelledby="about-heading"
+      className="py-20 sm:py-24 lg:py-28 relative overflow-hidden border-t border-white/[0.06]"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Section Heading */}
-        <div className="text-left mb-16 overflow-visible py-4 border-b border-white/[0.04] pb-6">
-          <h2 className="font-druk font-black text-[15vw] sm:text-[13vw] md:text-[12vw] lg:text-[10vw] xl:text-[9.5vw] tracking-normal leading-[0.7] text-white uppercase select-none whitespace-nowrap drop-shadow-[0_15px_35px_rgba(0,0,0,0.6)] scale-y-[1.5] origin-left inline-block">
-            ABOUT ME
-          </h2>
+        {/* Top Row: Narrative + Subtle 3D International Globe */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="lg:col-span-7 space-y-6"
+          >
+            <div className="space-y-3">
+              <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--accent-blue)]">
+                About Me
+              </p>
+              <h2
+                id="about-heading"
+                className="font-display font-bold text-3xl sm:text-4xl lg:text-[2.65rem] tracking-[-0.02em] leading-[1.12] text-[var(--text-main)]"
+              >
+                Focused, hands-on SEO built on clean fundamentals
+              </h2>
+            </div>
+
+            <div className="space-y-4 text-sm sm:text-base leading-relaxed text-[var(--text-sub)] max-w-2xl">
+              <p>
+                I&apos;m Mohan Kumar, an SEO Executive based in Delhi, India, working under the brand{" "}
+                <span className="text-[var(--text-main)] font-medium">MohanInsights</span>. My background comes from practical day-to-day SEO execution rather than theory — starting as an SEO Intern at ThinkBizz Hightech and progressing into managing full-scope website SEO at Acharya Ganesh (Divine Astro Vastu Science LLP).
+              </p>
+              <p>
+                My work centres on the essentials that compound over time: structured keyword research, clean on-page optimization, technical health audits, internal linking, local visibility, and transparent reporting inside Google Search Console and Google Analytics. I communicate clearly in plain English so business owners always know what is being worked on and why.
+              </p>
+              <p>
+                I am actively expanding my work with international businesses and digital marketing agencies across the UK, UAE, and USA who want a reliable, detail-oriented SEO specialist for ongoing execution or targeted audits.
+              </p>
+            </div>
+
+            {/* Quiet Fact Line */}
+            <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[var(--text-sub)]">
+              <span className="inline-flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-[var(--accent-blue)] shrink-0" aria-hidden="true" />
+                Delhi, India
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <Globe2 className="w-4 h-4 text-[var(--accent-violet)] shrink-0" aria-hidden="true" />
+                Serving UK, UAE, US &amp; global teams remotely
+              </span>
+            </div>
+
+            {/* Actions */}
+            <div className="pt-2 flex flex-wrap items-center gap-3.5">
+              <button
+                type="button"
+                onClick={() => onBtnClick("experience")}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-sm font-display font-semibold text-[var(--text-main)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                View Experience
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onResumeClick}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-white/10 hover:border-white/25 text-sm font-display font-semibold text-[var(--text-sub)] hover:text-[var(--text-main)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <FileText className="w-4 h-4 text-[var(--accent-blue)]" />
+                Open Resume
+              </button>
+
+              <a
+                href={UPWORK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-sm font-medium text-[var(--text-sub)] hover:text-[var(--text-main)] transition-colors px-2 whitespace-nowrap shrink-0"
+              >
+                Upwork Profile
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </motion.div>
+
+          {/* Right Column: Subtle Interactive 3D Globe */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="lg:col-span-5"
+          >
+            <div className="surface-card p-5 sm:p-6">
+              <div className="relative w-full aspect-square max-w-[340px] mx-auto">
+                <ThreeGlobe />
+              </div>
+              <div className="mt-4 pt-4 border-t border-white/[0.06] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+                <span className="font-medium text-[var(--text-main)]">
+                  International Collaboration
+                </span>
+                <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                  Delhi · Dubai · London · New York
+                </span>
+              </div>
+            </div>
+          </motion.div>
         </div>
 
-        <div className="max-w-4xl mx-auto">
-          
-          {/* Bio Description & Details */}
-          <div className="flex flex-col justify-center min-h-[460px] sm:min-h-[420px] md:min-h-[380px] lg:min-h-[340px]">
-            
-            {/* Interactive Section Tabs */}
-            <div className="flex items-center gap-2 mb-8 p-1 bg-white/[0.02] border border-[var(--glass-border)] rounded-full w-full max-w-md self-center">
-              <button
-                onClick={() => setActiveTab("bio")}
-                className={`flex-1 py-2.5 px-5 rounded-full font-display text-xs font-semibold tracking-wider transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer ${
-                  activeTab === "bio"
-                    ? "bg-brand-cyan text-black shadow-[0_0_20px_rgba(0,242,254,0.3)] font-bold"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-white/[0.02]"
-                }`}
-              >
-                <User className="w-3.5 h-3.5" />
-                Profile Biography
-              </button>
-              <button
-                onClick={() => setActiveTab("education")}
-                className={`flex-1 py-2.5 px-5 rounded-full font-display text-xs font-semibold tracking-wider transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer ${
-                  activeTab === "education"
-                    ? "bg-brand-purple text-white shadow-[0_0_20px_rgba(189,115,255,0.3)] font-bold"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-white/[0.02]"
-                }`}
-              >
-                <GraduationCap className="w-4 h-4" />
-                Education &amp; Academic
-              </button>
+        {/* Dedicated Education Subsection — Always Visible */}
+        <div
+          id="education"
+          className="mt-16 lg:mt-20 pt-12 border-t border-white/[0.06] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12"
+        >
+          <div className="lg:col-span-4 space-y-2">
+            <div className="inline-flex items-center gap-2 text-[var(--accent-violet)]">
+              <GraduationCap className="w-4 h-4" aria-hidden="true" />
+              <span className="font-mono text-xs uppercase tracking-[0.18em]">
+                Education
+              </span>
             </div>
-
-            <AnimatePresence mode="wait">
-              {activeTab === "bio" ? (
-                <motion.div
-                  key="bio-tab"
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -15 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <h3 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight text-center mb-4 bg-gradient-to-r from-white via-white to-brand-cyan bg-clip-text text-transparent">
-                    Hi, I'm Mohan.
-                  </h3>
-                  <p className="font-sans text-base sm:text-lg text-[var(--text-sub)] leading-relaxed text-center max-w-xl mx-auto">
-                    Known professionally as <strong className="font-semibold text-brand-cyan">Mohan SEO</strong>, I am an SEO Executive with a passion for improving organic search rankings, boosting Google indexation rates, and scaling search performance. I specialize in technical audits, on-page content alignment, and authority building to grow traffic exponentially.
-                  </p>
-
-                  {/* Connect With Me Section */}
-                  <div className="mt-6 max-w-2xl mx-auto text-center border-t border-[var(--glass-border)] pt-5">
-                    <h4 className="font-display font-bold text-sm text-[var(--text-muted)] mb-4 uppercase tracking-widest">
-                      Connect With Me
-                    </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      {socialProfiles.map((profile, idx) => {
-                        const IconComponent = profile.icon;
-                        return (
-                          <motion.a
-                            key={idx}
-                            href={profile.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            whileHover={{ y: -4, scale: 1.02 }}
-                            whileTap={{ scale: 0.98 }}
-                            className={`group relative flex flex-col items-center justify-center py-4 px-4 rounded-2xl bg-white/[0.02] border border-[var(--glass-border)] transition-all duration-300 cursor-pointer ${profile.accentClass}`}
-                          >
-                            <div className={`w-11 h-11 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 mb-2 ${profile.iconContainerClass}`}>
-                              <IconComponent className="w-5 h-5" />
-                            </div>
-                            <span className="font-display text-xs sm:text-sm font-bold text-white tracking-wide">
-                              {profile.name}
-                            </span>
-                            <span className="font-mono text-[9px] text-gray-500 mt-0.5 uppercase tracking-wider">
-                              {profile.platform}
-                            </span>
-                          </motion.a>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="edu-tab"
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -15 }}
-                  transition={{ duration: 0.3 }}
-                  className="max-w-2xl mx-auto w-full text-center"
-                >
-                  <h3 className="font-display font-bold text-xl text-[var(--text-main)] tracking-tight">
-                    Academic Background &amp; Credentials
-                  </h3>
-                  <p className="font-sans text-xs text-[var(--text-muted)] mt-1.5 mb-6 leading-relaxed max-w-lg mx-auto">
-                    Formal qualifications validating technical analysis, digital marketing, and systematic research methods.
-                  </p>
-
-                  <div className="space-y-4 text-left">
-                    {[
-                      {
-                        level: "1 Year Diploma",
-                        degree: "Diploma in Digital Marketing",
-                        institution: "Indian Institution of Computer Science",
-                        period: "Completed 2024",
-                        icon: Award,
-                        accent: "brand-cyan"
-                      },
-                      {
-                        level: "Undergraduate",
-                        degree: "Bachelor of Arts (BA)",
-                        institution: "Delhi University / Accredited Institution",
-                        period: "Graduated 2025",
-                        icon: GraduationCap,
-                        accent: "brand-purple"
-                      },
-                      {
-                        level: "Senior High School",
-                        degree: "Senior Secondary High School",
-                        institution: "Central Board of Secondary Education (CBSE)",
-                        period: "Completed 2022",
-                        icon: BookOpen,
-                        accent: "brand-cyan"
-                      }
-                    ].map((edu, idx) => {
-                      const IconComp = edu.icon;
-                      const isCyan = edu.accent === "brand-cyan";
-                      return (
-                        <div 
-                          key={idx}
-                          className="glass-panel border border-[var(--glass-border)] hover:border-brand-cyan/20 bg-[var(--bg-card)] rounded-xl p-4 flex items-start gap-4 transition-all duration-300 group/edu"
-                        >
-                          <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover/edu:scale-105 ${
-                            isCyan 
-                              ? "bg-brand-cyan/10 border border-brand-cyan/20 text-brand-cyan shadow-[0_0_10px_rgba(0,242,254,0.15)]" 
-                              : "bg-brand-purple/10 border border-brand-purple/20 text-brand-purple shadow-[0_0_10px_rgba(189,115,255,0.15)]"
-                          }`}>
-                            <IconComp className="w-5 h-5" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between gap-2 flex-wrap">
-                              <span className={`font-mono text-[9px] uppercase tracking-wider font-bold ${
-                                isCyan ? "text-brand-cyan" : "text-brand-purple"
-                              }`}>
-                                {edu.level}
-                              </span>
-                              <span className="font-mono text-[10px] text-[var(--text-muted)] flex items-center gap-1">
-                                <Calendar className="w-3 h-3 text-brand-purple" />
-                                {edu.period}
-                              </span>
-                            </div>
-                            <h4 className="font-display font-bold text-sm text-[var(--text-main)] mt-1 tracking-wide">
-                              {edu.degree}
-                            </h4>
-                            <p className="font-sans text-xs text-[var(--text-muted)] mt-0.5 font-medium">
-                              {edu.institution}
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* Action CTAs */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">
-              <button
-                onClick={() => onBtnClick("contact")}
-                className="w-full sm:w-auto px-6 py-3 rounded-full font-display text-xs tracking-wider font-semibold text-[var(--bg-main)] bg-[var(--text-main)] hover:bg-brand-cyan hover:text-black hover:scale-105 transition-all duration-300 cursor-pointer flex items-center justify-center gap-2"
-              >
-                Get In Touch
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-
-              <button
-                onClick={() => onBtnClick("experience")}
-                className="w-full sm:w-auto px-6 py-3 rounded-full font-display text-xs tracking-wider font-semibold text-[var(--text-main)] glass-panel hover:bg-white/[0.05] hover:scale-105 transition-all duration-300 border border-white/10 cursor-pointer"
-              >
-                My Experience
-              </button>
-            </div>
-
+            <h3 className="font-display font-semibold text-2xl text-[var(--text-main)] tracking-tight">
+              Academic Foundation
+            </h3>
+            <p className="text-sm text-[var(--text-sub)] leading-relaxed">
+              Formal study in digital marketing alongside an undergraduate degree from Delhi University.
+            </p>
           </div>
 
+          <div className="lg:col-span-8 divide-y divide-white/[0.08] border-y border-white/[0.08]">
+            {EDUCATION.map((item) => (
+              <div
+                key={item.degree}
+                className="py-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-6"
+              >
+                <div className="space-y-1">
+                  <h4 className="font-display font-semibold text-base sm:text-lg text-[var(--text-main)]">
+                    {item.degree}
+                  </h4>
+                  <p className="text-sm text-[var(--text-sub)]">
+                    {item.institution}
+                    <span className="mx-2 text-white/20">·</span>
+                    <span className="text-[var(--text-muted)]">{item.level}</span>
+                  </p>
+                </div>
+                <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums whitespace-nowrap shrink-0">
+                  {item.period}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
-
       </div>
     </section>
   );
