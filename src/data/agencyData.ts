@@ -12,6 +12,7 @@ import acharyaLogoImg from "../assets/images/acharya_ganesh_logo_1783166489996.j
 import hanishWebImg from "../assets/images/hanish_web_preview_real_1783315371253.jpg";
 import hanishGscImg from "../assets/images/regenerated_image_1783322894982.png";
 import hanishLogoImg from "../assets/images/regenerated_image_1783337685641.png";
+import thinkbizWebImg from "../assets/images/regenerated_image_1798280366029.png";
 import mohanPortraitImg from "../assets/images/mohan_portrait_1782472920337_1782473530886.jpg";
 
 export const AGENCY_MEDIA = {
@@ -26,6 +27,7 @@ export const AGENCY_MEDIA = {
   hanishWeb: hanishWebImg,
   hanishGsc: hanishGscImg,
   hanishLogo: hanishLogoImg,
+  thinkbizWeb: thinkbizWebImg,
   serviceTechnical: photoTechnicalImg,
   serviceOnpage: photoSeoStrategyImg,
   serviceKeyword: photoGlobalDeskImg,
@@ -200,6 +202,7 @@ export interface CaseStudyRecord {
   title: string;
   client: string;
   domain?: string;
+  externalUrl?: string;
   industry: string;
   type: string;
   isIllustrative?: boolean;
@@ -317,37 +320,39 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
       "Detailed keyword ranking sheets and enquiry conversion counts remain confidential and are not published here.",
   },
   {
-    slug: "seo-audit-framework",
-    title: "Website SEO Audit Walkthrough",
-    client: "Illustrative Framework",
-    industry: "Adaptable for SMB & agency websites",
-    type: "Onboarding methodology walkthrough",
-    isIllustrative: true,
-    heroImage: photoSeoStrategyImg,
+    slug: "thinkbiz-hightech",
+    title: "Off-Page SEO & Content Support for ThinkBiz HighTech",
+    client: "ThinkBiz HighTech",
+    domain: "thinkbizhightech.com",
+    externalUrl: "https://www.thinkbizhightech.com/",
+    industry: "Software, web & digital marketing agency",
+    type: "SEO Internship · Off-page & keyword support",
+    heroImage: thinkbizWebImg,
+    isScreenshot: true,
     summary:
-      "Our structured onboarding audit checklist for businesses across India, the UK, UAE, and USA.",
+      "Supporting domain discovery, citation consistency, contextual backlinks, and keyword-aligned landing pages for a Noida-based IT and digital agency.",
     challenge:
-      "Growing business sites often carry unindexed service pages, duplicate metadata, weak internal links, or unclear regional targeting.",
+      "Competing in broad software, web development, app, and digital marketing searches required consistent external citations, clear service-page intent, and steady off-page visibility work.",
     strategy:
-      "Evaluate crawl health, on-page intent alignment, content depth, and analytics measurement in sequence — producing a prioritised plain-English action list.",
+      "Build foundational domain signals through structured directory submissions and business citations while supporting the marketing team with keyword research and service-page optimisation.",
     execution: [
-      "Full site crawl checking status codes, canonicals, redirect chains, and sitemaps",
-      "Metadata, heading hierarchy, and keyword-to-URL intent mapping review",
-      "Internal link evaluation routing authority to core service pages",
-      "Local SEO check covering NAP consistency and Google Business Profile alignment",
-      "Prioritised roadmap separating quick CMS fixes from developer items",
+      "Executed off-page SEO activities including directory listings and business citation submissions",
+      "Supported contextual backlink building to strengthen domain discovery and indexation",
+      "Assisted the marketing team with keyword research for core software and digital service pages",
+      "Contributed to landing page content optimisation and on-page clarity checks",
     ],
     teamScopeNote:
-      "Strictly an illustrative framework walkthrough — no client performance metrics are implied or fabricated.",
+      "Completed during the SEO Internship (December 2024 – June 2025) at ThinkBiz HighTech Pvt. Ltd., Noida. Website development, paid campaigns, and overall strategy were managed by the internal agency team.",
     resultsSummary:
-      "Provides stakeholders with a clear, honest sequence of SEO priorities before committing to ongoing monthly execution.",
+      "Strengthened foundational off-page consistency, service-page keyword targeting, and indexing support across ThinkBiz HighTech's public digital offerings.",
     tools: [
-      "Screaming Frog",
       "Google Search Console",
-      "Google Analytics 4",
-      "PageSpeed Insights",
-      "Ahrefs / Semrush",
+      "Keyword Research",
+      "Directory & Citation Platforms",
+      "On-Page SEO",
     ],
+    missingDataNote:
+      "Google Search Console click, impression, and ranking exports from this internship remain private to the company and are not published here.",
   },
 ];
 
@@ -384,13 +389,23 @@ export const WORK_ITEMS: WorkItem[] = [
     href: "/case-studies/hanish-bagga",
   },
   {
+    id: "w-thinkbiz",
+    title: "ThinkBiz HighTech SEO Support",
+    category: "Case Study",
+    client: "thinkbizhightech.com",
+    summary: "Off-page citations, backlink support, and keyword optimisation for an IT agency.",
+    image: thinkbizWebImg,
+    isScreenshot: true,
+    href: "/case-studies/thinkbiz-hightech",
+  },
+  {
     id: "w-audit",
     title: "Technical & On-Page Audit System",
     category: "Audit Framework",
     client: "MohanInsights Methodology",
     summary: "Prioritised crawl, indexing, metadata, and internal link checklist.",
     image: photoSeoStrategyImg,
-    href: "/case-studies/seo-audit-framework",
+    href: "/services#technical-seo",
   },
   {
     id: "w-seo-arch",

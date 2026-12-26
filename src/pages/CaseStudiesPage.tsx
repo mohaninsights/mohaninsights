@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ArrowLeft, ArrowRight, Check, Info } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Info } from "lucide-react";
 import { BRAND, CASE_STUDIES, type CaseStudyRecord } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
 import { Breadcrumbs, ProjectFrame, Reveal } from "../components/agency/AgencyUI";
@@ -267,7 +267,19 @@ function CaseStudyDetail({
                 {study.domain && (
                   <div>
                     <p className="text-xs text-[#64728A] mb-0.5">Website</p>
-                    <p className="font-mono text-xs text-[#2F5BFF]">{study.domain}</p>
+                    {study.externalUrl ? (
+                      <a
+                        href={study.externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-mono text-xs text-[#2F5BFF] hover:underline underline-offset-4"
+                      >
+                        {study.domain}
+                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <p className="font-mono text-xs text-[#2F5BFF]">{study.domain}</p>
+                    )}
                   </div>
                 )}
               </div>

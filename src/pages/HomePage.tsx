@@ -271,7 +271,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 Documented SEO work and verified snapshots
               </h2>
               <p className="text-sm sm:text-base text-[#A9B6D1] leading-relaxed">
-                Real Google Search Console comparisons alongside our clearly labelled onboarding audit framework. No fabricated metrics or logos.
+                Real client and internship SEO work with verified Search Console snapshots where available.
               </p>
             </div>
             <a
