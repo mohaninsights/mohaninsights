@@ -8,10 +8,11 @@ const UPWORK_URL = "https://www.upwork.com/freelancers/~01857b4ffa572b2815?mp_so
 
 export default function ThankYou({ onLinkClick }: ThankYouProps) {
   const navItems = [
+    { label: "Home", id: "home" },
     { label: "About", id: "about" },
     { label: "Services", id: "services" },
-    { label: "Work", id: "case-study" },
-    { label: "Experience", id: "experience" },
+    { label: "Case Studies", id: "case-study" },
+    { label: "Skills", id: "skills" },
     { label: "Contact", id: "contact" },
   ];
 
@@ -28,7 +29,7 @@ export default function ThankYou({ onLinkClick }: ThankYouProps) {
               Mohan<span className="text-[var(--accent-blue)]">Insights</span>
             </button>
             <p className="text-sm text-[var(--text-sub)] leading-relaxed">
-              Practical SEO execution and website audits for businesses across the UK, UAE, USA, and international markets.
+              Practical SEO execution and website audits for businesses across the UK, USA, UAE, Canada, and international markets.
             </p>
           </div>
 

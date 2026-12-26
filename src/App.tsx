@@ -6,6 +6,8 @@ import HeroPoster from "./components/HeroPoster";
 import About from "./components/About";
 import Services from "./components/Services";
 import CaseStudy from "./components/CaseStudy";
+import InternationalSEO from "./components/InternationalSEO";
+import Workflow from "./components/Workflow";
 import Skills from "./components/Skills";
 import Tools from "./components/Tools";
 import Experience from "./components/Experience";
@@ -36,7 +38,7 @@ export default function App() {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
+        transition={{ duration: 0.45, ease: "easeOut" }}
       >
         <ThreeBackground />
 
@@ -56,6 +58,10 @@ export default function App() {
           <Services onEnquireClick={scrollToSection} />
 
           <CaseStudy />
+
+          <InternationalSEO />
+
+          <Workflow />
 
           <Skills />
 

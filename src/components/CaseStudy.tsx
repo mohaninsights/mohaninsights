@@ -10,6 +10,9 @@ import {
   Search,
   Wrench,
   AlertCircle,
+  FileText,
+  Users,
+  BookOpen,
 } from "lucide-react";
 
 // @ts-ignore
@@ -30,6 +33,8 @@ interface GscMetric {
   current: string;
   previous: string;
   period: string;
+  currentRatio: number; // relative bar width 0-100
+  previousRatio: number; // relative bar width 0-100
 }
 
 interface CaseStudyProject {
@@ -44,15 +49,19 @@ interface CaseStudyProject {
   logo?: string;
   overview: string;
   challenges: string;
-  research: string;
-  strategy: string;
-  actions: string[];
+  myResponsibilities: string[];
+  teamScopeNote: string;
+  keywordAnalysis: string;
+  onPageWork: string;
+  technicalObservations: string;
+  contentOptimisation: string;
   tools: string[];
   websitePreview?: string;
   gscImage?: string;
   gscNote?: string;
   gscMetrics?: GscMetric[];
-  outcomesNote: string;
+  learningsOutcomes: string;
+  missingDataNote?: string;
   sampleRows?: {
     phase: string;
     checkArea: string;
@@ -65,81 +74,92 @@ const PROJECTS: CaseStudyProject[] = [
   {
     id: "acharya",
     tabLabel: "Acharya Ganesh",
-    eyebrow: "Client Project · Live Search Console Snapshot",
+    eyebrow: "Featured Client Project · Verified Search Console Snapshot",
     title: "Acharya Ganesh",
     domain: "acharyaganesh.com",
-    websiteType: "Service & consultation platform",
+    websiteType: "Service, consultation & course platform",
     industry: "Astrology, Vastu & spiritual education",
     logo: acharyaGaneshLogo,
     overview:
-      "End-to-end SEO execution focused on strengthening technical crawlability, structuring service pages around search intent, and tracking organic performance in Google Search Console.",
+      "Ongoing SEO execution supporting technical crawl health, search-intent page alignment, internal linking, and structured performance tracking inside Google Search Console.",
     challenges:
-      "Low organic visibility and inconsistent keyword rankings were limiting how easily prospective visitors discovered core consultation and course pages through search.",
-    research:
-      "Audited existing indexed URLs, reviewed query impressions and CTR gaps in Google Search Console, mapped high-intent service topics, and benchmarked competing pages for content depth and structure.",
-    strategy:
-      "Prioritised fixing foundational technical issues first, followed by systematic on-page metadata alignment, stronger internal linking between related pages, and ongoing performance monitoring.",
-    actions: [
-      "Technical SEO audits covering crawlability and indexation errors",
-      "Title tag, meta description, and heading hierarchy optimization",
-      "Keyword mapping to relevant service and informational pages",
-      "Content optimization and clearer internal linking paths",
-      "XML sitemap and robots.txt maintenance",
-      "Structured schema markup review and image alt optimization",
-      "Core Web Vitals checks and ongoing Search Console monitoring",
+      "Inconsistent keyword visibility and low initial click volume across key consultation and course pages limited how easily prospective visitors found the website through organic search.",
+    myResponsibilities: [
+      "Keyword research, search intent mapping, and competitor benchmarking",
+      "On-page metadata updates (titles, meta descriptions, heading hierarchy, image alt text)",
+      "Content optimisation recommendations and internal linking between related pages",
+      "Technical SEO audit checks (crawl errors, broken links, XML sitemap, robots.txt)",
+      "Off-page citation/backlink activities and ongoing Search Console & GA4 monitoring",
     ],
+    teamScopeNote:
+      "Server-level fixes, theme code changes, and final design/development deployments were handled by the development team, while copy publishing and branding were coordinated across the wider marketing team.",
+    keywordAnalysis:
+      "Reviewed query impressions and CTR patterns in Google Search Console, mapped core service and course topics to dedicated URLs, and benchmarked competing pages to identify topic gaps.",
+    onPageWork:
+      "Refined title tags, meta descriptions, H1-H3 heading structure, image alt attributes, and contextual internal links to clarify page relevance for search engines and users.",
+    technicalObservations:
+      "Conducted recurring technical audits reviewing crawl errors, broken links, sitemap/robots.txt configuration, structured schema checks, and Core Web Vitals signals reported in Search Console and PageSpeed Insights.",
+    contentOptimisation:
+      "Improved topical clarity and readability across existing landing and informational pages so visitors found clearer answers and natural internal navigation paths.",
     tools: [
       "Google Search Console",
       "Google Analytics 4",
       "Screaming Frog",
       "Ahrefs",
-      "SEMrush",
+      "Semrush",
       "WordPress",
       "Rank Math",
+      "PageSpeed Insights",
     ],
     websitePreview: websitePreviewImg,
     gscImage: acharyaGscImg,
     gscNote:
-      "Values below are transcribed directly from the provided Google Search Console comparison screenshot (Last 6 months vs. Previous 6 months).",
+      "Numbers below are transcribed directly from the provided Google Search Console comparison screenshot (Last 6 months vs. Previous 6 months). No traffic, click, or ranking figures have been invented.",
     gscMetrics: [
-      { label: "Total clicks", current: "180K", previous: "47.9K", period: "6 mo vs prev" },
-      { label: "Total impressions", current: "11.2M", previous: "3.63M", period: "6 mo vs prev" },
-      { label: "Average CTR", current: "1.3%", previous: "1.2%", period: "6 mo vs prev" },
-      { label: "Average position", current: "15.3", previous: "15.4", period: "6 mo vs prev" },
+      { label: "Total clicks", current: "180K", previous: "47.9K", period: "6 mo vs prev", currentRatio: 100, previousRatio: 27 },
+      { label: "Total impressions", current: "11.2M", previous: "3.63M", period: "6 mo vs prev", currentRatio: 100, previousRatio: 32 },
+      { label: "Average CTR", current: "1.3%", previous: "1.2%", period: "6 mo vs prev", currentRatio: 100, previousRatio: 92 },
+      { label: "Average position", current: "15.3", previous: "15.4", period: "6 mo vs prev", currentRatio: 98, previousRatio: 97 },
     ],
-    outcomesNote:
-      "Search Console snapshot reflects substantial growth in organic clicks and search impressions over the compared six-month window alongside steady average ranking position.",
+    learningsOutcomes:
+      "The compared 6-month Search Console snapshot shows organic clicks moving from 47.9K to 180K and impressions from 3.63M to 11.2M while holding average position steady near 15.3. Consistent foundational hygiene and ongoing monitoring mattered more than one-off tweaks.",
+    missingDataNote:
+      "Note: Query-level ranking sheets, conversion/revenue figures, and exact developer deployment dates are not included in this public portfolio. They can be discussed where permitted on a call.",
   },
   {
     id: "hanish",
     tabLabel: "Hanish Bagga",
-    eyebrow: "Client Project · Live Search Console Snapshot",
+    eyebrow: "Client Project · Verified Search Console Snapshot",
     title: "Hanish Bagga",
     domain: "hanishbagga.com",
     websiteType: "Personal brand & advisory website",
     industry: "Astrology & Vastu consultancy",
     logo: hanishBaggaLogo,
     overview:
-      "Establishing clean organic visibility for a personal brand site through structured metadata, content alignment, and ongoing Search Console tracking.",
+      "Early-stage organic search visibility work for a personal brand site, focused on structured metadata, content alignment, and establishing Search Console tracking from zero prior baseline.",
     challenges:
-      "Minimal historical search visibility and competitive search terms made it difficult for the site to capture consistent non-branded impressions and clicks.",
-    research:
-      "Reviewed niche keyword demand, analysed competing personal brand pages, and tracked newly indexed queries in Google Search Console to spot early impression opportunities.",
-    strategy:
-      "Focused on building topical clarity across key landing pages, refining metadata for higher click relevance, and tracking early-stage click and impression momentum.",
-    actions: [
-      "Niche keyword discovery and content mapping",
-      "Competitor gap analysis across core search topics",
-      "On-page metadata and heading restructuring",
-      "Semantic content refinement for clearer search intent",
-      "Schema markup and technical health checks",
-      "Internal linking improvements and crawl monitoring",
-      "Search Console reporting across clicks, impressions, and CTR",
+      "Limited historical search visibility and competitive industry keywords meant the website started without an established organic footprint in the previous year period.",
+    myResponsibilities: [
+      "Niche keyword discovery and competitor gap analysis",
+      "On-page metadata and heading structure updates",
+      "Internal linking and semantic content refinement",
+      "Technical audit checks and structured schema review",
+      "Tracking early clicks, impressions, CTR, and position in Search Console",
     ],
+    teamScopeNote:
+      "Website design, hosting, and developer-level technical changes were handled outside SEO scope. My contribution focused on research, on-page/content optimisation, and Search Console tracking.",
+    keywordAnalysis:
+      "Researched relevant advisory search terms, reviewed competing personal brand pages, and tracked newly emerging queries appearing inside Google Search Console.",
+    onPageWork:
+      "Restructured page titles, meta descriptions, headings, and internal anchor text to clearly associate key pages with relevant advisory queries.",
+    technicalObservations:
+      "Reviewed indexation status, schema basics, crawlability, and page speed diagnostics to ensure newly targeted pages could be discovered reliably.",
+    contentOptimisation:
+      "Refined existing landing page copy for clearer structure and intent alignment across priority search topics.",
     tools: [
       "Google Search Console",
       "Google Analytics 4",
-      "SEMrush",
+      "Semrush",
       "Ahrefs",
       "PageSpeed Insights",
       "WordPress",
@@ -147,50 +167,56 @@ const PROJECTS: CaseStudyProject[] = [
     websitePreview: hanishBaggaWebPreviewImg,
     gscImage: hanishGscImg,
     gscNote:
-      "Values below are transcribed directly from the provided Google Search Console comparison screenshot (Last 3 months vs. Same period last year).",
+      "Numbers below are transcribed directly from the provided Google Search Console comparison screenshot (Last 3 months vs. Same period last year).",
     gscMetrics: [
-      { label: "Total clicks", current: "1.67K", previous: "0", period: "3 mo vs YoY" },
-      { label: "Total impressions", current: "42.8K", previous: "0", period: "3 mo vs YoY" },
-      { label: "Average CTR", current: "3.9%", previous: "0%", period: "3 mo vs YoY" },
-      { label: "Average position", current: "10.1", previous: "0", period: "3 mo vs YoY" },
+      { label: "Total clicks", current: "1.67K", previous: "0", period: "3 mo vs YoY", currentRatio: 100, previousRatio: 0 },
+      { label: "Total impressions", current: "42.8K", previous: "0", period: "3 mo vs YoY", currentRatio: 100, previousRatio: 0 },
+      { label: "Average CTR", current: "3.9%", previous: "0%", period: "3 mo vs YoY", currentRatio: 100, previousRatio: 0 },
+      { label: "Average position", current: "10.1", previous: "0", period: "3 mo vs YoY", currentRatio: 100, previousRatio: 0 },
     ],
-    outcomesNote:
-      "The snapshot captures early-stage search visibility establishing a baseline from zero in the prior year period. Detailed keyword-level ranking logs can be shared privately on request.",
+    learningsOutcomes:
+      "The snapshot captures early organic traction establishing a measurable baseline (1.67K clicks, 42.8K impressions, 3.9% CTR) against zero in the prior year period.",
+    missingDataNote:
+      "Detailed keyword-level ranking logs and conversion data are not included here because client-level sheets remain private.",
   },
   {
     id: "sample",
     tabLabel: "Sample Audit",
-    eyebrow: "Sample Audit Demonstration · No Client Data",
+    eyebrow: "Sample Audit Framework · Illustrative Only",
     title: "Website SEO Audit Walkthrough",
-    websiteType: "Illustrative audit framework for SMB & agency sites",
-    industry: "Adaptable for UK, UAE, US & global businesses",
+    websiteType: "Audit framework for SMB & agency websites",
+    industry: "Adaptable for UK, USA, UAE & Canada markets",
     isSample: true,
     overview:
-      "Because client analytics are often private, this clearly labelled sample demonstrates the exact audit structure I deliver to new international clients during onboarding.",
+      "Because private client audit files cannot always be published, this clearly labelled sample demonstrates the structure I deliver during a new project onboarding audit.",
     challenges:
-      "Many small business websites publish service pages that fail to index properly, compete with themselves on vague titles, or lose mobile visitors to slow, cluttered layouts.",
-    research:
-      "I begin with a full crawl in Screaming Frog, review index coverage and query impressions in Google Search Console, verify key landing pages for intent alignment, and inspect Core Web Vitals.",
-    strategy:
-      "Every finding is ranked by business impact and effort — separating quick on-page wins from deeper technical fixes so teams can execute in a clear weekly sequence.",
-    actions: [
-      "Technical crawl check for 404s, redirect chains, and canonical conflicts",
-      "Indexability review across XML sitemaps, robots.txt, and meta directives",
-      "On-page evaluation of title tags, H1-H3 structure, and meta descriptions",
-      "Keyword-to-URL mapping to reduce cannibalisation and missed intent",
-      "Internal link audit pointing authority toward key commercial pages",
-      "Local SEO check (NAP consistency & Google Business Profile alignment)",
-      "Prioritised action sheet delivered in plain English with next steps",
+      "Many small business websites have unindexed service pages, vague or duplicate title tags, weak internal linking, or unclear regional targeting.",
+    myResponsibilities: [
+      "Full site crawl and status-code/canonical inspection",
+      "Metadata, heading hierarchy, and keyword-to-URL mapping review",
+      "Internal link evaluation pointing authority to commercial pages",
+      "Local SEO alignment check (Google Business Profile & NAP consistency)",
+      "Prioritised plain-English spreadsheet with clear next steps",
     ],
+    teamScopeNote:
+      "I handle the audit, recommendations, and on-page CMS updates. Code-level server or theme fixes are documented clearly for your developer.",
+    keywordAnalysis:
+      "Groups queries by commercial, local, and informational intent so each target page owns one clear topic without competing with similar URLs.",
+    onPageWork:
+      "Flags duplicate titles, missing meta descriptions, unclear H1 tags, and missing image alt attributes with drafted replacement suggestions.",
+    technicalObservations:
+      "Inspects 404 errors, redirect chains, canonical tags, XML sitemap hygiene, robots.txt directives, and Core Web Vitals field/lab diagnostics.",
+    contentOptimisation:
+      "Highlights thin or outdated pages that can be refreshed for clarity, helpful depth, and stronger internal pathways.",
     tools: [
       "Screaming Frog",
       "Google Search Console",
       "Google Analytics 4",
       "PageSpeed Insights",
-      "Ahrefs / SEMrush",
+      "Ahrefs / Semrush",
     ],
-    outcomesNote:
-      "This tab is an illustrative methodology sample — no real client performance numbers are implied or fabricated.",
+    learningsOutcomes:
+      "This tab is strictly an illustrative methodology walkthrough — no client performance numbers are implied or fabricated.",
     sampleRows: [
       {
         phase: "01 · Crawl",
@@ -201,63 +227,40 @@ const PROJECTS: CaseStudyProject[] = [
       {
         phase: "02 · On-Page",
         checkArea: "Titles, headings & intent",
-        typicalIssue: "Generic or duplicate titles that do not match what buyers search",
-        priorityAction: "Rewrite titles and H1s around clear service + location intent",
+        typicalIssue: "Generic or duplicate titles that do not match buyer search phrasing",
+        priorityAction: "Rewrite titles and H1s around clear service and regional intent",
       },
       {
         phase: "03 · Content",
         checkArea: "Page depth & internal links",
-        typicalIssue: "Thin service pages orphaned without links from relevant blog or hub pages",
+        typicalIssue: "Service pages orphaned without links from relevant guides or hubs",
         priorityAction: "Expand helpful sections and add contextual internal links",
       },
       {
         phase: "04 · Tracking",
         checkArea: "Measurement & reporting",
         typicalIssue: "Missing Search Console verification or unclear monthly KPI tracking",
-        priorityAction: "Track clicks, impressions, CTR, and target queries monthly",
+        priorityAction: "Monitor clicks, impressions, CTR, and priority queries monthly",
       },
     ],
-  },
-];
-
-const TRACKING_TEMPLATE_ROWS = [
-  {
-    keyword: "[Target service keyword]",
-    intent: "Commercial",
-    position: "Baseline -> Monthly",
-    volume: "Regional demand",
-    difficulty: "Tool score",
-    action: "Optimize landing page & internal links",
-  },
-  {
-    keyword: "[Service + location query]",
-    intent: "Local",
-    position: "Baseline -> Monthly",
-    volume: "City / Country",
-    difficulty: "Tool score",
-    action: "Align H1, meta title & GBP category",
-  },
-  {
-    keyword: "[Supporting how-to topic]",
-    intent: "Informational",
-    position: "Baseline -> Monthly",
-    volume: "Global / Regional",
-    difficulty: "Tool score",
-    action: "Publish guide & link to service page",
   },
 ];
 
 export default function CaseStudy() {
   const [activeTab, setActiveTab] = useState<"acharya" | "hanish" | "sample">("acharya");
   const [lightboxImage, setLightboxImage] = useState<{ src: string; alt: string; caption: string } | null>(null);
+  const [fullStudyOpen, setFullStudyOpen] = useState(false);
 
   const project = PROJECTS.find((p) => p.id === activeTab) || PROJECTS[0];
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightboxImage(null);
+      if (e.key === "Escape") {
+        setLightboxImage(null);
+        setFullStudyOpen(false);
+      }
     };
-    if (lightboxImage) {
+    if (lightboxImage || fullStudyOpen) {
       window.addEventListener("keydown", onKeyDown);
       document.body.style.overflow = "hidden";
     }
@@ -265,7 +268,7 @@ export default function CaseStudy() {
       window.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
     };
-  }, [lightboxImage]);
+  }, [lightboxImage, fullStudyOpen]);
 
   return (
     <section
@@ -273,21 +276,26 @@ export default function CaseStudy() {
       aria-labelledby="case-study-heading"
       className="py-20 sm:py-24 lg:py-28 relative overflow-hidden border-t border-white/[0.06]"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/4 -left-32 w-[36rem] h-[36rem] rounded-full bg-[var(--accent-blue)]/[0.07] blur-[150px]"
+      />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Heading + Tab Switcher */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 lg:mb-12">
           <div className="max-w-2xl space-y-3">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--accent-blue)]">
-              Projects &amp; Case Studies
+            <p className="kicker-rule font-mono text-xs uppercase tracking-[0.18em] text-[#9EB8FF]">
+              <span>Case Studies</span>
             </p>
             <h2
               id="case-study-heading"
               className="font-display font-bold text-3xl sm:text-4xl lg:text-[2.65rem] tracking-[-0.02em] leading-[1.12] text-[var(--text-main)]"
             >
-              Selected SEO work and audit process
+              Verified Search Console evidence &amp; transparent SEO work
             </h2>
             <p className="text-sm sm:text-base text-[var(--text-sub)] leading-relaxed">
-              Verified Search Console snapshots from real projects alongside a clearly labelled sample audit walkthrough.
+              Explore real Search Console snapshots, clear scope ownership, and an illustrative audit walkthrough.
             </p>
           </div>
 
@@ -327,7 +335,7 @@ export default function CaseStudy() {
           </div>
         </div>
 
-        {/* Active Project Content */}
+        {/* Active Project Showcase */}
         <AnimatePresence mode="wait">
           <motion.div
             key={project.id}
@@ -340,7 +348,7 @@ export default function CaseStudy() {
             transition={{ duration: 0.35, ease: "easeOut" }}
             className="space-y-6"
           >
-            {/* Overview Summary Card */}
+            {/* Header Overview Card */}
             <div className="surface-card p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="flex flex-col sm:flex-row sm:items-start gap-5 max-w-3xl">
                 {project.logo ? (
@@ -355,6 +363,7 @@ export default function CaseStudy() {
                       className="w-full h-full object-contain"
                       loading="lazy"
                       decoding="async"
+                      referrerPolicy="no-referrer"
                     />
                   </div>
                 ) : (
@@ -389,56 +398,74 @@ export default function CaseStudy() {
                 </div>
               </div>
 
-              <div className="lg:text-right border-t lg:border-t-0 lg:border-l border-white/[0.08] pt-4 lg:pt-0 lg:pl-8 shrink-0 space-y-2 text-xs">
-                <div>
-                  <span className="block font-mono uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                    Website Type
-                  </span>
-                  <span className="text-[var(--text-main)] font-medium mt-0.5 block">
-                    {project.websiteType}
-                  </span>
+              <div className="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-4 shrink-0 border-t lg:border-t-0 lg:border-l border-white/[0.08] pt-4 lg:pt-0 lg:pl-8">
+                <div className="lg:text-right text-xs space-y-1.5">
+                  <div>
+                    <span className="font-mono uppercase tracking-[0.12em] text-[var(--text-muted)]">Industry: </span>
+                    <span className="text-[var(--text-main)] font-medium">{project.industry}</span>
+                  </div>
+                  <div>
+                    <span className="font-mono uppercase tracking-[0.12em] text-[var(--text-muted)]">Site: </span>
+                    <span className="text-[var(--text-main)] font-medium">{project.websiteType}</span>
+                  </div>
                 </div>
-                <div>
-                  <span className="block font-mono uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                    Industry
-                  </span>
-                  <span className="text-[var(--text-main)] font-medium mt-0.5 block">
-                    {project.industry}
-                  </span>
-                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setFullStudyOpen(true)}
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#3664FF] to-[#5F6BFF] hover:brightness-110 text-white font-display font-semibold text-xs sm:text-sm transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-[0_8px_28px_rgba(61,107,255,0.38)]"
+                >
+                  <BookOpen className="w-4 h-4" aria-hidden="true" />
+                  View Full Case Study
+                </button>
               </div>
             </div>
 
             {/* Client Evidence Row OR Sample Audit Matrix */}
             {!project.isSample ? (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                {/* Left: Google Search Console Snapshot */}
-                <div className="lg:col-span-7 surface-card p-5 sm:p-6 flex flex-col gap-5">
+                {/* Left: Large GSC Dashboard Preview + Verified Before/After Comparison Bars */}
+                <div className="lg:col-span-7 relative rounded-2xl border border-[#5D8EFF]/28 bg-gradient-to-br from-[#0F1833]/90 via-[#0B1020]/95 to-[#12102C]/90 p-5 sm:p-6 flex flex-col gap-5 shadow-[0_24px_64px_rgba(0,0,0,0.5),0_0_42px_rgba(61,107,255,0.14)]">
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/[0.06]">
                     <div className="flex items-center gap-2.5">
                       <LineChart className="w-4 h-4 text-[var(--accent-blue)]" aria-hidden="true" />
                       <h4 className="font-display font-semibold text-base text-[var(--text-main)]">
-                        Google Search Console Performance
+                        Google Search Console Evidence
                       </h4>
                     </div>
                     <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                      Click image to inspect
+                      {project.gscMetrics?.[0]?.period}
                     </span>
                   </div>
 
+                  {/* Verified Period Comparison Grid */}
                   {project.gscMetrics && (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-1">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                       {project.gscMetrics.map((metric) => (
-                        <div key={metric.label} className="space-y-0.5">
+                        <div key={metric.label} className="space-y-1.5">
                           <span className="block text-[11px] text-[var(--text-muted)]">
                             {metric.label}
                           </span>
-                          <span className="block font-display font-bold text-xl sm:text-2xl text-[var(--text-main)] tabular-nums">
+                          <span className="block font-display font-bold text-xl sm:text-2xl text-[var(--text-main)] tabular-nums leading-none">
                             {metric.current}
                           </span>
                           <span className="block font-mono text-[10px] text-[var(--text-sub)] tabular-nums">
                             Prev: {metric.previous}
                           </span>
+                          <div className="space-y-1 pt-1" aria-hidden="true">
+                            <div className="h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-[var(--accent-blue)] to-[var(--accent-violet)]"
+                                style={{ width: `${metric.currentRatio}%` }}
+                              />
+                            </div>
+                            <div className="h-1 rounded-full bg-white/[0.04] overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-white/30"
+                                style={{ width: `${metric.previousRatio}%` }}
+                              />
+                            </div>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -462,6 +489,7 @@ export default function CaseStudy() {
                         className="w-full h-auto block transition-transform duration-300 group-hover:scale-[1.015]"
                         loading="lazy"
                         decoding="async"
+                        referrerPolicy="no-referrer"
                       />
                       <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#090B10]/85 border border-white/15 text-[11px] font-medium text-white backdrop-blur-sm opacity-90 group-hover:opacity-100 transition-opacity">
                         <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -475,7 +503,7 @@ export default function CaseStudy() {
                   </p>
                 </div>
 
-                {/* Right: Live Website Preview */}
+                {/* Right: Live Website Preview + Clear Contribution Split */}
                 <div className="lg:col-span-5 surface-card p-5 sm:p-6 flex flex-col gap-5">
                   <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.06]">
                     <h4 className="font-display font-semibold text-base text-[var(--text-main)]">
@@ -498,7 +526,7 @@ export default function CaseStudy() {
                           caption: `${project.title} — ${project.domain ?? "Website preview"}`,
                         })
                       }
-                      className="group relative rounded-xl overflow-hidden border border-white/10 bg-[#0A0D13] cursor-zoom-in flex-1 flex items-center"
+                      className="group relative rounded-xl overflow-hidden border border-white/10 bg-[#0A0D13] cursor-zoom-in flex items-center"
                     >
                       <img
                         src={project.websitePreview}
@@ -506,6 +534,7 @@ export default function CaseStudy() {
                         className="w-full h-auto block transition-transform duration-300 group-hover:scale-[1.015]"
                         loading="lazy"
                         decoding="async"
+                        referrerPolicy="no-referrer"
                       />
                       <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#090B10]/85 border border-white/15 text-[11px] font-medium text-white backdrop-blur-sm opacity-90 group-hover:opacity-100 transition-opacity">
                         <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -514,23 +543,27 @@ export default function CaseStudy() {
                     </button>
                   )}
 
-                  <p className="text-xs text-[var(--text-sub)] leading-relaxed">
-                    {project.outcomesNote}
-                  </p>
+                  <div className="space-y-2 pt-2 border-t border-white/[0.06]">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent-violet)] flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                      Role &amp; Attribution
+                    </p>
+                    <p className="text-xs sm:text-sm text-[var(--text-sub)] leading-relaxed">
+                      {project.teamScopeNote}
+                    </p>
+                  </div>
                 </div>
               </div>
             ) : (
-              /* Clearly labelled Sample Audit Table */
+              /* Sample Audit Table */
               <div className="surface-card p-6 sm:p-8 space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/[0.06]">
-                  <div>
-                    <h4 className="font-display font-semibold text-lg text-[var(--text-main)]">
-                      Sample Audit Deliverable Structure
-                    </h4>
-                    <p className="text-xs sm:text-sm text-[var(--text-sub)] mt-1">
-                      Illustrative examples of the issues checked and how fixes are prioritised. No real client metrics are shown here.
-                    </p>
-                  </div>
+                <div className="pb-4 border-b border-white/[0.06]">
+                  <h4 className="font-display font-semibold text-lg text-[var(--text-main)]">
+                    Sample Audit Deliverable Structure
+                  </h4>
+                  <p className="text-xs sm:text-sm text-[var(--text-sub)] mt-1">
+                    Illustrative examples of the issues reviewed and prioritised. No real client numbers are implied here.
+                  </p>
                 </div>
 
                 <div className="overflow-x-auto">
@@ -566,7 +599,7 @@ export default function CaseStudy() {
               </div>
             )}
 
-            {/* Detailed Case Study Breakdown: Challenge, Research, Strategy */}
+            {/* Quick 3-Panel Breakdown */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">
               <div className="surface-card p-6 space-y-2.5">
                 <div className="inline-flex items-center gap-2 text-amber-400">
@@ -584,11 +617,11 @@ export default function CaseStudy() {
                 <div className="inline-flex items-center gap-2 text-[var(--accent-blue)]">
                   <Search className="w-4 h-4" aria-hidden="true" />
                   <h4 className="font-mono text-[11px] uppercase tracking-[0.14em]">
-                    Research &amp; Analysis
+                    Keyword Analysis
                   </h4>
                 </div>
                 <p className="text-sm leading-relaxed text-[var(--text-sub)]">
-                  {project.research}
+                  {project.keywordAnalysis}
                 </p>
               </div>
 
@@ -596,98 +629,202 @@ export default function CaseStudy() {
                 <div className="inline-flex items-center gap-2 text-[var(--accent-violet)]">
                   <Wrench className="w-4 h-4" aria-hidden="true" />
                   <h4 className="font-mono text-[11px] uppercase tracking-[0.14em]">
-                    SEO Strategy
+                    Tools Used
                   </h4>
                 </div>
                 <p className="text-sm leading-relaxed text-[var(--text-sub)]">
-                  {project.strategy}
-                </p>
-              </div>
-            </div>
-
-            {/* Actions Performed + Tools Used */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-8 surface-card p-6 sm:p-7 space-y-4">
-                <h4 className="font-display font-semibold text-base text-[var(--text-main)]">
-                  Actions Performed
-                </h4>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm text-[var(--text-sub)]">
-                  {project.actions.map((action) => (
-                    <li key={action} className="flex items-start gap-2.5">
-                      <Check
-                        className="w-4 h-4 text-[var(--accent-blue)] shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                      <span>{action}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="lg:col-span-4 surface-card p-6 sm:p-7 space-y-4">
-                <h4 className="font-display font-semibold text-base text-[var(--text-main)]">
-                  Tools Used
-                </h4>
-                <p className="text-sm leading-relaxed text-[var(--text-sub)]">
                   {project.tools.join(" · ")}
                 </p>
-                {project.isSample && (
-                  <p className="pt-3 border-t border-white/[0.06] text-xs text-[var(--text-muted)] leading-relaxed">
-                    {project.outcomesNote}
-                  </p>
-                )}
               </div>
             </div>
-
-            {/* Honest Keyword Tracking Structure (Replaces Blank Spreadsheet Screenshot) */}
-            {!project.isSample && (
-              <div className="surface-card p-6 sm:p-7 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-white/[0.06]">
-                  <div>
-                    <h4 className="font-display font-semibold text-base text-[var(--text-main)]">
-                      Keyword Tracking Framework (Sample Sheet Structure)
-                    </h4>
-                    <p className="text-xs text-[var(--text-muted)] mt-1">
-                      Example reporting columns used to track keyword progress over time. Live client keyword sheets are kept confidential and available to discuss on a call.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse min-w-[620px]">
-                    <thead>
-                      <tr className="border-b border-white/10 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                        <th className="py-2.5 pr-4 font-medium">Keyword Group</th>
-                        <th className="py-2.5 px-4 font-medium">Intent</th>
-                        <th className="py-2.5 px-4 font-medium">Position Track</th>
-                        <th className="py-2.5 px-4 font-medium">Volume</th>
-                        <th className="py-2.5 px-4 font-medium">Difficulty</th>
-                        <th className="py-2.5 pl-4 font-medium">Next Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/[0.06] text-xs sm:text-sm text-[var(--text-sub)]">
-                      {TRACKING_TEMPLATE_ROWS.map((row) => (
-                        <tr key={row.keyword}>
-                          <td className="py-3 pr-4 font-mono text-xs text-[var(--text-main)] whitespace-nowrap">
-                            {row.keyword}
-                          </td>
-                          <td className="py-3 px-4 whitespace-nowrap">{row.intent}</td>
-                          <td className="py-3 px-4 whitespace-nowrap">{row.position}</td>
-                          <td className="py-3 px-4 whitespace-nowrap">{row.volume}</td>
-                          <td className="py-3 px-4 whitespace-nowrap">{row.difficulty}</td>
-                          <td className="py-3 pl-4">{row.action}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
           </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* Accessible Fullscreen Lightbox */}
+      {/* Full 11-Point Case Study Modal */}
+      <AnimatePresence>
+        {fullStudyOpen && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="full-case-study-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-6 overflow-y-auto"
+            onClick={() => setFullStudyOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 16 }}
+              transition={{ duration: 0.25 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl border border-white/15 bg-[var(--bg-card)] shadow-[0_28px_90px_rgba(0,0,0,0.75)] overflow-hidden my-auto"
+            >
+              {/* Modal Header */}
+              <div className="px-6 py-4 border-b border-white/[0.08] bg-[var(--bg-main)] flex items-center justify-between gap-4">
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent-blue)]">
+                    Full Case Study Breakdown
+                  </p>
+                  <h3
+                    id="full-case-study-title"
+                    className="font-display font-bold text-lg sm:text-xl text-[var(--text-main)]"
+                  >
+                    {project.title}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFullStudyOpen(false)}
+                  aria-label="Close full case study"
+                  className="w-10 h-10 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Scrollable 11-Section Report */}
+              <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6 text-sm text-[var(--text-sub)] leading-relaxed">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pb-6 border-b border-white/[0.07]">
+                  <div>
+                    <h4 className="font-display font-semibold text-base text-[var(--text-main)] mb-2">
+                      1. Project Overview
+                    </h4>
+                    <p>{project.overview}</p>
+                  </div>
+                  <div>
+                    <h4 className="font-display font-semibold text-base text-[var(--text-main)] mb-2">
+                      2. Website &amp; Industry
+                    </h4>
+                    <p>
+                      <span className="text-[var(--text-main)] font-medium">{project.websiteType}</span>
+                      <br />
+                      Industry: {project.industry}
+                      {project.domain && (
+                        <>
+                          <br />
+                          Domain: <span className="font-mono text-xs text-[var(--accent-blue)]">{project.domain}</span>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pb-6 border-b border-white/[0.07] space-y-2">
+                  <h4 className="font-display font-semibold text-base text-[var(--text-main)]">
+                    3. Initial SEO Challenges
+                  </h4>
+                  <p>{project.challenges}</p>
+                </div>
+
+                <div className="pb-6 border-b border-white/[0.07] space-y-3">
+                  <h4 className="font-display font-semibold text-base text-[var(--text-main)]">
+                    4. My Responsibilities &amp; Team Scope
+                  </h4>
+                  <ul className="space-y-2">
+                    {project.myResponsibilities.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5">
+                        <Check className="w-4 h-4 text-[var(--accent-blue)] shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-xs text-[var(--text-muted)] pt-2">
+                    <strong>Team distinction:</strong> {project.teamScopeNote}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pb-6 border-b border-white/[0.07]">
+                  <div className="space-y-2">
+                    <h4 className="font-display font-semibold text-base text-[var(--text-main)]">
+                      5. Keyword Research &amp; Analysis
+                    </h4>
+                    <p>{project.keywordAnalysis}</p>
+                  </div>
+                  <div className="space-y-2">
+                    <h4 className="font-display font-semibold text-base text-[var(--text-main)]">
+                      6. On-Page SEO Work
+                    </h4>
+                    <p>{project.onPageWork}</p>
+                  </div>
+                  <div className="space-y-2">
+                    <h4 className="font-display font-semibold text-base text-[var(--text-main)]">
+                      7. Technical SEO Observations
+                    </h4>
+                    <p>{project.technicalObservations}</p>
+                  </div>
+                  <div className="space-y-2">
+                    <h4 className="font-display font-semibold text-base text-[var(--text-main)]">
+                      8. Content Optimisation
+                    </h4>
+                    <p>{project.contentOptimisation}</p>
+                  </div>
+                </div>
+
+                <div className="pb-6 border-b border-white/[0.07] space-y-2">
+                  <h4 className="font-display font-semibold text-base text-[var(--text-main)]">
+                    9. Tools Used
+                  </h4>
+                  <p>{project.tools.join(" · ")}</p>
+                </div>
+
+                <div className="pb-6 border-b border-white/[0.07] space-y-4">
+                  <h4 className="font-display font-semibold text-base text-[var(--text-main)]">
+                    10. Performance Evidence
+                  </h4>
+                  {project.gscMetrics ? (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                      {project.gscMetrics.map((m) => (
+                        <div key={m.label} className="rounded-xl border border-white/10 bg-[#0A0D13] p-4">
+                          <span className="block text-[11px] text-[var(--text-muted)]">{m.label}</span>
+                          <span className="block font-display font-bold text-xl text-[var(--text-main)] tabular-nums mt-1">
+                            {m.current}
+                          </span>
+                          <span className="block font-mono text-[10px] text-[var(--text-sub)] tabular-nums mt-0.5">
+                            Previous: {m.previous}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-[var(--text-muted)]">
+                      Illustrative sample walkthrough — no client performance numbers apply.
+                    </p>
+                  )}
+                  {project.gscNote && <p className="text-xs text-[var(--text-muted)]">{project.gscNote}</p>}
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="font-display font-semibold text-base text-[var(--text-main)] flex items-center gap-2">
+                    <FileText className="w-4 h-4 text-[var(--accent-violet)]" aria-hidden="true" />
+                    11. Learnings &amp; Outcomes
+                  </h4>
+                  <p>{project.learningsOutcomes}</p>
+                  {project.missingDataNote && (
+                    <p className="text-xs text-[var(--text-muted)] pt-2">
+                      {project.missingDataNote}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="px-6 py-4 border-t border-white/[0.08] bg-[var(--bg-main)] flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setFullStudyOpen(false)}
+                  className="px-5 py-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-white font-display font-semibold text-xs transition-colors cursor-pointer"
+                >
+                  Close Case Study
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Accessible Fullscreen Image Lightbox */}
       <AnimatePresence>
         {lightboxImage && (
           <motion.div
@@ -697,7 +834,7 @@ export default function CaseStudy() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/92 backdrop-blur-md p-4 sm:p-8"
+            className="fixed inset-0 z-[110] flex items-center justify-center bg-black/92 backdrop-blur-md p-4 sm:p-8"
             onClick={() => setLightboxImage(null)}
           >
             <button

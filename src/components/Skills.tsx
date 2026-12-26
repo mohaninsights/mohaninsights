@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 
-type SkillCategory = "All" | "Strategy" | "Technical" | "Platforms";
+type SkillCategory = "All" | "Strategy" | "Technical" | "Analytics";
 
 interface SkillItem {
   name: string;
@@ -13,71 +13,66 @@ const SKILLS: SkillItem[] = [
   {
     name: "Keyword Research",
     category: "Strategy",
-    focus: "Identifying search demand, buyer intent, and practical topic clusters.",
+    focus: "Identifying buyer search demand, phrasing differences, and practical topic clusters.",
   },
   {
     name: "Competitor Analysis",
     category: "Strategy",
-    focus: "Benchmarking content gaps, search visibility, and ranking opportunities.",
+    focus: "Comparing competing pages to spot keyword gaps, structure strengths, and opportunities.",
   },
   {
     name: "On-Page SEO",
     category: "Strategy",
-    focus: "Title tags, meta descriptions, heading structure, and URL clarity.",
+    focus: "Title tags, meta descriptions, heading hierarchy, image alt text, and internal links.",
   },
   {
-    name: "Content Optimization",
+    name: "Content Optimisation",
     category: "Strategy",
-    focus: "Improving readability, topic coverage, and alignment with search intent.",
-  },
-  {
-    name: "Internal Linking",
-    category: "Strategy",
-    focus: "Connecting related pages to guide both visitors and search crawlers.",
+    focus: "Improving page clarity, readability, and topical alignment around real search intent.",
   },
   {
     name: "Local SEO",
     category: "Strategy",
-    focus: "Google Business Profile optimization, local citations, and regional targeting.",
+    focus: "Google Business Profile optimization, NAP consistency, and regional landing pages.",
   },
   {
-    name: "Off-Page SEO & Link Building",
+    name: "Off-Page SEO",
     category: "Strategy",
-    focus: "Directory citations, outreach support, and relevant backlink opportunities.",
+    focus: "Directory citations, brand profile consistency, and authority-building foundations.",
+  },
+  {
+    name: "Link Building",
+    category: "Strategy",
+    focus: "Contextual backlink building and relevant citation submissions to support discoverability.",
+  },
+  {
+    name: "International SEO",
+    category: "Strategy",
+    focus: "Regional keyword research and developing focus on hreflang and multi-market structure.",
   },
   {
     name: "Technical SEO",
     category: "Technical",
-    focus: "Crawl errors, canonical tags, redirect hygiene, and indexation checks.",
+    focus: "Crawl errors, canonical tags, redirect hygiene, XML sitemaps, and robots.txt checks.",
   },
   {
-    name: "Website Audits",
+    name: "Website Auditing",
     category: "Technical",
-    focus: "Structured technical and on-page reviews with prioritised action lists.",
-  },
-  {
-    name: "XML Sitemaps & Robots.txt",
-    category: "Technical",
-    focus: "Helping search engines discover core pages and skip unnecessary URLs.",
+    focus: "Structured technical and on-page site reviews delivered as prioritised action lists.",
   },
   {
     name: "Google Search Console",
-    category: "Platforms",
-    focus: "Monitoring clicks, impressions, CTR, coverage reports, and queries.",
+    category: "Analytics",
+    focus: "Tracking clicks, impressions, average CTR, position, coverage issues, and queries.",
   },
   {
-    name: "Google Analytics (GA4)",
-    category: "Platforms",
-    focus: "Reviewing organic landing page performance and traffic trends.",
-  },
-  {
-    name: "WordPress SEO",
-    category: "Platforms",
-    focus: "Managing on-page SEO updates, media alt text, and plugins like Rank Math / Yoast.",
+    name: "Google Analytics",
+    category: "Analytics",
+    focus: "Reviewing organic traffic trends, landing page performance, and user engagement.",
   },
 ];
 
-const CATEGORIES: SkillCategory[] = ["All", "Strategy", "Technical", "Platforms"];
+const CATEGORIES: SkillCategory[] = ["All", "Strategy", "Technical", "Analytics"];
 
 export default function Skills() {
   const [selected, setSelected] = useState<SkillCategory>("All");
@@ -95,16 +90,16 @@ export default function Skills() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 lg:mb-12">
           <div className="max-w-2xl space-y-3">
             <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--accent-violet)]">
-              Capabilities
+              SEO Skills &amp; Focus Areas
             </p>
             <h2
               id="skills-heading"
               className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.02em] leading-[1.12] text-[var(--text-main)]"
             >
-              Core SEO skills &amp; focus areas
+              Core capabilities across organic search
             </h2>
             <p className="text-sm sm:text-base text-[var(--text-sub)] leading-relaxed">
-              Practical day-to-day expertise without inflated percentages or vanity scores.
+              Twelve practical focus areas grounded in hands-on work — presented honestly without arbitrary percentage bars.
             </p>
           </div>
 
@@ -148,7 +143,7 @@ export default function Skills() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
                 transition={{ duration: 0.25 }}
-                className="surface-card p-5 sm:p-6 hover:bg-[var(--bg-card-hover)] hover:border-white/[0.14] transition-colors flex flex-col justify-between gap-3"
+                className="surface-card p-5 sm:p-6 hover:bg-[var(--bg-card-hover)] hover:border-[var(--accent-blue)]/30 transition-colors flex flex-col justify-between gap-3"
               >
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="font-display font-semibold text-base text-[var(--text-main)]">

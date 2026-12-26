@@ -22,6 +22,7 @@ interface FormState {
   website: string;
   region: string;
   service: string;
+  budget: string;
   details: string;
 }
 
@@ -42,7 +43,8 @@ const INITIAL_FORM: FormState = {
   email: "",
   website: "",
   region: "United Kingdom",
-  service: "Website SEO Audit",
+  service: "SEO Audit",
+  budget: "To be discussed",
   details: "",
 };
 
@@ -86,6 +88,7 @@ export default function Contact({ onResumeClick }: ContactProps) {
       `Website: ${values.website.trim() || "Not provided"}`,
       `Target Market: ${values.region}`,
       `Service Needed: ${values.service}`,
+      `Estimated Budget: ${values.budget}`,
       "",
       "Project Details:",
       values.details.trim(),
@@ -134,19 +137,24 @@ export default function Contact({ onResumeClick }: ContactProps) {
       aria-labelledby="contact-heading"
       className="py-20 sm:py-24 lg:py-28 relative overflow-hidden border-t border-white/[0.06]"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 left-1/2 -translate-x-1/2 w-[56rem] h-[18rem] rounded-[100%] bg-gradient-to-t from-[#3D6BFF]/22 via-[#7258FF]/10 to-transparent blur-[90px]"
+      />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
           {/* Left Column: Direct Channels */}
           <div className="lg:col-span-5 space-y-8">
             <div className="space-y-3">
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--accent-blue)]">
-                Contact
+              <p className="kicker-rule font-mono text-xs uppercase tracking-[0.18em] text-[#9EB8FF]">
+                <span>Let&apos;s Work Together</span>
               </p>
               <h2
                 id="contact-heading"
-                className="font-display font-bold text-3xl sm:text-4xl lg:text-[2.65rem] tracking-[-0.02em] leading-[1.12] text-[var(--text-main)]"
+                className="font-display font-bold text-3xl sm:text-4xl lg:text-[2.65rem] tracking-[-0.02em] leading-[1.12] text-[var(--text-main)] text-balance"
               >
-                Start a conversation about your SEO goals
+                Have an SEO Project? Let&apos;s Work Together.
               </h2>
               <p className="text-sm sm:text-base text-[var(--text-sub)] leading-relaxed">
                 Looking for an audit, ongoing on-page and technical SEO support, or a reliable freelance partner for your agency? Reach out directly or prepare a brief using the form.
@@ -164,7 +172,7 @@ export default function Contact({ onResumeClick }: ContactProps) {
                   </span>
                   <div className="min-w-0">
                     <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                      Email
+                      Professional Email
                     </span>
                     <span className="block text-sm font-medium text-[var(--text-main)] group-hover:text-[var(--accent-blue)] transition-colors truncate">
                       {EMAIL_ADDRESS}
@@ -206,7 +214,7 @@ export default function Contact({ onResumeClick }: ContactProps) {
                   </span>
                   <div>
                     <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                      Freelance Platform
+                      Freelance Profile
                     </span>
                     <span className="block text-sm font-medium text-[var(--text-main)] group-hover:text-[var(--accent-blue)] transition-colors">
                       Hire on Upwork
@@ -225,7 +233,7 @@ export default function Contact({ onResumeClick }: ContactProps) {
                     Location
                   </span>
                   <span className="block text-sm font-medium text-[var(--text-main)]">
-                    Delhi, India · Remote for UK, UAE &amp; US teams
+                    Delhi, India · Remote for UK, USA, UAE &amp; Canada
                   </span>
                 </div>
               </div>
@@ -242,23 +250,13 @@ export default function Contact({ onResumeClick }: ContactProps) {
                 <ArrowUpRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
               </a>
 
-              <a
-                href="https://www.linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 text-sm font-display font-medium text-[var(--text-main)] transition-colors whitespace-nowrap shrink-0"
-              >
-                LinkedIn
-                <ArrowUpRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-              </a>
-
               <button
                 type="button"
                 onClick={onResumeClick}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 text-sm font-display font-medium text-[var(--text-main)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <FileText className="w-4 h-4 text-[var(--accent-blue)]" />
-                Resume
+                View Resume
               </button>
             </div>
           </div>
@@ -275,7 +273,7 @@ export default function Contact({ onResumeClick }: ContactProps) {
                   Project Enquiry
                 </h3>
                 <p className="text-xs sm:text-sm text-[var(--text-muted)]">
-                  No automated email server is connected on this static site. Submitting validates your brief and opens a pre-filled draft in your email app — or copy your brief below.
+                  No backend email server is configured on this static portfolio yet. Submitting validates your brief and opens a pre-filled draft in your email app — or copy your brief below.
                 </p>
               </div>
 
@@ -373,35 +371,59 @@ export default function Contact({ onResumeClick }: ContactProps) {
                     className="w-full rounded-xl bg-[#0A0D13] border border-white/10 px-4 py-3 text-sm text-[var(--text-main)] focus:border-[var(--accent-blue)] focus:outline-none transition-colors"
                   >
                     <option value="United Kingdom">United Kingdom</option>
-                    <option value="UAE / Dubai">UAE / Dubai</option>
                     <option value="United States">United States</option>
+                    <option value="UAE / Dubai">UAE / Dubai</option>
+                    <option value="Canada">Canada</option>
                     <option value="India">India</option>
                     <option value="Multiple / International">Multiple / International</option>
                   </select>
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="contact-service"
-                  className="block text-xs font-medium text-[var(--text-sub)]"
-                >
-                  Service needed
-                </label>
-                <select
-                  id="contact-service"
-                  value={form.service}
-                  onChange={(e) => handleChange("service", e.target.value)}
-                  className="w-full rounded-xl bg-[#0A0D13] border border-white/10 px-4 py-3 text-sm text-[var(--text-main)] focus:border-[var(--accent-blue)] focus:outline-none transition-colors"
-                >
-                  <option value="Website SEO Audit">Website SEO Audit</option>
-                  <option value="Technical SEO">Technical SEO</option>
-                  <option value="On-Page SEO">On-Page SEO</option>
-                  <option value="Keyword Research">Keyword Research</option>
-                  <option value="Local SEO">Local SEO</option>
-                  <option value="Content Optimization">Content Optimization</option>
-                  <option value="Ongoing Freelance SEO Support">Ongoing Freelance SEO Support</option>
-                </select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="contact-service"
+                    className="block text-xs font-medium text-[var(--text-sub)]"
+                  >
+                    Service needed
+                  </label>
+                  <select
+                    id="contact-service"
+                    value={form.service}
+                    onChange={(e) => handleChange("service", e.target.value)}
+                    className="w-full rounded-xl bg-[#0A0D13] border border-white/10 px-4 py-3 text-sm text-[var(--text-main)] focus:border-[var(--accent-blue)] focus:outline-none transition-colors"
+                  >
+                    <option value="SEO Audit">SEO Audit</option>
+                    <option value="Technical SEO">Technical SEO</option>
+                    <option value="On-Page SEO">On-Page SEO</option>
+                    <option value="Keyword Research">Keyword Research</option>
+                    <option value="Local SEO">Local SEO</option>
+                    <option value="Content Optimisation">Content Optimisation</option>
+                    <option value="Ongoing Freelance SEO Support">Ongoing Freelance SEO Support</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="contact-budget"
+                    className="block text-xs font-medium text-[var(--text-sub)]"
+                  >
+                    Budget range <span className="text-[var(--text-muted)]">(optional)</span>
+                  </label>
+                  <select
+                    id="contact-budget"
+                    value={form.budget}
+                    onChange={(e) => handleChange("budget", e.target.value)}
+                    className="w-full rounded-xl bg-[#0A0D13] border border-white/10 px-4 py-3 text-sm text-[var(--text-main)] focus:border-[var(--accent-blue)] focus:outline-none transition-colors"
+                  >
+                    <option value="To be discussed">To be discussed</option>
+                    <option value="Under $500">Under $500</option>
+                    <option value="$500 – $1,000">$500 – $1,000</option>
+                    <option value="$1,000 – $2,500">$1,000 – $2,500</option>
+                    <option value="$2,500+">$2,500+</option>
+                  </select>
+                </div>
               </div>
 
               <div className="space-y-1.5">
@@ -433,7 +455,7 @@ export default function Contact({ onResumeClick }: ContactProps) {
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[var(--accent-blue)] hover:bg-[#6189ff] text-white font-display font-semibold text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#3664FF] to-[#5F6BFF] hover:brightness-110 text-white font-display font-semibold text-sm transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-[0_10px_30px_rgba(61,107,255,0.4)]"
                 >
                   <Send className="w-4 h-4" />
                   Prepare Email Draft
@@ -442,7 +464,7 @@ export default function Contact({ onResumeClick }: ContactProps) {
                 <button
                   type="button"
                   onClick={handleCopySummary}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-white/15 bg-white/[0.03] hover:bg-white/[0.07] text-[var(--text-main)] font-display font-medium text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-[#6E91FF]/30 bg-[#0C101D]/60 hover:bg-[#131A30] text-[var(--text-main)] font-display font-medium text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {copied ? (
                     <>
@@ -468,7 +490,7 @@ export default function Contact({ onResumeClick }: ContactProps) {
                     Email draft prepared for {EMAIL_ADDRESS}
                   </p>
                   <p className="text-[var(--text-sub)] leading-relaxed">
-                    If your email app did not open automatically, use <strong>Copy Enquiry Details</strong> and paste the message into your preferred email client or send it via WhatsApp / Upwork.
+                    Because no server-side email service is connected yet, please send the opened draft from your email app — or click <strong>Copy Enquiry Details</strong> and paste it into email, WhatsApp, or Upwork.
                   </p>
                 </div>
               )}

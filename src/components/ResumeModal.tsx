@@ -266,12 +266,12 @@ export default function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                       <div className="space-y-3.5">
                         <div>
                           <p className="font-bold text-xs text-slate-900">Diploma in Digital Marketing</p>
-                          <p className="text-[11px] text-slate-600">Indian Institution of Computer Science</p>
+                          <p className="text-[11px] text-slate-600">IICS Institute, Nirman Vihar</p>
                           <p className="text-[10px] font-bold text-sky-800">Completed 2024</p>
                         </div>
                         <div>
-                          <p className="font-bold text-xs text-slate-900">Bachelor of Arts (BA)</p>
-                          <p className="text-[11px] text-slate-600">Delhi University</p>
+                          <p className="font-bold text-xs text-slate-900">BA Programme</p>
+                          <p className="text-[11px] text-slate-600">School of Open Learning, University of Delhi</p>
                           <p className="text-[10px] font-bold text-sky-800">Graduated 2025</p>
                         </div>
                         <div>
