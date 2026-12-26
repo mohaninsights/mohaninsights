@@ -49,7 +49,7 @@ export default function CtaSection({
                 e.preventDefault();
                 onNavigate("/contact");
               }}
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-display font-semibold text-sm sm:text-base transition-colors"
+              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-sans font-semibold text-sm sm:text-base transition-colors"
             >
               {buttonLabel}
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

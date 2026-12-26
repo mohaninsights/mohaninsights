@@ -86,13 +86,13 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                 items={[{ label: "Home", href: "/" }, { label: "Contact" }]}
               />
               <p className="text-xs sm:text-sm font-medium text-[#8CA8FF] pt-1">Get in Touch</p>
-              <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-[3.5rem] tracking-[-0.03em] leading-[1.06] text-white">
-                Let&apos;s Build
+              <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-[3.35rem] tracking-[-0.03em] leading-[1.07] text-white">
+                Have a Vision?
                 <br />
-                Something Great.
+                Let&apos;s Make It Happen.
               </h1>
-              <p className="text-base text-[#B5C1DA] leading-relaxed max-w-md">
-                Have a project in mind? Let&apos;s talk.
+              <p className="font-sans text-base text-[#B5C1DA] leading-[1.65] max-w-lg">
+                Every great project starts with a conversation. Tell us about your business, your challenges and your goals. Let&apos;s explore the right digital strategy to take your brand forward.
               </p>
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <a
@@ -101,7 +101,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                     e.preventDefault();
                     document.getElementById("contact-form")?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-display font-semibold text-sm transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-sans font-semibold text-sm transition-colors"
                 >
                   Send a Message
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -114,7 +114,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                       .getElementById("direct-channels")
                       ?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/20 hover:border-white/40 hover:bg-white/[0.06] text-white font-display font-semibold text-sm transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/20 hover:border-white/40 hover:bg-white/[0.06] text-white font-sans font-semibold text-sm transition-colors"
                 >
                   Our Details
                 </a>

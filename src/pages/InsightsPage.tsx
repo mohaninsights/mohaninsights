@@ -317,13 +317,13 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                 items={[{ label: "Home", href: "/" }, { label: "Insights" }]}
               />
               <p className="text-xs sm:text-sm font-medium text-[#2F5BFF] pt-1">Insights</p>
-              <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-[#0E1320]">
-                Learn. Grow.
+              <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.07] text-[#0E1320]">
+                Explore Ideas.
                 <br />
-                Stay Ahead.
+                Discover What&apos;s Next.
               </h1>
-              <p className="text-base text-[#4D5A72] leading-relaxed max-w-md">
-                Practical SEO guides and digital growth notes.
+              <p className="font-sans text-base text-[#4D5A72] leading-[1.65] max-w-lg">
+                Stay informed with practical insights, industry perspectives and actionable knowledge across SEO, digital marketing, content strategy and the evolving digital landscape.
               </p>
               <div className="pt-2">
                 <a
@@ -334,7 +334,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                       .getElementById("articles-list")
                       ?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#1F44D6] text-white font-display font-semibold text-sm transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#1F44D6] text-white font-sans font-semibold text-sm transition-colors"
                 >
                   Explore Articles
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />

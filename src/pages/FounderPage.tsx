@@ -59,8 +59,57 @@ const SEO_BY_SECTION: Record<FounderSection, { title: string; desc: string; path
   },
 };
 
+const HERO_BY_SECTION: Record<
+  FounderSection,
+  { eyebrow: string; line1: string; line2: string; description: string }
+> = {
+  about: {
+    eyebrow: `About ${FOUNDER.name} · ${FOUNDER.location}`,
+    line1: "Driven by Curiosity.",
+    line2: "Focused on Digital Growth.",
+    description:
+      "I'm Mohan Kumar, a digital marketing professional passionate about SEO, digital strategy and building meaningful online experiences. I believe in continuous learning, practical execution and turning ideas into action.",
+  },
+  experience: {
+    eyebrow: "Experience",
+    line1: "Every Experience.",
+    line2: "A Step Forward.",
+    description:
+      "Explore my professional journey, the organisations I've worked with, the responsibilities I've handled and the practical knowledge I've developed across SEO and digital marketing.",
+  },
+  skills: {
+    eyebrow: "Skills & Tools",
+    line1: "Knowledge Into Action.",
+    line2: "Skills That Drive My Work.",
+    description:
+      "Discover my skills, expertise and the tools I use across keyword research, technical SEO, content optimisation, analytics and digital marketing to understand and improve online performance.",
+  },
+  projects: {
+    eyebrow: "Personal Projects",
+    line1: "Ideas to Explore.",
+    line2: "Projects to Inspire.",
+    description:
+      "Explore my personal projects, experiments and practical work across SEO, digital marketing and website development. Each project reflects my curiosity, creativity and commitment to continuous improvement.",
+  },
+  resume: {
+    eyebrow: "Resume",
+    line1: "My Journey.",
+    line2: "My Professional Profile.",
+    description:
+      "Get a closer look at my education, experience, skills and professional background. Explore my resume to understand my journey and the value I bring to digital projects.",
+  },
+  contact: {
+    eyebrow: "Founder Contact",
+    line1: "Let's Connect.",
+    line2: "Let's Create New Opportunities.",
+    description:
+      "I'm always open to meaningful conversations, professional opportunities and creative collaborations. Have something in mind? I'd be happy to hear from you.",
+  },
+};
+
 export default function FounderPage({ section, onNavigate }: FounderPageProps) {
   const seo = SEO_BY_SECTION[section];
+  const hero = HERO_BY_SECTION[section];
   usePageSeo({
     title: seo.title,
     description: seo.desc,
@@ -86,21 +135,21 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                     { label: "Resume" },
                   ]}
                 />
-                <p className="text-xs sm:text-sm font-medium text-[#2F5BFF] pt-1">My Resume</p>
-                <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-[#0E1320]">
-                  Professional Journey
+                <p className="text-xs sm:text-sm font-medium text-[#2F5BFF] pt-1">{hero.eyebrow}</p>
+                <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.07] text-[#0E1320]">
+                  {hero.line1}
                   <br />
-                  at a Glance.
+                  {hero.line2}
                 </h1>
-                <p className="text-base text-[#4D5A72] leading-relaxed max-w-md">
-                  Download or print my latest CV covering experience, skills, and education.
+                <p className="font-sans text-base text-[#4D5A72] leading-[1.65] max-w-lg">
+                  {hero.description}
                 </p>
                 <div className="pt-2 flex flex-wrap items-center gap-3">
                   <a
                     href={BRAND.resumePdfUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#1F44D6] text-white font-display font-semibold text-sm transition-colors"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#1F44D6] text-white font-sans font-semibold text-sm transition-colors"
                   >
                     Download Resume
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -111,7 +160,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                       e.preventDefault();
                       onNavigate("/founder/contact");
                     }}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#CBD5E8] bg-white hover:border-[#2F5BFF]/60 text-[#0E1320] font-display font-semibold text-sm transition-colors"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#CBD5E8] bg-white hover:border-[#2F5BFF]/60 text-[#0E1320] font-sans font-semibold text-sm transition-colors"
                   >
                     Contact Me
                   </a>
@@ -177,15 +226,15 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                 />
 
                 <p className="text-xs sm:text-sm font-medium text-[#BFD2FF] pt-1">
-                  About {FOUNDER.name} · {FOUNDER.location}
+                  {hero.eyebrow}
                 </p>
-                <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-white">
-                  Digital Marketer.
+                <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.07] text-white">
+                  {hero.line1}
                   <br />
-                  SEO Specialist.
+                  {hero.line2}
                 </h1>
-                <p className="text-base text-[#DCE6FF] leading-relaxed max-w-md">
-                  Exploring SEO, digital marketing, and sustainable organic growth.
+                <p className="font-sans text-base text-[#DCE6FF] leading-[1.65] max-w-lg">
+                  {hero.description}
                 </p>
                 <div className="pt-2">
                   <a
@@ -196,7 +245,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                         section === "experience" ? "/founder/projects" : "/founder/experience"
                       );
                     }}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-[#EEF3FF] text-[#142D85] font-display font-semibold text-sm transition-colors"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-[#EEF3FF] text-[#142D85] font-sans font-semibold text-sm transition-colors"
                   >
                     {section === "experience" ? "View Projects" : "View My Experience"}
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />

@@ -369,13 +369,13 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
                 items={[{ label: "Home", href: "/" }, { label: "Case Studies" }]}
               />
               <p className="text-xs sm:text-sm font-medium text-[#8CA8FF] pt-1">Case Studies</p>
-              <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-white">
-                Real Results.
+              <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.07] text-white">
+                Real Challenges.
                 <br />
-                Measurable Growth.
+                Meaningful Digital Impact.
               </h1>
-              <p className="text-base text-[#B5C1DA] leading-relaxed max-w-md">
-                Explore our client projects and verified Search Console snapshots.
+              <p className="font-sans text-base text-[#B5C1DA] leading-[1.65] max-w-lg">
+                Explore the projects, strategies and solutions behind our work. Discover how research, creativity and thoughtful execution help businesses overcome digital challenges and move closer to their goals.
               </p>
               <div className="pt-2">
                 <a
@@ -386,7 +386,7 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
                       .getElementById("case-studies-list")
                       ?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-display font-semibold text-sm transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-sans font-semibold text-sm transition-colors"
                 >
                   View All Case Studies
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />

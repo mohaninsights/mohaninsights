@@ -63,11 +63,13 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
                 items={[{ label: "Home", href: "/" }, { label: "Services" }]}
               />
               <p className="text-xs sm:text-sm font-medium text-[#8CA8FF] pt-1">Our Services</p>
-              <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-white">
-                Comprehensive Digital Solutions
+              <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.07] text-white">
+                Smart Strategies.
+                <br />
+                Powerful Digital Solutions.
               </h1>
-              <p className="text-base text-[#B5C1DA] leading-relaxed max-w-md">
-                From SEO to web development, we help you grow smarter and faster.
+              <p className="font-sans text-base text-[#B5C1DA] leading-[1.65] max-w-lg">
+                From SEO and content marketing to social media and web development, we bring the right digital expertise together to strengthen your online presence, reach the right audience and move your business forward.
               </p>
               <div className="pt-2">
                 <a
@@ -76,7 +78,7 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
                     e.preventDefault();
                     document.getElementById("seo")?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-display font-semibold text-sm transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-sans font-semibold text-sm transition-colors"
                 >
                   Explore All Services
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />

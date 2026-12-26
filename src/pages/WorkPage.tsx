@@ -50,13 +50,13 @@ export default function WorkPage({ onNavigate }: WorkPageProps) {
                 items={[{ label: "Home", href: "/" }, { label: "Our Work" }]}
               />
               <p className="text-xs sm:text-sm font-medium text-[#2F5BFF] pt-1">Our Work</p>
-              <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-[#0E1320]">
-                Ideas. Design.
+              <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.07] text-[#0E1320]">
+                Creative Thinking.
                 <br />
-                Impact.
+                Digital Experiences That Matter.
               </h1>
-              <p className="text-base text-[#4D5A72] leading-relaxed max-w-md">
-                A showcase of our SEO work, audits, and digital solutions.
+              <p className="font-sans text-base text-[#4D5A72] leading-[1.65] max-w-lg">
+                Explore our collection of digital projects, website experiences and creative solutions. Every project represents our commitment to purposeful design, strategic thinking and quality execution.
               </p>
               <div className="pt-2">
                 <a
@@ -65,7 +65,7 @@ export default function WorkPage({ onNavigate }: WorkPageProps) {
                     e.preventDefault();
                     document.getElementById("work-grid")?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#1F44D6] text-white font-display font-semibold text-sm transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#1F44D6] text-white font-sans font-semibold text-sm transition-colors"
                 >
                   View Portfolio
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />

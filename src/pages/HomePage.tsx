@@ -105,13 +105,13 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-                className="font-display font-bold text-[clamp(2.55rem,5.2vw,4.35rem)] leading-[1.04] tracking-[-0.035em] text-white"
+                className="font-display font-bold text-[clamp(2.35rem,4.9vw,4.15rem)] leading-[1.06] tracking-[-0.03em] text-white"
               >
-                Search Growth.
+                Grow Your Brand.
                 <br />
-                Built to{" "}
+                Own Your Digital{" "}
                 <span className="bg-gradient-to-r from-[#8BA6FF] to-[#B494FF] bg-clip-text text-transparent">
-                  Last.
+                  Future.
                 </span>
               </motion.h1>
 
@@ -119,9 +119,9 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                className="text-base sm:text-lg text-[#C1CBE0] leading-[1.6] max-w-md"
+                className="font-sans text-base sm:text-lg text-[#C1CBE0] leading-[1.65] max-w-xl"
               >
-                SEO, content, and web solutions for growing brands.
+                We help businesses build a stronger digital presence through strategic SEO, content marketing and modern web solutions. Combining data, creativity and technology to turn digital opportunities into meaningful business growth.
               </motion.p>
 
               <motion.div
@@ -136,7 +136,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                     e.preventDefault();
                     onNavigate("/services");
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-display font-semibold text-sm sm:text-[15px] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-sans font-semibold text-sm sm:text-[15px] transition-colors whitespace-nowrap"
                 >
                   Explore Services
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -147,7 +147,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                     e.preventDefault();
                     onNavigate("/contact");
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/20 hover:border-white/40 hover:bg-white/[0.06] text-white font-display font-semibold text-sm sm:text-[15px] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/20 hover:border-white/40 hover:bg-white/[0.06] text-white font-sans font-semibold text-sm sm:text-[15px] transition-colors whitespace-nowrap"
                 >
                   Let&apos;s Talk
                 </a>

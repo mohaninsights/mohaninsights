@@ -107,7 +107,7 @@ export default function AgencyHeader({
                 e.preventDefault();
                 onNavigate("/contact");
               }}
-              className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2F5BFF] hover:bg-[#476EFF] text-white font-display font-semibold text-sm transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2F5BFF] hover:bg-[#476EFF] text-white font-sans font-semibold text-sm transition-colors whitespace-nowrap shrink-0"
             >
               Let&apos;s Talk
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -205,7 +205,7 @@ export default function AgencyHeader({
                   setMobileOpen(false);
                   onNavigate("/contact");
                 }}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#2F5BFF] hover:bg-[#476EFF] text-white font-display font-semibold text-sm transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#2F5BFF] hover:bg-[#476EFF] text-white font-sans font-semibold text-sm transition-colors"
               >
                 Let&apos;s Talk
                 <ArrowRight className="w-4 h-4" />
