@@ -2,6 +2,7 @@ import { ArrowRight, Download, Mail, MapPin, MessageCircle, Phone, Printer } fro
 import { BRAND, CASE_STUDIES, FOUNDER } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
 import { Breadcrumbs, ProjectFrame, Reveal } from "../components/agency/AgencyUI";
+import { ResumePreviewVisual } from "../components/agency/BannerVisuals";
 
 export type FounderSection =
   | "about"
@@ -66,85 +67,184 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
     path: seo.path,
   });
 
+  const isResume = section === "resume";
+
   return (
-    <div className="bg-[#05070D]">
-      {/* Separate Personal Brand Hero (Dark, compact & editorial) */}
-      <section className="relative bg-[#05070D] text-[#F5F7FF] pt-28 pb-12 sm:pt-36 sm:pb-16 border-b border-white/[0.06] print:hidden overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="absolute top-0 right-1/4 w-[480px] h-[480px] rounded-full bg-[radial-gradient(circle,rgba(108,78,255,0.16)_0%,transparent_70%)] pointer-events-none"
-        />
-        <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-          <Breadcrumbs
-            tone="dark"
-            onNavigate={onNavigate}
-            items={[
-              { label: "MohanInsights Agency", href: "/" },
-              { label: "Founder Portfolio", href: section === "about" ? undefined : "/founder" },
-              ...(section !== "about"
-                ? [{ label: FOUNDER_TABS.find((t) => t.key === section)?.label ?? "" }]
-                : []),
-            ]}
-          />
+    <div className={isResume ? "bg-[#F6F8FC]" : "bg-[#05070D]"}>
+      {isResume ? (
+        /* Light Resume Banner */
+        <section className="relative bg-gradient-to-br from-[#F4F7FF] via-[#EEF3FF] to-[#E2EAFF] text-[#0E1320] pt-28 pb-10 sm:pt-36 sm:pb-12 border-b border-[#D5DFF5] print:hidden overflow-hidden">
+          <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-7 space-y-5">
+                <Breadcrumbs
+                  tone="light"
+                  onNavigate={onNavigate}
+                  items={[
+                    { label: "MohanInsights Agency", href: "/" },
+                    { label: "Founder Portfolio", href: "/founder" },
+                    { label: "Resume" },
+                  ]}
+                />
+                <p className="text-xs sm:text-sm font-medium text-[#2F5BFF] pt-1">My Resume</p>
+                <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-[#0E1320]">
+                  Professional Journey
+                  <br />
+                  at a Glance.
+                </h1>
+                <p className="text-base text-[#4D5A72] leading-relaxed max-w-md">
+                  Download or print my latest CV covering experience, skills, and education.
+                </p>
+                <div className="pt-2 flex flex-wrap items-center gap-3">
+                  <a
+                    href={BRAND.resumePdfUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#1F44D6] text-white font-display font-semibold text-sm transition-colors"
+                  >
+                    Download Resume
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="/founder/contact"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate("/founder/contact");
+                    }}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#CBD5E8] bg-white hover:border-[#2F5BFF]/60 text-[#0E1320] font-display font-semibold text-sm transition-colors"
+                  >
+                    Contact Me
+                  </a>
+                </div>
+              </div>
 
-          <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-8">
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-white/15 shrink-0 bg-[#0B1020]">
-              <img
-                src={FOUNDER.portrait}
-                alt={FOUNDER.name}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-top"
-              />
+              <div className="lg:col-span-5">
+                <ResumePreviewVisual />
+              </div>
             </div>
 
-            <div className="space-y-2">
-              <p className="text-xs font-medium tracking-[0.06em] text-[#8CA8FF]">
-                Founder Profile · Separate Personal Portfolio
-              </p>
-              <h1 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl tracking-[-0.03em] text-white">
-                {FOUNDER.name}
-              </h1>
-              <p className="text-sm sm:text-base text-[#B5C1DA] flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                <span>{FOUNDER.role}</span>
-                <span aria-hidden="true" className="opacity-40">
-                  ·
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-[#6E94FF]" aria-hidden="true" />
-                  {FOUNDER.location}
-                </span>
-              </p>
-            </div>
+            {/* Sub-navigation Tabs */}
+            <nav
+              aria-label="Founder portfolio sections"
+              className="mt-10 flex items-center gap-1 overflow-x-auto pb-1 border-t border-[#D5DFF5] pt-5"
+            >
+              {FOUNDER_TABS.map((tab) => {
+                const isActive = section === tab.key;
+                return (
+                  <a
+                    key={tab.key}
+                    href={tab.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(tab.href);
+                    }}
+                    className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                      isActive
+                        ? "bg-[#2F5BFF] text-white"
+                        : "text-[#42506A] hover:text-[#0E1320] hover:bg-white/70"
+                    }`}
+                  >
+                    {tab.label}
+                  </a>
+                );
+              })}
+            </nav>
           </div>
+        </section>
+      ) : (
+        /* Cobalt-to-Soft-Navy Founder Split Banner */
+        <section className="relative bg-gradient-to-br from-[#0F2A7A] via-[#1C3FB8] to-[#0B1229] text-[#F5F7FF] pt-28 pb-10 sm:pt-36 sm:pb-12 border-b border-white/[0.1] print:hidden overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="absolute -right-24 -top-24 w-[480px] h-[480px] rounded-full bg-[radial-gradient(circle,rgba(147,174,255,0.28)_0%,transparent_70%)] pointer-events-none"
+          />
+          <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-7 space-y-5">
+                <Breadcrumbs
+                  tone="dark"
+                  onNavigate={onNavigate}
+                  items={[
+                    { label: "MohanInsights Agency", href: "/" },
+                    {
+                      label: "Founder Portfolio",
+                      href: section === "about" ? undefined : "/founder",
+                    },
+                    ...(section !== "about"
+                      ? [{ label: FOUNDER_TABS.find((t) => t.key === section)?.label ?? "" }]
+                      : []),
+                  ]}
+                />
 
-          {/* Sub-navigation Tabs */}
-          <nav
-            aria-label="Founder portfolio sections"
-            className="mt-10 flex items-center gap-1 overflow-x-auto pb-1 border-t border-white/[0.08] pt-5"
-          >
-            {FOUNDER_TABS.map((tab) => {
-              const isActive = section === tab.key;
-              return (
-                <a
-                  key={tab.key}
-                  href={tab.href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(tab.href);
-                  }}
-                  className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
-                    isActive
-                      ? "bg-[#2F5BFF] text-white"
-                      : "text-[#A6B3CF] hover:text-white hover:bg-white/[0.06]"
-                  }`}
-                >
-                  {tab.label}
-                </a>
-              );
-            })}
-          </nav>
-        </div>
-      </section>
+                <p className="text-xs sm:text-sm font-medium text-[#BFD2FF] pt-1">
+                  About {FOUNDER.name} · {FOUNDER.location}
+                </p>
+                <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-white">
+                  Digital Marketer.
+                  <br />
+                  SEO Specialist.
+                </h1>
+                <p className="text-base text-[#DCE6FF] leading-relaxed max-w-md">
+                  Exploring SEO, digital marketing, and sustainable organic growth.
+                </p>
+                <div className="pt-2">
+                  <a
+                    href={section === "experience" ? "/founder/projects" : "/founder/experience"}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(
+                        section === "experience" ? "/founder/projects" : "/founder/experience"
+                      );
+                    }}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-[#EEF3FF] text-[#142D85] font-display font-semibold text-sm transition-colors"
+                  >
+                    {section === "experience" ? "View Projects" : "View My Experience"}
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 flex lg:justify-end">
+                <div className="relative w-56 sm:w-64 aspect-[4/5] rounded-3xl overflow-hidden border border-white/25 bg-[#0C142B] shadow-[0_28px_60px_-20px_rgba(4,10,36,0.7)]">
+                  <img
+                    src={FOUNDER.portrait}
+                    alt={FOUNDER.name}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Sub-navigation Tabs */}
+            <nav
+              aria-label="Founder portfolio sections"
+              className="mt-10 flex items-center gap-1 overflow-x-auto pb-1 border-t border-white/[0.14] pt-5"
+            >
+              {FOUNDER_TABS.map((tab) => {
+                const isActive = section === tab.key;
+                return (
+                  <a
+                    key={tab.key}
+                    href={tab.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(tab.href);
+                    }}
+                    className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                      isActive
+                        ? "bg-white text-[#142D85] font-semibold"
+                        : "text-[#DCE6FF] hover:text-white hover:bg-white/[0.12]"
+                    }`}
+                  >
+                    {tab.label}
+                  </a>
+                );
+              })}
+            </nav>
+          </div>
+        </section>
+      )}
 
       {/* Main Personal Brand Surface (Light) */}
       <section className="bg-[#F6F8FC] text-[#0E1320] py-16 sm:py-24 print:bg-white print:py-0">

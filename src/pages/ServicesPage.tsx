@@ -3,6 +3,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { BRAND, PROCESS_STEPS, SERVICES } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
 import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
+import { ServicesTilesVisual } from "../components/agency/BannerVisuals";
 import CtaSection from "../components/agency/CtaSection";
 
 interface ServicesPageProps {
@@ -48,40 +49,44 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
   return (
     <div className="bg-[#05070D]">
       {/* Dark Header Band */}
-      <section className="relative bg-[#05070D] text-[#F5F7FF] pt-28 pb-16 sm:pt-36 sm:pb-24 border-b border-white/[0.06] overflow-hidden">
+      <section className="relative bg-[#05070D] text-[#F5F7FF] pt-28 pb-16 sm:pt-36 sm:pb-22 border-b border-white/[0.06] overflow-hidden">
         <div
           aria-hidden="true"
-          className="absolute top-0 right-0 w-[520px] h-[520px] rounded-full bg-[radial-gradient(circle,rgba(47,91,255,0.16)_0%,transparent_70%)] pointer-events-none"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_76%_50%,rgba(47,91,255,0.22),rgba(108,78,255,0.08)_55%,transparent_80%)] pointer-events-none"
         />
         <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <Breadcrumbs
-            tone="dark"
-            onNavigate={onNavigate}
-            items={[{ label: "Home", href: "/" }, { label: "Services" }]}
-          />
-          <div className="mt-6 max-w-2xl space-y-4">
-            <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-white">
-              Services
-            </h1>
-            <p className="text-base sm:text-lg text-[#B5C1DA] leading-relaxed">
-              Practical SEO, content, and web execution with clear priorities.
-            </p>
-          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-5 space-y-5">
+              <Breadcrumbs
+                tone="dark"
+                onNavigate={onNavigate}
+                items={[{ label: "Home", href: "/" }, { label: "Services" }]}
+              />
+              <p className="text-xs sm:text-sm font-medium text-[#8CA8FF] pt-1">Our Services</p>
+              <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-white">
+                Comprehensive Digital Solutions
+              </h1>
+              <p className="text-base text-[#B5C1DA] leading-relaxed max-w-md">
+                From SEO to web development, we help you grow smarter and faster.
+              </p>
+              <div className="pt-2">
+                <a
+                  href="#seo"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById("seo")?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-display font-semibold text-sm transition-colors"
+                >
+                  Explore All Services
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
 
-          {/* Quick Jump Links */}
-          <div className="mt-10 pt-8 border-t border-white/[0.08] flex flex-wrap gap-x-6 gap-y-3 text-sm">
-            {SERVICES.map((service) => (
-              <a
-                key={service.id}
-                href={`#${service.id}`}
-                className="text-[#9BA8C4] hover:text-white transition-colors inline-flex items-center gap-2"
-              >
-                <span className="font-mono text-xs text-[#6E94FF] tabular-nums">
-                  {service.number}
-                </span>
-                <span>{service.title}</span>
-              </a>
-            ))}
+            <div className="lg:col-span-7">
+              <ServicesTilesVisual onNavigate={onNavigate} />
+            </div>
           </div>
         </div>
       </section>

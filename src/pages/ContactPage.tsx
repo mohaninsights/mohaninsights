@@ -1,8 +1,9 @@
 import { type FormEvent, useState } from "react";
-import { ArrowUpRight, Check, Copy, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Copy, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { BRAND, SERVICES } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
 import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
+import { ContactEnvelopeVisual } from "../components/agency/BannerVisuals";
 
 interface ContactPageProps {
   onNavigate: (href: string) => void;
@@ -71,30 +72,64 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
   return (
     <div className="bg-[#05070D]">
       {/* Dark Intro */}
-      <section className="relative bg-[#05070D] text-[#F5F7FF] pt-28 pb-16 sm:pt-36 sm:pb-24 border-b border-white/[0.06] overflow-hidden">
+      <section className="relative bg-[#05070D] text-[#F5F7FF] pt-28 pb-16 sm:pt-36 sm:pb-20 border-b border-white/[0.06] overflow-hidden">
         <div
           aria-hidden="true"
-          className="absolute top-0 left-1/3 w-[520px] h-[520px] rounded-full bg-[radial-gradient(circle,rgba(47,91,255,0.16)_0%,transparent_70%)] pointer-events-none"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_55%_65%_at_76%_50%,rgba(61,107,255,0.22),rgba(108,78,255,0.08)_55%,transparent_80%)] pointer-events-none"
         />
         <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <Breadcrumbs
-            tone="dark"
-            onNavigate={onNavigate}
-            items={[{ label: "Home", href: "/" }, { label: "Contact" }]}
-          />
-          <div className="mt-6 max-w-2xl space-y-4">
-            <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-white">
-              Let&apos;s Talk
-            </h1>
-            <p className="text-base sm:text-lg text-[#B5C1DA] leading-relaxed">
-              Share your website and goals — we&apos;ll reply with clear next steps.
-            </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <Breadcrumbs
+                tone="dark"
+                onNavigate={onNavigate}
+                items={[{ label: "Home", href: "/" }, { label: "Contact" }]}
+              />
+              <p className="text-xs sm:text-sm font-medium text-[#8CA8FF] pt-1">Get in Touch</p>
+              <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-[3.5rem] tracking-[-0.03em] leading-[1.06] text-white">
+                Let&apos;s Build
+                <br />
+                Something Great.
+              </h1>
+              <p className="text-base text-[#B5C1DA] leading-relaxed max-w-md">
+                Have a project in mind? Let&apos;s talk.
+              </p>
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                <a
+                  href="#contact-form"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById("contact-form")?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-display font-semibold text-sm transition-colors"
+                >
+                  Send a Message
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+                <a
+                  href="#direct-channels"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document
+                      .getElementById("direct-channels")
+                      ?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/20 hover:border-white/40 hover:bg-white/[0.06] text-white font-display font-semibold text-sm transition-colors"
+                >
+                  Our Details
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <ContactEnvelopeVisual />
+            </div>
           </div>
         </div>
       </section>
 
       {/* Contact Form & Direct Channels (Light) */}
-      <section className="bg-[#F6F8FC] text-[#0E1320] py-20 sm:py-28">
+      <section id="contact-form" className="scroll-mt-20 bg-[#F6F8FC] text-[#0E1320] py-20 sm:py-28">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
           {/* Form */}
           <Reveal className="lg:col-span-7">
@@ -263,7 +298,10 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
 
           {/* Direct Channels */}
           <Reveal delay={0.08} className="lg:col-span-5 space-y-6">
-            <div className="rounded-3xl bg-[#090D18] text-[#F5F7FF] p-7 sm:p-9 space-y-6 border border-white/[0.06]">
+            <div
+              id="direct-channels"
+              className="scroll-mt-24 rounded-3xl bg-[#090D18] text-[#F5F7FF] p-7 sm:p-9 space-y-6 border border-white/[0.06]"
+            >
               <div className="space-y-2">
                 <p className="text-xs font-medium tracking-[0.06em] text-[#8CA8FF]">
                   Direct Channels

@@ -2,6 +2,7 @@ import { ArrowRight, Globe2, MapPin } from "lucide-react";
 import { BRAND, FOUNDER, WHY_PILLARS } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
 import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
+import { AboutBannerVisual } from "../components/agency/BannerVisuals";
 import CtaSection from "../components/agency/CtaSection";
 
 interface AboutPageProps {
@@ -36,32 +37,55 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
   });
 
   return (
-    <div className="bg-[#05070D]">
-      {/* Dark Header */}
-      <section className="relative bg-[#05070D] text-[#F5F7FF] pt-28 pb-16 sm:pt-36 sm:pb-24 border-b border-white/[0.06] overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="absolute -top-20 right-1/4 w-[540px] h-[540px] rounded-full bg-[radial-gradient(circle,rgba(47,91,255,0.16)_0%,transparent_70%)] pointer-events-none"
-        />
+    <div className="bg-white">
+      {/* Light Banner */}
+      <section className="relative bg-gradient-to-br from-[#E2EAFF] via-[#EDF2FF] to-[#F7F9FF] text-[#0E1320] pt-28 pb-16 sm:pt-36 sm:pb-20 border-b border-[#D5DFF5] overflow-hidden">
         <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <Breadcrumbs
-            tone="dark"
-            onNavigate={onNavigate}
-            items={[{ label: "Home", href: "/" }, { label: "About" }]}
-          />
-          <div className="mt-6 max-w-2xl space-y-4">
-            <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-white">
-              About MohanInsights
-            </h1>
-            <p className="text-base sm:text-lg text-[#B5C1DA] leading-relaxed">
-              A Delhi-based digital growth agency built on honest, verifiable SEO.
-            </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <Breadcrumbs
+                tone="light"
+                onNavigate={onNavigate}
+                items={[{ label: "Home", href: "/" }, { label: "About" }]}
+              />
+              <p className="text-xs sm:text-sm font-medium text-[#2F5BFF] pt-1">
+                About MohanInsights
+              </p>
+              <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-[#0E1320]">
+                Turning Ideas
+                <br />
+                into Impact.
+              </h1>
+              <p className="text-base text-[#4D5A72] leading-relaxed max-w-md">
+                A digital growth agency focused on strategy, clarity, and performance.
+              </p>
+              <div className="pt-2">
+                <a
+                  href="#our-approach"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById("our-approach")?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#1F44D6] text-white font-display font-semibold text-sm transition-colors"
+                >
+                  Our Journey
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <AboutBannerVisual />
+            </div>
           </div>
         </div>
       </section>
 
       {/* Agency Philosophy (Light) */}
-      <section className="bg-white text-[#0E1320] py-20 sm:py-28 border-b border-[#E1E6F0]">
+      <section
+        id="our-approach"
+        className="scroll-mt-20 bg-white text-[#0E1320] py-20 sm:py-28 border-b border-[#E1E6F0]"
+      >
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           <Reveal className="lg:col-span-5 space-y-4">
             <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#2F5BFF]">

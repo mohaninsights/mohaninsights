@@ -108,11 +108,18 @@ export default function AgencyApp() {
   const navActivePath =
     pathname.startsWith("/blog") ? "/insights" : pathname;
 
+  const isLightHeader =
+    pathname === "/work" ||
+    pathname === "/insights" ||
+    pathname === "/blog" ||
+    pathname === "/about" ||
+    pathname === "/founder/resume";
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col bg-[#05070D] text-[#F5F7FF] selection:bg-[#2F5BFF] selection:text-white">
         <ScrollProgressBar />
-        <AgencyHeader currentPath={navActivePath} onNavigate={navigate} />
+        <AgencyHeader currentPath={navActivePath} onNavigate={navigate} lightTone={isLightHeader} />
 
         <main className="flex-1">
           <AnimatePresence mode="wait" initial={false}>

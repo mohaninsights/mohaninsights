@@ -1,0 +1,454 @@
+import { motion } from "motion/react";
+import {
+  ArrowDownToLine,
+  Code2,
+  FileText,
+  Globe,
+  Mail,
+  PenTool,
+  Search,
+  Share2,
+  Settings,
+  TrendingUp,
+} from "lucide-react";
+import { AGENCY_MEDIA, BRAND, CASE_STUDIES, FOUNDER } from "../../data/agencyData";
+
+/* 1. Home Hero — Ascending Illuminated Growth Bars + Orbit Ring */
+export function HomeGrowthVisual() {
+  const bars = [
+    { h: "30%", delay: 0.1 },
+    { h: "44%", delay: 0.18 },
+    { h: "58%", delay: 0.26 },
+    { h: "76%", delay: 0.34 },
+    { h: "96%", delay: 0.42 },
+  ];
+
+  return (
+    <div className="relative w-full max-w-[520px] aspect-[5/4] mx-auto flex items-end justify-center px-6 pb-8 pt-10 select-none">
+      {/* Ambient radial glow */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[radial-gradient(ellipse_62%_55%_at_55%_65%,rgba(59,108,255,0.42),rgba(108,78,255,0.18)_50%,transparent_78%)] blur-2xl pointer-events-none"
+      />
+
+      {/* Base perspective floor grid */}
+      <div
+        aria-hidden="true"
+        className="absolute left-4 right-4 bottom-4 h-24 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(82,130,255,0.28),transparent_70%)] blur-xl pointer-events-none"
+      />
+
+      {/* Orbiting illuminated ring */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 460 180"
+        className="absolute bottom-6 left-0 right-0 w-full h-auto pointer-events-none z-20"
+      >
+        <defs>
+          <linearGradient id="heroOrbitGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#6D8BFF" stopOpacity="0.15" />
+            <stop offset="35%" stopColor="#9DB7FF" stopOpacity="0.95" />
+            <stop offset="70%" stopColor="#8B6CFF" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="#6D8BFF" stopOpacity="0.1" />
+          </linearGradient>
+        </defs>
+        <ellipse
+          cx="230"
+          cy="98"
+          rx="196"
+          ry="46"
+          fill="none"
+          stroke="url(#heroOrbitGrad)"
+          strokeWidth="3.5"
+          transform="rotate(-11 230 98)"
+        />
+      </svg>
+
+      {/* Glass ascending bars */}
+      <div className="relative z-10 w-full h-full flex items-end justify-center gap-3 sm:gap-4 px-2 pb-2">
+        {bars.map((bar, idx) => (
+          <motion.div
+            key={idx}
+            initial={{ scaleY: 0.2, opacity: 0 }}
+            animate={{ scaleY: 1, opacity: 1 }}
+            transition={{ duration: 0.7, delay: bar.delay, ease: [0.16, 1, 0.3, 1] }}
+            style={{ height: bar.h, transformOrigin: "bottom" }}
+            className="flex-1 rounded-t-xl border border-[#8BA9FF]/45 bg-gradient-to-b from-[#7EA2FF]/55 via-[#2F5BFF]/35 to-[#0D1A4A]/70 backdrop-blur-md shadow-[0_0_28px_rgba(61,107,255,0.32),inset_0_1px_0_rgba(255,255,255,0.45)] relative"
+          >
+            <div className="absolute inset-x-0 top-0 h-3 rounded-t-xl bg-gradient-to-r from-white/35 via-[#BFD2FF]/55 to-transparent" />
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Subtle floating glass cubes */}
+      <motion.div
+        aria-hidden="true"
+        animate={{ y: [0, -8, 0] }}
+        transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
+        className="hidden sm:block absolute top-10 left-8 w-8 h-8 rounded-lg border border-[#96B2FF]/45 bg-gradient-to-br from-[#5E86FF]/40 to-[#2F5BFF]/10 backdrop-blur-md rotate-12 shadow-[0_0_20px_rgba(79,119,255,0.3)]"
+      />
+      <motion.div
+        aria-hidden="true"
+        animate={{ y: [0, 7, 0] }}
+        transition={{ duration: 6.2, repeat: Infinity, ease: "easeInOut" }}
+        className="hidden sm:block absolute top-6 right-10 w-10 h-10 rounded-xl border border-[#B09CFF]/45 bg-gradient-to-br from-[#8B6CFF]/40 to-[#2F5BFF]/15 backdrop-blur-md -rotate-12 shadow-[0_0_24px_rgba(124,92,255,0.3)]"
+      />
+    </div>
+  );
+}
+
+/* 2. Services Hero — 6 Interactive Glass Service Tiles */
+export function ServicesTilesVisual({ onNavigate }: { onNavigate: (href: string) => void }) {
+  const tiles = [
+    { id: "seo", label: "SEO Optimisation", icon: Search },
+    { id: "content-marketing", label: "Content Marketing", icon: PenTool },
+    { id: "web-design-development", label: "Web Development", icon: Code2 },
+    { id: "social-media-marketing", label: "Social Media", icon: Share2 },
+    { id: "technical-seo", label: "Technical SEO", icon: Settings },
+    { id: "international-seo", label: "International SEO", icon: Globe },
+  ];
+
+  return (
+    <div className="relative w-full max-w-[560px] ml-auto [perspective:1200px]">
+      <div
+        aria-hidden="true"
+        className="absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(61,107,255,0.28)_0%,rgba(122,94,255,0.14)_50%,transparent_75%)] blur-2xl pointer-events-none"
+      />
+      <div className="relative grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4 lg:[transform:rotateY(-8deg)_rotateX(3deg)]">
+        {tiles.map((tile, idx) => {
+          const Icon = tile.icon;
+          return (
+            <motion.a
+              key={tile.id}
+              href={`#${tile.id}`}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.08 + idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(`/services#${tile.id}`);
+              }}
+              className="group rounded-2xl border border-[#84A4FF]/30 bg-gradient-to-br from-[#162145]/80 via-[#0E1530]/85 to-[#090E22]/90 backdrop-blur-md p-4 sm:p-5 flex flex-col justify-between gap-4 min-h-[118px] hover:border-[#8CA8FF]/70 hover:-translate-y-1 transition-all shadow-[0_16px_40px_-20px_rgba(47,91,255,0.45)]"
+            >
+              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#3D6BFF]/30 to-[#7C5CFF]/25 border border-[#8CA8FF]/35 flex items-center justify-center text-[#9BB8FF] group-hover:text-white group-hover:bg-[#2F5BFF] transition-colors">
+                <Icon className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <span className="font-display font-semibold text-sm text-[#EEF3FF] leading-snug">
+                {tile.label}
+              </span>
+            </motion.a>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* 3. Case Studies Hero — Real Uncropped Project Previews + Verified Snapshot Card */
+export function CaseStudiesBannerVisual({ onNavigate }: { onNavigate: (href: string) => void }) {
+  const acharya = CASE_STUDIES[0];
+  const hanish = CASE_STUDIES[1];
+
+  return (
+    <div className="relative w-full max-w-[560px] ml-auto py-4">
+      <div
+        aria-hidden="true"
+        className="absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(61,107,255,0.3)_0%,transparent_72%)] blur-2xl pointer-events-none"
+      />
+      <div className="relative grid grid-cols-12 gap-3.5 items-end">
+        <motion.a
+          href={`/case-studies/${acharya.slug}`}
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate(`/case-studies/${acharya.slug}`);
+          }}
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.1 }}
+          className="col-span-7 block rounded-2xl overflow-hidden border border-white/20 bg-[#F4F6FA] p-2 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)] hover:border-[#8CA8FF] transition-colors lg:-rotate-2"
+        >
+          <div className="aspect-[3/2] w-full flex items-center justify-center">
+            <img
+              src={acharya.heroImage}
+              alt={acharya.client}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-contain rounded-lg"
+            />
+          </div>
+        </motion.a>
+
+        <div className="col-span-5 space-y-3.5">
+          <motion.a
+            href={`/case-studies/${hanish.slug}`}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(`/case-studies/${hanish.slug}`);
+            }}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.18 }}
+            className="block rounded-2xl overflow-hidden border border-white/20 bg-[#F4F6FA] p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.65)] hover:border-[#8CA8FF] transition-colors lg:rotate-2"
+          >
+            <div className="aspect-[3/2] w-full flex items-center justify-center">
+              <img
+                src={hanish.heroImage}
+                alt={hanish.client}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-contain rounded-md"
+              />
+            </div>
+          </motion.a>
+
+          {/* Verified GSC metric card from Acharya Ganesh */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.28 }}
+            className="rounded-2xl border border-[#DCE4FF]/60 bg-white text-[#0E1320] p-4 shadow-[0_18px_40px_-18px_rgba(12,24,72,0.55)]"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-medium text-[#5A6780]">6-mo GSC Clicks</span>
+              <TrendingUp className="w-4 h-4 text-[#2F5BFF]" aria-hidden="true" />
+            </div>
+            <p className="font-display font-bold text-2xl text-[#0E1320] tabular-nums mt-1">
+              180K
+            </p>
+            <p className="text-[11px] text-[#5A6780] tabular-nums">
+              from 47.9K · acharyaganesh.com
+            </p>
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* 4. Our Work Hero (Light) — Tilted Multi-Card Portfolio Collage */
+export function WorkCollageVisual({ onNavigate }: { onNavigate: (href: string) => void }) {
+  return (
+    <div className="relative w-full max-w-[580px] ml-auto py-3">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[radial-gradient(circle_at_60%_50%,rgba(47,91,255,0.16),transparent_72%)] blur-2xl pointer-events-none"
+      />
+      <div className="relative grid grid-cols-12 gap-3 lg:-rotate-2">
+        <a
+          href="/case-studies/acharya-ganesh"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate("/case-studies/acharya-ganesh");
+          }}
+          className="col-span-6 rounded-xl border border-[#D7E0F0] bg-white p-1.5 shadow-[0_16px_38px_-22px_rgba(14,19,32,0.28)] hover:border-[#2F5BFF]/60 transition-colors"
+        >
+          <div className="aspect-[3/2] bg-[#F4F6FA] rounded-lg flex items-center justify-center overflow-hidden">
+            <img
+              src={AGENCY_MEDIA.acharyaWeb}
+              alt="Acharya Ganesh"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-contain"
+            />
+          </div>
+        </a>
+        <a
+          href="/case-studies/thinkbiz-hightech"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate("/case-studies/thinkbiz-hightech");
+          }}
+          className="col-span-6 rounded-xl border border-[#D7E0F0] bg-white p-1.5 shadow-[0_16px_38px_-22px_rgba(14,19,32,0.28)] translate-y-4 hover:border-[#2F5BFF]/60 transition-colors"
+        >
+          <div className="aspect-[3/2] bg-[#F4F6FA] rounded-lg flex items-center justify-center overflow-hidden">
+            <img
+              src={AGENCY_MEDIA.thinkbizWeb}
+              alt="ThinkBiz HighTech"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-contain"
+            />
+          </div>
+        </a>
+        <a
+          href="/case-studies/hanish-bagga"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate("/case-studies/hanish-bagga");
+          }}
+          className="col-span-7 rounded-xl border border-[#D7E0F0] bg-white p-1.5 shadow-[0_16px_38px_-22px_rgba(14,19,32,0.28)] -translate-y-1 hover:border-[#2F5BFF]/60 transition-colors"
+        >
+          <div className="aspect-[3/2] bg-[#F4F6FA] rounded-lg flex items-center justify-center overflow-hidden">
+            <img
+              src={AGENCY_MEDIA.hanishWeb}
+              alt="Hanish Bagga"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-contain"
+            />
+          </div>
+        </a>
+        <div className="col-span-5 rounded-xl border border-[#D7E0F0] bg-white p-1.5 shadow-[0_16px_38px_-22px_rgba(14,19,32,0.25)] translate-y-3 overflow-hidden">
+          <div className="aspect-[3/2] rounded-lg overflow-hidden bg-[#EEF2FA]">
+            <img
+              src={AGENCY_MEDIA.workWeb}
+              alt="MohanInsights web workstation"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* 5. Insights Hero (Light) — Minimalist Floating Article Preview */
+export function InsightsBannerVisual() {
+  return (
+    <div className="relative w-full max-w-[460px] ml-auto py-4 flex items-center justify-center">
+      <div
+        aria-hidden="true"
+        className="absolute right-0 bottom-0 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(59,92,255,0.22),rgba(130,112,255,0.12)_55%,transparent_75%)] blur-xl pointer-events-none"
+      />
+      <div className="relative w-full max-w-[360px]">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55 }}
+          className="rounded-2xl border border-[#D4DDF2] bg-white p-6 shadow-[0_26px_60px_-28px_rgba(32,58,148,0.28)] space-y-4 -rotate-1"
+        >
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F5BFF]">
+              <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+              Editorial Guide
+            </span>
+            <span className="w-10 h-2 rounded-full bg-[#E6ECF8]" />
+          </div>
+          <div className="space-y-2.5 pt-1">
+            <div className="h-3 w-4/5 rounded-full bg-[#1C2A4D]/85" />
+            <div className="h-2 w-full rounded-full bg-[#DCE3F2]" />
+            <div className="h-2 w-11/12 rounded-full bg-[#DCE3F2]" />
+            <div className="h-2 w-3/4 rounded-full bg-[#DCE3F2]" />
+          </div>
+          <div className="pt-3 border-t border-[#EDF1F8] grid grid-cols-3 gap-2">
+            <div className="h-10 rounded-lg bg-[#EFF3FF]" />
+            <div className="h-10 rounded-lg bg-[#EFF3FF]" />
+            <div className="h-10 rounded-lg bg-[#E4ECFF]" />
+          </div>
+        </motion.div>
+
+        <div className="hidden sm:flex absolute -bottom-4 -left-6 w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2F5BFF] to-[#745BFF] text-white items-center justify-center shadow-[0_14px_30px_-10px_rgba(47,91,255,0.65)] rotate-6">
+          <PenTool className="w-6 h-6" aria-hidden="true" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* 6. About Hero (Light) — Architectural Studio Photo + Subtle Brand Mark */
+export function AboutBannerVisual() {
+  return (
+    <div className="relative w-full max-w-[520px] ml-auto">
+      <div className="relative rounded-2xl overflow-hidden border border-[#C9D6F2] shadow-[0_28px_65px_-28px_rgba(18,36,92,0.38)] aspect-[16/10] bg-[#0B1020]">
+        <img
+          src={AGENCY_MEDIA.cta3d}
+          alt="MohanInsights modern studio workspace"
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-tr from-[#0B1433]/55 via-transparent to-transparent pointer-events-none"
+        />
+        <div className="absolute bottom-4 left-4 w-11 h-11 rounded-xl bg-gradient-to-br from-[#2F5BFF] to-[#6C4EFF] text-white font-display font-extrabold text-xl flex items-center justify-center shadow-[0_10px_28px_rgba(47,91,255,0.6)]">
+          M
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* 7. Contact Hero (Dark) — Floating Illuminated Mail Envelope Card */
+export function ContactEnvelopeVisual() {
+  return (
+    <div className="relative w-full max-w-[420px] aspect-[5/4] mx-auto flex items-center justify-center select-none">
+      <div
+        aria-hidden="true"
+        className="absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(72,112,255,0.34),rgba(122,94,255,0.16)_52%,transparent_75%)] blur-2xl pointer-events-none"
+      />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 360 140"
+        className="absolute w-[95%] h-auto pointer-events-none z-10"
+      >
+        <ellipse
+          cx="180"
+          cy="72"
+          rx="156"
+          ry="38"
+          fill="none"
+          stroke="rgba(147,174,255,0.6)"
+          strokeWidth="2.5"
+          transform="rotate(-14 180 72)"
+        />
+      </svg>
+
+      <motion.div
+        animate={{ y: [0, -8, 0] }}
+        transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
+        className="relative z-20 w-44 h-36 sm:w-52 sm:h-40 rounded-3xl border border-[#B9CCFF]/60 bg-gradient-to-br from-[#9EB7FF] via-[#6E8DFF] to-[#4A5FFF] shadow-[0_28px_70px_-18px_rgba(47,91,255,0.75)] flex items-center justify-center -rotate-6"
+      >
+        <Mail className="w-16 h-16 sm:w-20 sm:h-20 text-white drop-shadow-[0_6px_16px_rgba(14,26,84,0.35)]" aria-hidden="true" />
+      </motion.div>
+    </div>
+  );
+}
+
+/* 8. Founder Resume Hero (Light) — Clean Tilted CV Sheet Preview */
+export function ResumePreviewVisual() {
+  return (
+    <div className="relative w-full max-w-[400px] mx-auto lg:ml-auto lg:mr-0 py-4 flex items-center justify-center">
+      <div
+        aria-hidden="true"
+        className="absolute -right-4 top-2 w-60 h-60 rounded-full bg-[radial-gradient(circle,rgba(59,92,255,0.22),transparent_72%)] blur-xl pointer-events-none"
+      />
+      <div className="relative w-full max-w-[290px]">
+        <div className="rounded-2xl border border-[#C9D6F2] bg-white p-6 shadow-[0_26px_55px_-28px_rgba(24,52,140,0.3)] rotate-3 space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="font-display font-bold text-xs tracking-[0.12em] text-[#2F5BFF]">
+              RESUME
+            </span>
+            <span className="text-[10px] font-mono text-[#64728A]">PDF</span>
+          </div>
+          <div className="flex items-center gap-3 pb-3 border-b border-[#EDF1F8]">
+            <img
+              src={FOUNDER.portrait}
+              alt={FOUNDER.name}
+              referrerPolicy="no-referrer"
+              className="w-11 h-11 rounded-full object-cover object-top border border-[#DCE2EE] shrink-0"
+            />
+            <div>
+              <p className="font-display font-bold text-sm text-[#0E1320]">{FOUNDER.name}</p>
+              <p className="text-[11px] text-[#5A6780]">SEO Executive</p>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <div className="h-2 w-full rounded-full bg-[#DCE4F5]" />
+            <div className="h-2 w-5/6 rounded-full bg-[#E8EDF7]" />
+            <div className="h-2 w-4/5 rounded-full bg-[#E8EDF7]" />
+          </div>
+          <div className="space-y-2 pt-1">
+            <div className="h-2 w-2/5 rounded-full bg-[#2F5BFF]/35" />
+            <div className="h-2 w-full rounded-full bg-[#E8EDF7]" />
+            <div className="h-2 w-3/4 rounded-full bg-[#E8EDF7]" />
+          </div>
+        </div>
+
+        <a
+          href={BRAND.resumePdfUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Download Mohan Kumar Resume PDF"
+          className="absolute -bottom-3 -right-3 w-12 h-12 rounded-full bg-[#2F5BFF] hover:bg-[#1F44D6] text-white flex items-center justify-center shadow-[0_12px_26px_-8px_rgba(47,91,255,0.7)] transition-colors"
+        >
+          <ArrowDownToLine className="w-5 h-5" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  );
+}

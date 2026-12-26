@@ -14,7 +14,8 @@ import {
 import { db } from "../lib/firebase";
 import { usePageSeo } from "../lib/seo";
 import type { BlogPost } from "../admin/types";
-import { HeroTiltVisual, ProjectFrame, Reveal } from "../components/agency/AgencyUI";
+import { ProjectFrame, Reveal } from "../components/agency/AgencyUI";
+import { HomeGrowthVisual } from "../components/agency/BannerVisuals";
 import CtaSection from "../components/agency/CtaSection";
 
 interface HomePageProps {
@@ -104,9 +105,14 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-                className="font-display font-bold text-[clamp(2.4rem,4.8vw,3.95rem)] leading-[1.06] tracking-[-0.03em] text-white text-balance"
+                className="font-display font-bold text-[clamp(2.55rem,5.2vw,4.35rem)] leading-[1.04] tracking-[-0.035em] text-white"
               >
-                Search Growth Built to Last.
+                Search Growth.
+                <br />
+                Built to{" "}
+                <span className="bg-gradient-to-r from-[#8BA6FF] to-[#B494FF] bg-clip-text text-transparent">
+                  Last.
+                </span>
               </motion.h1>
 
               <motion.p
@@ -132,7 +138,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                   }}
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-display font-semibold text-sm sm:text-[15px] transition-colors whitespace-nowrap"
                 >
-                  Our Services
+                  Explore Services
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </a>
                 <a
@@ -149,15 +155,12 @@ export default function HomePage({ onNavigate }: HomePageProps) {
             </div>
 
             <motion.div
-              initial={{ opacity: 0, scale: 0.94 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.7, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-5"
             >
-              <HeroTiltVisual
-                src={AGENCY_MEDIA.hero3d}
-                alt="MohanInsights digital growth workspace with walnut desk, strategy notebook, laptop, and twilight city view"
-              />
+              <HomeGrowthVisual />
             </motion.div>
           </div>
         </div>

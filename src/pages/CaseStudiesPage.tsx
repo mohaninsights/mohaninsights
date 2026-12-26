@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Info } from "lucide-react";
 import { BRAND, CASE_STUDIES, type CaseStudyRecord } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
 import { Breadcrumbs, ProjectFrame, Reveal } from "../components/agency/AgencyUI";
+import { CaseStudiesBannerVisual } from "../components/agency/BannerVisuals";
 import CtaSection from "../components/agency/CtaSection";
 
 interface CaseStudiesPageProps {
@@ -354,30 +355,57 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
   return (
     <div className="bg-[#05070D]">
       {/* Dark Header */}
-      <section className="relative bg-[#05070D] text-[#F5F7FF] pt-28 pb-16 sm:pt-36 sm:pb-24 border-b border-white/[0.06] overflow-hidden">
+      <section className="relative bg-[#05070D] text-[#F5F7FF] pt-28 pb-16 sm:pt-36 sm:pb-22 border-b border-white/[0.06] overflow-hidden">
         <div
           aria-hidden="true"
-          className="absolute top-0 left-0 w-[520px] h-[520px] rounded-full bg-[radial-gradient(circle,rgba(47,91,255,0.16)_0%,transparent_70%)] pointer-events-none"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_76%_50%,rgba(47,91,255,0.2),rgba(108,78,255,0.08)_55%,transparent_80%)] pointer-events-none"
         />
         <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <Breadcrumbs
-            tone="dark"
-            onNavigate={onNavigate}
-            items={[{ label: "Home", href: "/" }, { label: "Case Studies" }]}
-          />
-          <div className="mt-6 max-w-2xl space-y-4">
-            <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-white">
-              Case Studies
-            </h1>
-            <p className="text-base sm:text-lg text-[#B5C1DA] leading-relaxed">
-              Verified Search Console snapshots and documented SEO work.
-            </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-5 space-y-5">
+              <Breadcrumbs
+                tone="dark"
+                onNavigate={onNavigate}
+                items={[{ label: "Home", href: "/" }, { label: "Case Studies" }]}
+              />
+              <p className="text-xs sm:text-sm font-medium text-[#8CA8FF] pt-1">Case Studies</p>
+              <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-white">
+                Real Results.
+                <br />
+                Measurable Growth.
+              </h1>
+              <p className="text-base text-[#B5C1DA] leading-relaxed max-w-md">
+                Explore our client projects and verified Search Console snapshots.
+              </p>
+              <div className="pt-2">
+                <a
+                  href="#case-studies-list"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document
+                      .getElementById("case-studies-list")
+                      ?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-display font-semibold text-sm transition-colors"
+                >
+                  View All Case Studies
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <CaseStudiesBannerVisual onNavigate={onNavigate} />
+            </div>
           </div>
         </div>
       </section>
 
       {/* Case Studies Listing (Light) */}
-      <section className="bg-[#F6F8FC] text-[#0E1320] py-20 sm:py-28 border-b border-[#E1E6F0]">
+      <section
+        id="case-studies-list"
+        className="scroll-mt-20 bg-[#F6F8FC] text-[#0E1320] py-20 sm:py-28 border-b border-[#E1E6F0]"
+      >
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 space-y-10">
           {CASE_STUDIES.map((study, idx) => (
             <Reveal
