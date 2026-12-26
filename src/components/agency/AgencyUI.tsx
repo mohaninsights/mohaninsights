@@ -55,13 +55,13 @@ export function HeroTiltVisual({
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
 
-  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [7, -7]), {
+  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [3.5, -3.5]), {
     stiffness: 140,
-    damping: 20,
+    damping: 22,
   });
-  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-8, 8]), {
+  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-4, 4]), {
     stiffness: 140,
-    damping: 20,
+    damping: 22,
   });
 
   const handleMove = (e: PointerEvent<HTMLDivElement>) => {
@@ -81,25 +81,77 @@ export function HeroTiltVisual({
       ref={frameRef}
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
-      className="relative w-full aspect-square max-w-[520px] mx-auto [perspective:1100px]"
+      className="relative w-full [perspective:1200px]"
     >
       <div
         aria-hidden="true"
-        className="absolute inset-8 rounded-full bg-[radial-gradient(circle,rgba(61,107,255,0.28)_0%,rgba(114,88,255,0.12)_45%,transparent_75%)] blur-2xl pointer-events-none"
+        className="absolute -inset-4 rounded-[2rem] bg-[radial-gradient(circle_at_70%_40%,rgba(47,91,255,0.2)_0%,transparent_70%)] blur-2xl pointer-events-none"
       />
       <motion.div
         style={{ rotateX, rotateY }}
-        animate={{ y: [0, -8, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-        className="relative w-full h-full will-change-transform"
+        className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden border border-white/[0.12] bg-[#0B1020] shadow-[0_30px_70px_-24px_rgba(0,0,0,0.85)] will-change-transform"
       >
         <img
           src={src}
           alt={alt}
           referrerPolicy="no-referrer"
-          className="w-full h-full object-contain rounded-3xl select-none drop-shadow-[0_24px_60px_rgba(37,72,255,0.22)]"
+          className="w-full h-full object-cover select-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-tr from-[#05070D]/30 via-transparent to-transparent pointer-events-none"
         />
       </motion.div>
+    </div>
+  );
+}
+
+export function ProjectFrame({
+  src,
+  alt,
+  isScreenshot = false,
+  tone = "light",
+  className = "",
+}: {
+  src: string;
+  alt: string;
+  isScreenshot?: boolean;
+  tone?: "light" | "dark";
+  className?: string;
+}) {
+  if (isScreenshot) {
+    return (
+      <div
+        className={`relative aspect-[3/2] w-full overflow-hidden flex items-center justify-center p-2.5 sm:p-3 ${
+          tone === "dark" ? "bg-[#F4F6FA]" : "bg-[#F4F6FA]"
+        } ${className}`}
+      >
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-contain rounded-lg transition-transform duration-500 group-hover:scale-[1.015]"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`relative aspect-[3/2] w-full overflow-hidden ${
+        tone === "dark" ? "bg-[#0B1020]" : "bg-[#EDF1F7]"
+      } ${className}`}
+    >
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.025]"
+      />
     </div>
   );
 }

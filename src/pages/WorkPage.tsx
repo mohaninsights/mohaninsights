@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { WORK_ITEMS, type WorkItem } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
-import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
+import { Breadcrumbs, ProjectFrame, Reveal } from "../components/agency/AgencyUI";
 import CtaSection from "../components/agency/CtaSection";
 
 interface WorkPageProps {
@@ -46,16 +46,12 @@ export default function WorkPage({ onNavigate }: WorkPageProps) {
             onNavigate={onNavigate}
             items={[{ label: "Home", href: "/" }, { label: "Our Work" }]}
           />
-          <div className="mt-6 max-w-3xl space-y-5">
-            <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#8CA8FF]">
-              Portfolio · Selected Systems
-            </p>
-            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl tracking-[-0.03em] leading-[1.06] text-white text-balance">
-              Work Focused on Clarity, Structure &amp; Search Visibility
+          <div className="mt-6 max-w-2xl space-y-4">
+            <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-white">
+              Our Work
             </h1>
-            <p className="text-base sm:text-lg text-[#B5C1DA] leading-relaxed max-w-2xl">
-              Explore documented SEO projects, reusable audit frameworks, and search-ready web
-              architecture built to serve growing brands.
+            <p className="text-base sm:text-lg text-[#B5C1DA] leading-relaxed">
+              Selected SEO projects, audit systems, and search-ready web work.
             </p>
           </div>
         </div>
@@ -98,14 +94,11 @@ export default function WorkPage({ onNavigate }: WorkPageProps) {
                   }}
                   className="group flex flex-col h-full rounded-2xl overflow-hidden border border-[#DCE2EE] bg-white hover:border-[#2F5BFF]/50 transition-colors shadow-[0_14px_38px_-28px_rgba(14,19,32,0.2)]"
                 >
-                  <div className="aspect-[4/3] overflow-hidden bg-[#0A0F1D]">
-                    <img
+                  <div className="border-b border-[#E6EAF2]">
+                    <ProjectFrame
                       src={item.image}
                       alt={item.title}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                      isScreenshot={item.isScreenshot}
                     />
                   </div>
                   <div className="p-6 flex-1 flex flex-col justify-between gap-5">

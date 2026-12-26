@@ -1,7 +1,7 @@
 import { ArrowRight, Download, Mail, MapPin, MessageCircle, Phone, Printer } from "lucide-react";
 import { BRAND, CASE_STUDIES, FOUNDER } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
-import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
+import { Breadcrumbs, ProjectFrame, Reveal } from "../components/agency/AgencyUI";
 
 export type FounderSection =
   | "about"
@@ -358,12 +358,11 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                       }}
                       className="group h-full flex flex-col rounded-2xl overflow-hidden border border-[#DCE2EE] bg-white hover:border-[#2F5BFF]/50 transition-colors"
                     >
-                      <div className="aspect-[16/10] bg-[#0A0F1D] overflow-hidden">
-                        <img
+                      <div className="border-b border-[#E6EAF2]">
+                        <ProjectFrame
                           src={study.heroImage}
                           alt={study.title}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                          isScreenshot={study.isScreenshot}
                         />
                       </div>
                       <div className="p-6 flex-1 flex flex-col justify-between gap-4">

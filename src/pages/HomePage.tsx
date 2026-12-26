@@ -14,7 +14,7 @@ import {
 import { db } from "../lib/firebase";
 import { usePageSeo } from "../lib/seo";
 import type { BlogPost } from "../admin/types";
-import { HeroTiltVisual, Reveal } from "../components/agency/AgencyUI";
+import { HeroTiltVisual, ProjectFrame, Reveal } from "../components/agency/AgencyUI";
 import CtaSection from "../components/agency/CtaSection";
 
 interface HomePageProps {
@@ -90,39 +90,39 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 
         <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-            <div className="lg:col-span-7 space-y-6">
+            <div className="lg:col-span-7 space-y-5">
               <motion.p
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                 className="text-xs sm:text-sm font-medium tracking-[0.04em] text-[#8CA8FF]"
               >
-                MohanInsights · Digital Growth Agency
+                Digital Growth Agency
               </motion.p>
 
               <motion.h1
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-                className="font-display font-bold text-[clamp(2.35rem,5vw,4.15rem)] leading-[1.06] tracking-[-0.03em] text-white"
+                className="font-display font-bold text-[clamp(2.4rem,4.8vw,3.95rem)] leading-[1.06] tracking-[-0.03em] text-white text-balance"
               >
-                Digital Growth, Designed to Move Businesses Forward.
+                Search Growth Built to Last.
               </motion.h1>
 
               <motion.p
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                className="text-base sm:text-lg text-[#C1CBE0] leading-[1.68] max-w-xl"
+                className="text-base sm:text-lg text-[#C1CBE0] leading-[1.6] max-w-md"
               >
-                We combine strategic thinking, creative execution and digital expertise to help businesses build stronger online visibility and sustainable growth.
+                SEO, content, and web solutions for growing brands.
               </motion.p>
 
               <motion.div
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                className="pt-2 flex flex-wrap items-center gap-4"
+                className="pt-3 flex flex-wrap items-center gap-3.5"
               >
                 <a
                   href="/services"
@@ -130,9 +130,9 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                     e.preventDefault();
                     onNavigate("/services");
                   }}
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-display font-semibold text-sm sm:text-[15px] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-display font-semibold text-sm sm:text-[15px] transition-colors whitespace-nowrap"
                 >
-                  Explore Our Services
+                  Our Services
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </a>
                 <a
@@ -141,20 +141,11 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                     e.preventDefault();
                     onNavigate("/contact");
                   }}
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full border border-white/20 hover:border-white/40 hover:bg-white/[0.06] text-white font-display font-semibold text-sm sm:text-[15px] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/20 hover:border-white/40 hover:bg-white/[0.06] text-white font-display font-semibold text-sm sm:text-[15px] transition-colors whitespace-nowrap"
                 >
                   Let&apos;s Talk
                 </a>
               </motion.div>
-
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.34 }}
-                className="pt-4 text-xs sm:text-sm text-[#8B98B5]"
-              >
-                Serving growing brands across India, the UK, UAE, and USA
-              </motion.p>
             </div>
 
             <motion.div
@@ -165,7 +156,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
             >
               <HeroTiltVisual
                 src={AGENCY_MEDIA.hero3d}
-                alt="Abstract sculpted dark glass rings illuminated with electric blue and soft violet light"
+                alt="MohanInsights digital growth workspace with walnut desk, strategy notebook, laptop, and twilight city view"
               />
             </motion.div>
           </div>
@@ -173,37 +164,37 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* 2. AGENCY INTRODUCTION — LIGHT */}
-      <section className="bg-[#F6F7FB] text-[#0E1320] py-20 sm:py-28 border-b border-[#DFE4EF]">
+      <section className="bg-[#F6F7FB] text-[#0E1320] py-16 sm:py-22 border-b border-[#DFE4EF]">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
             <div className="lg:col-span-4 space-y-2">
               <p className="text-xs sm:text-sm font-semibold text-[#2F5BFF]">About MohanInsights</p>
               <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.025em] leading-[1.15]">
-                Practical digital growth built on search clarity.
+                Practical growth built on search clarity.
               </h2>
             </div>
 
             <div className="lg:col-span-8 space-y-6">
-              <p className="text-lg sm:text-xl text-[#2C364B] leading-[1.65] font-normal">
-                MohanInsights is an independent digital growth agency based in Delhi, India. We partner with small businesses, startups, and international teams to strengthen search visibility, sharpen website structure, and turn organic discovery into real conversations.
+              <p className="text-base sm:text-lg text-[#2C364B] leading-[1.65]">
+                Based in Delhi, India, we help growing brands and international teams improve organic visibility through honest audits, focused SEO, and clean web execution.
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-[#DFE4EF]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-5 border-t border-[#DFE4EF]">
                 <div>
-                  <p className="font-display font-semibold text-base text-[#0E1320]">Search First</p>
+                  <p className="font-display font-semibold text-sm text-[#0E1320]">Search First</p>
                   <p className="text-sm text-[#526078] mt-1 leading-relaxed">
-                    Every content and web decision aligns with real buyer queries and crawl health.
+                    Decisions grounded in real buyer queries.
                   </p>
                 </div>
                 <div>
-                  <p className="font-display font-semibold text-base text-[#0E1320]">Clear Scope</p>
+                  <p className="font-display font-semibold text-sm text-[#0E1320]">Clear Scope</p>
                   <p className="text-sm text-[#526078] mt-1 leading-relaxed">
-                    Honest recommendations separating on-page SEO, content work, and developer tasks.
+                    SEO fixes separated clearly from dev tasks.
                   </p>
                 </div>
                 <div>
-                  <p className="font-display font-semibold text-base text-[#0E1320]">Global Reach</p>
+                  <p className="font-display font-semibold text-sm text-[#0E1320]">Global Reach</p>
                   <p className="text-sm text-[#526078] mt-1 leading-relaxed">
-                    Structured remote collaboration tailored to India, UK, UAE, and USA markets.
+                    Remote delivery across India, UK, UAE &amp; USA.
                   </p>
                 </div>
               </div>
@@ -235,35 +226,32 @@ export default function HomePage({ onNavigate }: HomePageProps) {
             </a>
           </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {SERVICES.map((srv, idx) => (
-              <Reveal key={srv.id} delay={idx * 0.05}>
+              <Reveal key={srv.id} delay={idx * 0.04}>
                 <a
                   href={`/services#${srv.id}`}
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate(`/services#${srv.id}`);
                   }}
-                  className="group h-full flex flex-col justify-between p-7 rounded-2xl bg-[#F8F9FD] border border-[#E2E7F2] hover:border-[#2F5BFF]/50 hover:bg-white transition-all duration-200 hover:-translate-y-0.5"
+                  className="group h-full flex flex-col justify-between p-6 rounded-2xl bg-[#F8F9FD] border border-[#E2E7F2] hover:border-[#2F5BFF]/50 hover:bg-white transition-all duration-200 hover:-translate-y-0.5"
                 >
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-xs font-medium text-[#64728A] tabular-nums">
                         {srv.number}
                       </span>
-                      <span className="w-9 h-9 rounded-full border border-[#D4DCEE] group-hover:border-[#2F5BFF] group-hover:bg-[#2F5BFF] text-[#2F5BFF] group-hover:text-white flex items-center justify-center transition-colors">
-                        <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                      </span>
+                      <ArrowUpRight
+                        className="w-4 h-4 text-[#2F5BFF] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                        aria-hidden="true"
+                      />
                     </div>
-                    <h3 className="font-display font-bold text-xl text-[#0E1320] leading-snug">
+                    <h3 className="font-display font-bold text-lg text-[#0E1320] leading-snug">
                       {srv.title}
                     </h3>
                     <p className="text-sm text-[#526078] leading-relaxed">{srv.shortDesc}</p>
                   </div>
-                  <span className="mt-6 pt-4 border-t border-[#E6EAF3] text-xs font-display font-semibold text-[#2F5BFF] inline-flex items-center gap-1.5">
-                    Explore capability
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
                 </a>
               </Reveal>
             ))}
@@ -304,14 +292,12 @@ export default function HomePage({ onNavigate }: HomePageProps) {
               <Reveal key={cs.slug} delay={idx * 0.06}>
                 <article className="h-full rounded-2xl border border-white/[0.09] bg-[#0C1222] overflow-hidden flex flex-col justify-between group hover:border-[#4F77FF]/45 transition-colors">
                   <div>
-                    <div className="aspect-[16/10] bg-[#060913] overflow-hidden border-b border-white/[0.07]">
-                      <img
+                    <div className="border-b border-white/[0.07]">
+                      <ProjectFrame
                         src={cs.heroImage}
                         alt={`${cs.client} — ${cs.industry}`}
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+                        isScreenshot={cs.isScreenshot}
+                        tone="dark"
                       />
                     </div>
                     <div className="p-6 space-y-4">
@@ -434,7 +420,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             <Reveal className="lg:col-span-5">
-              <div className="aspect-[4/4] max-w-md rounded-2xl overflow-hidden border border-[#DFE4EF] bg-white">
+              <div className="aspect-[4/5] max-w-sm rounded-2xl overflow-hidden border border-[#DFE4EF] bg-white">
                 <img
                   src={FOUNDER.portrait}
                   alt="Mohan Kumar — Founder of MohanInsights"

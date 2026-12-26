@@ -1,7 +1,11 @@
-import hero3dImg from "../assets/images/agency_hero_3d_1798275983167.jpg";
-import cta3dImg from "../assets/images/agency_cta_3d_1798275984632.jpg";
-import workSeoImg from "../assets/images/agency_work_seo_1798275985207.jpg";
-import workWebImg from "../assets/images/agency_work_web_1798275985105.jpg";
+import heroStudioImg from "../assets/images/agency_hero_desk_1798279058357.jpg";
+import ctaStudioImg from "../assets/images/agency_cta_studio_1798279002269.jpg";
+import photoSeoStrategyImg from "../assets/images/photo_seo_strategy_1798279003485.jpg";
+import photoTechnicalImg from "../assets/images/photo_technical_workspace_1798279003959.jpg";
+import photoGlobalDeskImg from "../assets/images/photo_global_desk_1798279028767.jpg";
+import photoContentImg from "../assets/images/photo_content_editorial_1798279030821.jpg";
+import photoSocialImg from "../assets/images/photo_social_studio_1798279031129.jpg";
+import photoWebDeskImg from "../assets/images/photo_web_design_desk_1798279002671.jpg";
 import acharyaWebImg from "../assets/images/seo_case_study_website_preview_1783138866610.jpg";
 import acharyaGscImg from "../assets/images/regenerated_image_1783338179964.png";
 import acharyaLogoImg from "../assets/images/acharya_ganesh_logo_1783166489996.jpg";
@@ -9,18 +13,12 @@ import hanishWebImg from "../assets/images/hanish_web_preview_real_1783315371253
 import hanishGscImg from "../assets/images/regenerated_image_1783322894982.png";
 import hanishLogoImg from "../assets/images/regenerated_image_1783337685641.png";
 import mohanPortraitImg from "../assets/images/mohan_portrait_1782472920337_1782473530886.jpg";
-import serviceTechnicalImg from "../assets/images/service_technical_seo_1798270520445.jpg";
-import serviceOnpageImg from "../assets/images/service_onpage_seo_1798270521156.jpg";
-import serviceKeywordImg from "../assets/images/service_keyword_research_1798270521734.jpg";
-import serviceLocalImg from "../assets/images/service_local_seo_1798270522303.jpg";
-import serviceContentImg from "../assets/images/service_content_optimization_1798270523565.jpg";
-import serviceAuditImg from "../assets/images/service_seo_audit_1798270524059.jpg";
 
 export const AGENCY_MEDIA = {
-  hero3d: hero3dImg,
-  cta3d: cta3dImg,
-  workSeo: workSeoImg,
-  workWeb: workWebImg,
+  hero3d: heroStudioImg,
+  cta3d: ctaStudioImg,
+  workSeo: photoSeoStrategyImg,
+  workWeb: photoWebDeskImg,
   mohanPortrait: mohanPortraitImg,
   acharyaWeb: acharyaWebImg,
   acharyaGsc: acharyaGscImg,
@@ -28,12 +26,12 @@ export const AGENCY_MEDIA = {
   hanishWeb: hanishWebImg,
   hanishGsc: hanishGscImg,
   hanishLogo: hanishLogoImg,
-  serviceTechnical: serviceTechnicalImg,
-  serviceOnpage: serviceOnpageImg,
-  serviceKeyword: serviceKeywordImg,
-  serviceLocal: serviceLocalImg,
-  serviceContent: serviceContentImg,
-  serviceAudit: serviceAuditImg,
+  serviceTechnical: photoTechnicalImg,
+  serviceOnpage: photoSeoStrategyImg,
+  serviceKeyword: photoGlobalDeskImg,
+  serviceLocal: photoSocialImg,
+  serviceContent: photoContentImg,
+  serviceAudit: photoSeoStrategyImg,
 };
 
 export const BRAND = {
@@ -78,121 +76,115 @@ export const SERVICES: AgencyService[] = [
     id: "seo",
     number: "01",
     title: "Search Engine Optimisation",
-    shortDesc:
-      "Structured on-page, off-page, and keyword execution designed to strengthen organic visibility for commercial pages.",
+    shortDesc: "On-page, off-page, and keyword work built around commercial search intent.",
     fullDesc:
-      "We align page structure, search intent, internal linking, and ongoing Search Console tracking so businesses steadily build organic discovery across competitive keywords.",
+      "We align page structure, target queries, and internal links so key pages steadily earn qualified organic clicks.",
     benefits: [
-      "Clear keyword-to-URL mapping preventing self-competition",
-      "Improved relevance across title tags, headings, and body copy",
-      "Transparent monthly tracking of clicks, impressions, and CTR",
+      "Clean keyword-to-URL mapping",
+      "Sharper titles, headings, and relevance",
+      "Clear monthly Search Console reporting",
     ],
     deliverables: [
-      "Competitor & search-intent keyword research",
-      "Metadata, H1–H3 hierarchy & image alt optimisation",
-      "Internal linking roadmap & off-page citation support",
+      "Keyword & competitor intent research",
+      "Metadata, H1–H3 & alt-text updates",
+      "Internal linking & citation support",
     ],
-    image: serviceOnpageImg,
+    image: photoSeoStrategyImg,
   },
   {
     id: "technical-seo",
     number: "02",
     title: "Technical SEO",
-    shortDesc:
-      "Crawlability, indexation, canonical hygiene, XML sitemaps, and performance diagnostics documented clearly for developers.",
+    shortDesc: "Crawlability, indexing, canonicals, and speed fixes documented cleanly.",
     fullDesc:
-      "Before investing heavily in content, we inspect how search engines crawl, render, and index your website — identifying structural bottlenecks and giving your team prioritised fixes.",
+      "We diagnose how search engines crawl and index your site, then deliver prioritised fixes your developers can act on quickly.",
     benefits: [
-      "Fewer wasted crawl paths, 404 loops, and redirect chains",
-      "Clean canonical and sitemap signals for priority URLs",
-      "Actionable documentation separating CMS edits from code tasks",
+      "Fewer crawl errors and redirect chains",
+      "Clean canonical and sitemap signals",
+      "CMS fixes separated from code tasks",
     ],
     deliverables: [
-      "Screaming Frog crawl & status-code inspection",
-      "Robots.txt, XML sitemap & canonical validation",
-      "Core Web Vitals & Search Console indexing checks",
+      "Full site crawl & status-code audit",
+      "Robots.txt, sitemap & canonical checks",
+      "Core Web Vitals & indexing review",
     ],
-    image: serviceTechnicalImg,
+    image: photoTechnicalImg,
   },
   {
     id: "international-seo",
     number: "03",
     title: "International SEO",
-    shortDesc:
-      "Regional keyword nuance and market-focused content alignment for businesses targeting India, UK, UAE, and USA.",
+    shortDesc: "Regional keyword nuance for brands targeting India, UK, UAE, and USA.",
     fullDesc:
-      "Search phrasing differs sharply across English-speaking markets. We tailor keyword research, terminology, metadata, and structural recommendations to fit your target country's buyer intent.",
+      "Search wording varies across markets. We tailor queries, metadata, and page structure to match local buyer intent.",
     benefits: [
-      "Market-accurate phrasing (UK vs. US vs. UAE terminology)",
-      "Clearer regional page targeting and URL architecture guidance",
-      "Remote collaboration aligned with international time zones",
+      "UK, US, and UAE phrasing accuracy",
+      "Clearer regional page targeting",
+      "Remote sync across time zones",
     ],
     deliverables: [
-      "Country-specific query & competitor gap analysis",
-      "Regional title, copy, and hreflang review recommendations",
-      "Market-segmented Search Console performance reviews",
+      "Country-level keyword gap analysis",
+      "Regional copy & hreflang review",
+      "Market-segmented GSC tracking",
     ],
-    image: serviceKeywordImg,
+    image: photoGlobalDeskImg,
   },
   {
     id: "content-marketing",
     number: "04",
     title: "Content Marketing",
-    shortDesc:
-      "Search-informed landing page refinement, topic clusters, and editorial briefs built for clarity and reader trust.",
+    shortDesc: "Search-informed landing pages, editorial briefs, and clearer copy.",
     fullDesc:
-      "We help businesses replace vague promotional copy with clear, structured articles and service pages that answer buyer questions naturally and support internal navigation.",
+      "We turn vague copy into well-structured service pages and articles that answer real buyer questions and guide internal navigation.",
     benefits: [
-      "Content mapped directly to informational and commercial intent",
-      "Cleaner readability with logical headings and scannable layout",
-      "Stronger internal pathways pointing authority to core services",
+      "Topics tied to commercial intent",
+      "Cleaner headings and scannability",
+      "Internal links guiding readers forward",
     ],
     deliverables: [
-      "Content audits & refresh priorities for existing URLs",
-      "SEO content outlines and editorial briefs",
-      "On-page formatting and internal link integration",
+      "Content audit & refresh priorities",
+      "SEO outlines & editorial briefs",
+      "On-page formatting & internal links",
     ],
-    image: serviceContentImg,
+    image: photoContentImg,
   },
   {
     id: "social-media-marketing",
     number: "05",
     title: "Social Media Marketing",
-    shortDesc:
-      "Consistent brand storytelling, content calendars, and multi-channel distribution aligned with your wider growth goals.",
+    shortDesc: "Consistent brand messaging and publishing calendars across channels.",
     fullDesc:
-      "We offer structured content planning and campaign coordination to keep growing brands visible across relevant social channels while reinforcing the messaging on your website.",
+      "Structured content planning and coordination that keep growing brands visible while reinforcing your website messaging.",
     benefits: [
-      "Cohesive visual and messaging consistency across channels",
-      "Clear publishing calendars tied to service priorities",
-      "Cross-channel alignment supporting brand search discovery",
+      "Cohesive cross-channel voice",
+      "Calendars tied to business goals",
+      "Stronger brand search discovery",
     ],
     deliverables: [
-      "Channel messaging framework & monthly content calendar",
-      "Copy drafts and creative direction briefs",
-      "Periodic review of audience engagement and link clicks",
+      "Monthly channel content calendar",
+      "Post copy & creative briefs",
+      "Engagement & click review",
     ],
-    image: serviceLocalImg,
+    image: photoSocialImg,
   },
   {
     id: "web-design-development",
     number: "06",
     title: "Web Design & Development",
-    shortDesc:
-      "Fast, mobile-responsive, search-friendly websites structured for clear navigation, accessibility, and lead conversion.",
+    shortDesc: "Fast, responsive, SEO-ready websites built for clear enquiries.",
     fullDesc:
-      "We coordinate clean modern web builds and WordPress optimisations designed with semantic HTML, fast page delivery, clear calls to action, and SEO readiness from day one.",
+      "Clean modern web builds and WordPress improvements with semantic HTML, fast loading, and search readiness from launch.",
     benefits: [
-      "Responsive layouts built cleanly for desktop, tablet, and mobile",
-      "Semantic structure, clean URLs, and fast asset loading",
-      "Clear enquiry flows ready for analytics and Search Console",
+      "Clean desktop and mobile layouts",
+      "Semantic code and fast assets",
+      "Analytics and Search Console ready",
     ],
     deliverables: [
-      "Information architecture & page layout design",
-      "WordPress SEO setup or modern frontend implementation",
-      "On-page metadata, sitemap, and mobile QA checklist",
+      "Page structure & responsive design",
+      "WordPress or modern frontend setup",
+      "Metadata, sitemap & mobile QA",
     ],
-    image: workWebImg,
+    image: photoWebDeskImg,
   },
 ];
 
@@ -211,6 +203,7 @@ export interface CaseStudyRecord {
   industry: string;
   type: string;
   isIllustrative?: boolean;
+  isScreenshot?: boolean;
   heroImage: string;
   logoImage?: string;
   gscImage?: string;
@@ -235,12 +228,13 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     industry: "Astrology, Vastu & spiritual education",
     type: "Service, consultation & course platform",
     heroImage: acharyaWebImg,
+    isScreenshot: true,
     logoImage: acharyaLogoImg,
     gscImage: acharyaGscImg,
     gscNote:
       "Figures transcribed directly from the provided Google Search Console comparison snapshot (Last 6 months vs. Previous 6 months). No ranking, revenue, or traffic figures have been invented.",
     summary:
-      "Ongoing SEO execution covering crawl hygiene, search-intent page mapping, metadata refinement, internal linking, and Search Console performance monitoring.",
+      "Ongoing SEO across crawl hygiene, keyword mapping, metadata, and Search Console tracking.",
     challenge:
       "Inconsistent keyword visibility and low initial click volume across key consultation and course pages limited organic discovery through Google Search.",
     strategy:
@@ -283,12 +277,13 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     industry: "Astrology & Vastu consultancy",
     type: "Personal brand & advisory website",
     heroImage: hanishWebImg,
+    isScreenshot: true,
     logoImage: hanishLogoImg,
     gscImage: hanishGscImg,
     gscNote:
       "Figures transcribed directly from the provided Google Search Console comparison snapshot (Last 3 months vs. Same period last year).",
     summary:
-      "Early-stage search visibility work focused on keyword discovery, structured metadata, internal linking, and establishing measurable Search Console tracking from zero prior baseline.",
+      "Early-stage search setup covering keyword discovery, on-page structure, and GSC tracking from zero baseline.",
     challenge:
       "Limited historical visibility and competitive advisory search queries meant the website began with zero recorded organic baseline in the previous year period.",
     strategy:
@@ -328,9 +323,9 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     industry: "Adaptable for SMB & agency websites",
     type: "Onboarding methodology walkthrough",
     isIllustrative: true,
-    heroImage: serviceAuditImg,
+    heroImage: photoSeoStrategyImg,
     summary:
-      "A transparent example of the structured audit framework used when onboarding new websites across India, the UK, UAE, and USA.",
+      "Our structured onboarding audit checklist for businesses across India, the UK, UAE, and USA.",
     challenge:
       "Growing business sites often carry unindexed service pages, duplicate metadata, weak internal links, or unclear regional targeting.",
     strategy:
@@ -363,6 +358,7 @@ export interface WorkItem {
   client: string;
   summary: string;
   image: string;
+  isScreenshot?: boolean;
   href: string;
 }
 
@@ -372,9 +368,9 @@ export const WORK_ITEMS: WorkItem[] = [
     title: "Acharya Ganesh Organic Search",
     category: "Case Study",
     client: "acharyaganesh.com",
-    summary:
-      "Ongoing SEO execution and Search Console tracking across consultation and course pages.",
+    summary: "Ongoing SEO execution and Search Console tracking across core pages.",
     image: acharyaWebImg,
+    isScreenshot: true,
     href: "/case-studies/acharya-ganesh",
   },
   {
@@ -382,9 +378,9 @@ export const WORK_ITEMS: WorkItem[] = [
     title: "Hanish Bagga Search Foundation",
     category: "Case Study",
     client: "hanishbagga.com",
-    summary:
-      "Structured on-page optimisation and early-stage organic visibility setup from zero prior baseline.",
+    summary: "On-page structure and early organic visibility built from zero baseline.",
     image: hanishWebImg,
+    isScreenshot: true,
     href: "/case-studies/hanish-bagga",
   },
   {
@@ -392,9 +388,8 @@ export const WORK_ITEMS: WorkItem[] = [
     title: "Technical & On-Page Audit System",
     category: "Audit Framework",
     client: "MohanInsights Methodology",
-    summary:
-      "Prioritised crawl, indexation, metadata, and internal linking onboarding checklist.",
-    image: serviceAuditImg,
+    summary: "Prioritised crawl, indexing, metadata, and internal link checklist.",
+    image: photoSeoStrategyImg,
     href: "/case-studies/seo-audit-framework",
   },
   {
@@ -402,9 +397,8 @@ export const WORK_ITEMS: WorkItem[] = [
     title: "International Search Architecture",
     category: "SEO",
     client: "UK / UAE / USA Markets",
-    summary:
-      "Regional keyword nuance mapping and metadata frameworks tailored to multi-market audiences.",
-    image: workSeoImg,
+    summary: "Regional keyword nuance and metadata frameworks across markets.",
+    image: photoGlobalDeskImg,
     href: "/services#international-seo",
   },
   {
@@ -412,9 +406,8 @@ export const WORK_ITEMS: WorkItem[] = [
     title: "SEO-Ready Agency Web Systems",
     category: "Web",
     client: "MohanInsights Web",
-    summary:
-      "Fast, accessible, semantic web experiences built cleanly for search visibility and enquiry flow.",
-    image: workWebImg,
+    summary: "Fast, accessible websites built cleanly for search and enquiries.",
+    image: photoWebDeskImg,
     href: "/services#web-design-development",
   },
 ];
@@ -423,45 +416,45 @@ export const PROCESS_STEPS = [
   {
     number: "01",
     title: "Discover",
-    desc: "Understand your business model, target markets, current website health, and search visibility baseline.",
+    desc: "Review your market, site health, and current search baseline.",
   },
   {
     number: "02",
     title: "Strategise",
-    desc: "Prioritise technical fixes, keyword-to-page mapping, content gaps, and realistic execution milestones.",
+    desc: "Prioritise technical fixes, keywords, and practical milestones.",
   },
   {
     number: "03",
     title: "Execute",
-    desc: "Implement on-page updates, internal linking, content refinements, and developer-ready technical guidance.",
+    desc: "Ship on-page updates, internal links, and clear dev tasks.",
   },
   {
     number: "04",
     title: "Optimise",
-    desc: "Monitor clicks, impressions, CTR, and emerging queries inside Search Console to refine next actions.",
+    desc: "Track clicks, CTR, and queries in Search Console to iterate.",
   },
 ];
 
 export const WHY_PILLARS = [
   {
     title: "Data-driven decisions",
-    desc: "Priorities come from Search Console query patterns, crawl findings, and real site audits — never guesswork.",
+    desc: "Priorities come from Search Console data and real audits — not guesswork.",
   },
   {
     title: "Search-focused strategy",
-    desc: "Every page structure, heading, and internal link supports clear intent for both visitors and search engines.",
+    desc: "Pages, headings, and links built for real buyer search intent.",
   },
   {
     title: "Transparent communication",
-    desc: "Clear scope boundaries distinguishing SEO work from developer changes, delivered in plain English.",
+    desc: "Clear scope separating SEO edits from developer tasks.",
   },
   {
     title: "Continuous optimisation",
-    desc: "Sustainable growth comes from steady measurement and iteration rather than one-off quick fixes.",
+    desc: "Steady tracking and iteration over one-off quick fixes.",
   },
   {
     title: "Business-oriented execution",
-    desc: "Focus remains on attracting relevant audiences to priority commercial pages, not vanity metrics.",
+    desc: "Focused on relevant discovery for your key service pages.",
   },
 ];
 
@@ -471,7 +464,7 @@ export const FOUNDER = {
   location: "Delhi, India",
   portrait: mohanPortraitImg,
   summary:
-    "Mohan Kumar leads MohanInsights with practical hands-on experience in keyword research, on-page and off-page SEO, technical website audits, and Google Search Console analysis. Having built his foundation through agency and in-house SEO execution, he works with businesses seeking honest, structured search visibility support across India, the UK, UAE, and USA.",
+    "Mohan Kumar leads MohanInsights with hands-on experience in keyword research, on-page and off-page SEO, technical audits, and Search Console reporting for brands across India, the UK, UAE, and USA.",
   experiences: [
     {
       company: "Divine Astro Vastu Science LLP",

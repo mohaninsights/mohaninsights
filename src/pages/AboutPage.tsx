@@ -49,17 +49,12 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
             onNavigate={onNavigate}
             items={[{ label: "Home", href: "/" }, { label: "About" }]}
           />
-          <div className="mt-6 max-w-3xl space-y-5">
-            <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#8CA8FF]">
+          <div className="mt-6 max-w-2xl space-y-4">
+            <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-white">
               About MohanInsights
-            </p>
-            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl tracking-[-0.03em] leading-[1.06] text-white text-balance">
-              Search Strategy Grounded in Clarity &amp; Real Work
             </h1>
-            <p className="text-base sm:text-lg text-[#B5C1DA] leading-relaxed max-w-2xl">
-              MohanInsights is a focused digital growth agency founded in Delhi, India — helping
-              small and medium businesses, startups, and international partners improve organic
-              visibility without inflated promises.
+            <p className="text-base sm:text-lg text-[#B5C1DA] leading-relaxed">
+              A Delhi-based digital growth agency built on honest, verifiable SEO.
             </p>
           </div>
         </div>
@@ -79,17 +74,11 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
 
           <Reveal delay={0.08} className="lg:col-span-7 space-y-5 text-base sm:text-lg text-[#3F4C63] leading-relaxed">
             <p>
-              Many businesses receive dense automated SEO reports full of scores that rarely
-              explain what actually matters. MohanInsights takes a more direct path: inspect how
-              search engines crawl your site, align priority pages with real buyer intent, document
-              fixes cleanly, and monitor outcomes inside Google Search Console.
+              Instead of dense automated SEO reports, we take a direct approach: inspect crawl
+              health, match pages to real buyer intent, document fixes clearly, and track outcomes
+              inside Google Search Console.
             </p>
-            <p>
-              Whether you need an independent audit, steady monthly on-page and technical SEO
-              support, regional keyword alignment across English-speaking markets, or a clean
-              SEO-ready website foundation, our goal stays the same — practical work you can verify.
-            </p>
-            <div className="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#5A6780]">
+            <div className="pt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#5A6780]">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-[#2F5BFF]" aria-hidden="true" />
                 {BRAND.location}
@@ -115,18 +104,20 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
             </h2>
           </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="divide-y divide-white/[0.08] border-y border-white/[0.08] max-w-4xl">
             {WHY_PILLARS.map((pillar, idx) => (
               <Reveal
                 key={pillar.title}
-                delay={idx * 0.05}
-                className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-7 space-y-3"
+                delay={idx * 0.04}
+                className="py-6 flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-8"
               >
-                <span className="font-mono text-xs text-[#6E94FF] tabular-nums block">
+                <span className="font-mono text-xs text-[#6E94FF] tabular-nums shrink-0">
                   0{idx + 1}
                 </span>
-                <h3 className="font-display font-semibold text-lg text-white">{pillar.title}</h3>
-                <p className="text-sm text-[#A6B3CF] leading-relaxed">{pillar.desc}</p>
+                <div className="space-y-1">
+                  <h3 className="font-display font-semibold text-lg text-white">{pillar.title}</h3>
+                  <p className="text-sm text-[#A6B3CF] leading-relaxed">{pillar.desc}</p>
+                </div>
               </Reveal>
             ))}
           </div>
@@ -164,7 +155,7 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
       <section className="bg-white text-[#0E1320] py-20 sm:py-28 border-b border-[#E1E6F0]">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <Reveal className="lg:col-span-5">
-            <div className="rounded-3xl overflow-hidden border border-[#DCE2EE] bg-[#F6F8FC] aspect-[4/4.3] max-w-md mx-auto lg:mx-0">
+            <div className="rounded-3xl overflow-hidden border border-[#DCE2EE] bg-[#F6F8FC] aspect-[4/5] max-w-sm mx-auto lg:mx-0">
               <img
                 src={FOUNDER.portrait}
                 alt={`${FOUNDER.name}, ${FOUNDER.role}`}

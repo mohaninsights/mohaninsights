@@ -24,11 +24,11 @@ export default function CtaSection({
         loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"
-        className="absolute inset-0 w-full h-full object-cover object-bottom opacity-70 pointer-events-none select-none"
+        className="absolute inset-0 w-full h-full object-cover object-center opacity-45 pointer-events-none select-none"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-b from-[#05070D]/90 via-[#05070D]/55 to-[#05070D]/90 pointer-events-none"
+        className="absolute inset-0 bg-gradient-to-b from-[#05070D]/85 via-[#05070D]/72 to-[#05070D]/92 pointer-events-none"
       />
 
       <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-6 lg:px-8 py-24 sm:py-32 text-center">

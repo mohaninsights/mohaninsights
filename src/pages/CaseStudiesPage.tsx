@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { ArrowLeft, ArrowRight, Check, Info } from "lucide-react";
 import { BRAND, CASE_STUDIES, type CaseStudyRecord } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
-import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
+import { Breadcrumbs, ProjectFrame, Reveal } from "../components/agency/AgencyUI";
 import CtaSection from "../components/agency/CtaSection";
 
 interface CaseStudiesPageProps {
@@ -106,12 +106,12 @@ function CaseStudyDetail({
             </div>
 
             <div className="lg:col-span-5">
-              <div className="rounded-2xl overflow-hidden border border-white/[0.1] bg-[#0B1020] aspect-[16/10] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]">
-                <img
+              <div className="rounded-2xl overflow-hidden border border-white/[0.12] bg-[#F4F6FA] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]">
+                <ProjectFrame
                   src={study.heroImage}
                   alt={study.title}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
+                  isScreenshot={study.isScreenshot}
+                  tone="dark"
                 />
               </div>
             </div>
@@ -241,12 +241,12 @@ function CaseStudyDetail({
           <aside className="lg:col-span-4 space-y-6">
             <div className="rounded-2xl border border-[#E1E6F0] bg-white p-6 space-y-5">
               {study.logoImage && (
-                <div className="w-12 h-12 rounded-xl overflow-hidden border border-[#E1E6F0] bg-white">
+                <div className="h-12 w-full max-w-[180px] flex items-center">
                   <img
                     src={study.logoImage}
                     alt={`${study.client} logo`}
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
+                    className="max-h-12 max-w-full object-contain object-left rounded-md"
                   />
                 </div>
               )}
@@ -353,17 +353,12 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
             onNavigate={onNavigate}
             items={[{ label: "Home", href: "/" }, { label: "Case Studies" }]}
           />
-          <div className="mt-6 max-w-3xl space-y-5">
-            <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#8CA8FF]">
-              Evidence &amp; Transparency
-            </p>
-            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl tracking-[-0.03em] leading-[1.06] text-white text-balance">
-              Documented Search Work &amp; Real Snapshots
+          <div className="mt-6 max-w-2xl space-y-4">
+            <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-white">
+              Case Studies
             </h1>
-            <p className="text-base sm:text-lg text-[#B5C1DA] leading-relaxed max-w-2xl">
-              Every figure published here comes directly from provided Google Search Console
-              comparison exports. Where work is an illustrative onboarding framework, we label it
-              clearly.
+            <p className="text-base sm:text-lg text-[#B5C1DA] leading-relaxed">
+              Verified Search Console snapshots and documented SEO work.
             </p>
           </div>
         </div>
@@ -378,18 +373,15 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
               delay={idx * 0.06}
               className="rounded-3xl border border-[#DCE2EE] bg-white overflow-hidden shadow-[0_20px_50px_-34px_rgba(14,19,32,0.22)]"
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12">
-                <div className="lg:col-span-5 aspect-[16/10] lg:aspect-auto bg-[#090D18] overflow-hidden">
-                  <img
+              <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
+                <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[#E6EAF2] bg-[#F4F6FA]">
+                  <ProjectFrame
                     src={study.heroImage}
                     alt={study.title}
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
+                    isScreenshot={study.isScreenshot}
                   />
                 </div>
-                <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-between gap-7">
+                <div className="lg:col-span-7 p-6 sm:p-9 flex flex-col justify-between gap-6">
                   <div className="space-y-4">
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium">
                       <span className="text-[#2F5BFF]">

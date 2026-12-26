@@ -317,16 +317,12 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
             onNavigate={onNavigate}
             items={[{ label: "Home", href: "/" }, { label: "Insights" }]}
           />
-          <div className="mt-6 max-w-3xl space-y-5">
-            <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#8CA8FF]">
-              Insights · Field Notes &amp; Guides
-            </p>
-            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl tracking-[-0.03em] leading-[1.06] text-white text-balance">
-              Practical Guides on Search &amp; Digital Growth
+          <div className="mt-6 max-w-2xl space-y-4">
+            <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-white">
+              Insights
             </h1>
-            <p className="text-base sm:text-lg text-[#B5C1DA] leading-relaxed max-w-2xl">
-              Clear articles covering technical SEO, international keyword nuances, and website
-              structure — published directly from our editorial library.
+            <p className="text-base sm:text-lg text-[#B5C1DA] leading-relaxed">
+              Practical guides on SEO, keywords, and digital growth.
             </p>
           </div>
         </div>

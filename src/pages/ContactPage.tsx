@@ -82,16 +82,12 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
             onNavigate={onNavigate}
             items={[{ label: "Home", href: "/" }, { label: "Contact" }]}
           />
-          <div className="mt-6 max-w-3xl space-y-5">
-            <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#8CA8FF]">
-              Start a Conversation
-            </p>
-            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl tracking-[-0.03em] leading-[1.06] text-white text-balance">
-              Let&apos;s Talk About Your Growth Goals
+          <div className="mt-6 max-w-2xl space-y-4">
+            <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-white">
+              Let&apos;s Talk
             </h1>
-            <p className="text-base sm:text-lg text-[#B5C1DA] leading-relaxed max-w-2xl">
-              Share your website and target market. We&apos;ll reply directly with practical thoughts
-              and honest next steps — no automated pitches.
+            <p className="text-base sm:text-lg text-[#B5C1DA] leading-relaxed">
+              Share your website and goals — we&apos;ll reply with clear next steps.
             </p>
           </div>
         </div>

@@ -59,16 +59,12 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
             onNavigate={onNavigate}
             items={[{ label: "Home", href: "/" }, { label: "Services" }]}
           />
-          <div className="mt-6 max-w-3xl space-y-5">
-            <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#8CA8FF]">
-              Capabilities · Strategy to Execution
-            </p>
-            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl tracking-[-0.03em] leading-[1.06] text-white text-balance">
-              Practical Services Built for Sustainable Search Growth
+          <div className="mt-6 max-w-2xl space-y-4">
+            <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-white">
+              Services
             </h1>
-            <p className="text-base sm:text-lg text-[#B5C1DA] leading-relaxed max-w-2xl">
-              Every engagement starts with clean priorities, plain-English deliverables, and honest
-              tracking — designed for businesses competing across India, the UK, UAE, and USA.
+            <p className="text-base sm:text-lg text-[#B5C1DA] leading-relaxed">
+              Practical SEO, content, and web execution with clear priorities.
             </p>
           </div>
 
@@ -99,7 +95,7 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
           <section
             key={service.id}
             id={service.id}
-            className={`scroll-mt-20 py-20 sm:py-28 border-b ${
+            className={`scroll-mt-20 py-16 sm:py-22 border-b ${
               isLight
                 ? "bg-[#F6F8FC] text-[#0E1320] border-[#E1E6F0]"
                 : "bg-[#090D18] text-[#F5F7FF] border-white/[0.06]"
@@ -107,13 +103,13 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
           >
             <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
               <div
-                className={`grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center ${
+                className={`grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center ${
                   isReversed ? "lg:[&>*:first-child]:order-2" : ""
                 }`}
               >
                 {/* Copy Column */}
-                <Reveal className="lg:col-span-7 space-y-6">
-                  <div className="flex items-center gap-3 text-xs sm:text-sm font-medium">
+                <Reveal className="lg:col-span-7 space-y-5">
+                  <div className="flex items-center gap-2.5 text-xs font-medium">
                     <span
                       className={`font-mono tabular-nums ${
                         isLight ? "text-[#2F5BFF]" : "text-[#8CA8FF]"
@@ -127,13 +123,13 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
                     >
                       ·
                     </span>
-                    <span className={isLight ? "text-[#4D5A72]" : "text-[#9BA8C4]"}>
-                      MohanInsights Capability
+                    <span className={isLight ? "text-[#5A6780]" : "text-[#9BA8C4]"}>
+                      Capability
                     </span>
                   </div>
 
                   <h2
-                    className={`font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em] leading-[1.12] ${
+                    className={`font-display font-bold text-2xl sm:text-4xl tracking-[-0.025em] leading-[1.12] ${
                       isLight ? "text-[#0E1320]" : "text-white"
                     }`}
                   >
@@ -141,34 +137,32 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
                   </h2>
 
                   <p
-                    className={`text-base sm:text-lg leading-relaxed max-w-2xl ${
+                    className={`text-base leading-relaxed max-w-xl ${
                       isLight ? "text-[#3F4C63]" : "text-[#B8C4DE]"
                     }`}
                   >
                     {service.fullDesc}
                   </p>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-3">
-                    <div
-                      className={`rounded-2xl p-6 border ${
-                        isLight
-                          ? "bg-white border-[#E1E6F0]"
-                          : "bg-white/[0.03] border-white/[0.08]"
-                      }`}
-                    >
+                  <div
+                    className={`grid grid-cols-1 sm:grid-cols-2 gap-6 pt-5 border-t ${
+                      isLight ? "border-[#DDE3EE]" : "border-white/[0.1]"
+                    }`}
+                  >
+                    <div>
                       <h3
-                        className={`font-display font-semibold text-sm mb-3.5 ${
-                          isLight ? "text-[#0E1320]" : "text-white"
+                        className={`font-display font-semibold text-xs uppercase tracking-[0.06em] mb-3 ${
+                          isLight ? "text-[#5A6780]" : "text-[#8CA8FF]"
                         }`}
                       >
-                        Key Benefits
+                        Outcomes
                       </h3>
-                      <ul className="space-y-2.5">
+                      <ul className="space-y-2">
                         {service.benefits.map((item) => (
                           <li
                             key={item}
-                            className={`flex items-start gap-2.5 text-sm leading-relaxed ${
-                              isLight ? "text-[#3F4C63]" : "text-[#B8C4DE]"
+                            className={`flex items-start gap-2 text-sm leading-snug ${
+                              isLight ? "text-[#2D384D]" : "text-[#C4CFE6]"
                             }`}
                           >
                             <Check
@@ -183,26 +177,20 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
                       </ul>
                     </div>
 
-                    <div
-                      className={`rounded-2xl p-6 border ${
-                        isLight
-                          ? "bg-white border-[#E1E6F0]"
-                          : "bg-white/[0.03] border-white/[0.08]"
-                      }`}
-                    >
+                    <div>
                       <h3
-                        className={`font-display font-semibold text-sm mb-3.5 ${
-                          isLight ? "text-[#0E1320]" : "text-white"
+                        className={`font-display font-semibold text-xs uppercase tracking-[0.06em] mb-3 ${
+                          isLight ? "text-[#5A6780]" : "text-[#8CA8FF]"
                         }`}
                       >
-                        Core Deliverables
+                        Deliverables
                       </h3>
-                      <ul className="space-y-2.5">
+                      <ul className="space-y-2">
                         {service.deliverables.map((item) => (
                           <li
                             key={item}
-                            className={`flex items-start gap-2.5 text-sm leading-relaxed ${
-                              isLight ? "text-[#3F4C63]" : "text-[#B8C4DE]"
+                            className={`flex items-start gap-2 text-sm leading-snug ${
+                              isLight ? "text-[#2D384D]" : "text-[#C4CFE6]"
                             }`}
                           >
                             <ArrowRight
@@ -218,7 +206,7 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
                     </div>
                   </div>
 
-                  <div className="pt-2">
+                  <div className="pt-1">
                     <a
                       href="/contact"
                       onClick={(e) => {
@@ -231,19 +219,19 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
                           : "text-[#8CA8FF] hover:text-white"
                       }`}
                     >
-                      Discuss {service.title}
+                      Discuss this service
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </a>
                   </div>
                 </Reveal>
 
-                {/* Visual Column */}
+                {/* Visual Column (Exact 4:3 Editorial Photo) */}
                 <Reveal delay={0.08} className="lg:col-span-5">
                   <div
-                    className={`rounded-3xl overflow-hidden border aspect-[4/3] ${
+                    className={`rounded-2xl overflow-hidden border aspect-[4/3] ${
                       isLight
-                        ? "bg-white border-[#DCE2EE] shadow-[0_20px_50px_-28px_rgba(14,19,32,0.22)]"
-                        : "bg-[#05070D] border-white/[0.08] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)]"
+                        ? "bg-[#EDF1F7] border-[#DCE2EE] shadow-[0_18px_40px_-28px_rgba(14,19,32,0.2)]"
+                        : "bg-[#05070D] border-white/[0.09] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)]"
                     }`}
                   >
                     <img
