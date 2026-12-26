@@ -1,0 +1,439 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isNonEmptyStr(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isBootstrappedOwner() {
+      return isVerified() && request.auth.token.email == 'mohankaka172004@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedOwner()
+        || (isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // 3. Entity Validation Blueprints (no resource/diff calls inside helpers)
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'createdAt'])
+        && isValidId(data.uid)
+        && isNonEmptyStr(data.email, 160)
+        && data.role in ['Owner', 'Administrator']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll(['id', 'name', 'company', 'email', 'country', 'service', 'source', 'status', 'followUpDate', 'assignedTo', 'estimatedValue', 'notes', 'createdAt'])
+        && data.keys().hasOnly(['id', 'name', 'company', 'email', 'country', 'service', 'source', 'status', 'followUpDate', 'assignedTo', 'estimatedValue', 'notes', 'createdAt'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.name, 140)
+        && isStr(data.company, 160)
+        && isNonEmptyStr(data.email, 160)
+        && isStr(data.country, 100)
+        && isStr(data['service'], 140)
+        && isStr(data.source, 120)
+        && data.status in ['New', 'Contacted', 'Qualified', 'Proposal Sent', 'Converted', 'Lost']
+        && isStr(data.followUpDate, 40)
+        && isStr(data.assignedTo, 120)
+        && data.estimatedValue is number && data.estimatedValue >= 0 && data.estimatedValue <= 100000000
+        && isStr(data.notes, 3000)
+        && isStr(data.createdAt, 40);
+    }
+
+    function isValidClient(data) {
+      return data.keys().hasAll(['id', 'name', 'company', 'country', 'email', 'phone', 'website', 'status', 'joinedDate', 'notes', 'documents'])
+        && data.keys().hasOnly(['id', 'name', 'company', 'country', 'email', 'phone', 'website', 'status', 'joinedDate', 'notes', 'documents'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.name, 140)
+        && isNonEmptyStr(data.company, 160)
+        && isStr(data.country, 100)
+        && isStr(data.email, 160)
+        && isStr(data.phone, 60)
+        && isStr(data.website, 300)
+        && data.status in ['Active', 'Onboarding', 'Paused', 'Completed']
+        && isStr(data.joinedDate, 40)
+        && data.notes is list && data.notes.size() <= 50
+        && (data.notes.size() == 0 || data.notes[0] is map)
+        && data.documents is list && data.documents.size() <= 50
+        && (data.documents.size() == 0 || data.documents[0] is map);
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['id', 'name', 'clientId', 'clientName', 'serviceType', 'startDate', 'deadline', 'status', 'assignedMembers', 'progress', 'summary'])
+        && data.keys().hasOnly(['id', 'name', 'clientId', 'clientName', 'serviceType', 'startDate', 'deadline', 'status', 'assignedMembers', 'progress', 'summary'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.name, 180)
+        && isStr(data.clientId, 128)
+        && isStr(data.clientName, 160)
+        && isStr(data.serviceType, 120)
+        && isStr(data.startDate, 40)
+        && isStr(data.deadline, 40)
+        && data.status in ['Planning', 'In Progress', 'Review', 'Completed', 'On Hold']
+        && data.assignedMembers is list && data.assignedMembers.size() <= 20
+        && (data.assignedMembers.size() == 0 || data.assignedMembers[0] is string)
+        && data.progress is number && data.progress >= 0 && data.progress <= 100
+        && isStr(data.summary, 2000);
+    }
+
+    function isValidTask(data) {
+      return data.keys().hasAll(['id', 'title', 'description', 'assignedTo', 'projectId', 'projectName', 'priority', 'dueDate', 'status'])
+        && data.keys().hasOnly(['id', 'title', 'description', 'assignedTo', 'projectId', 'projectName', 'priority', 'dueDate', 'status'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.title, 200)
+        && isStr(data.description, 2000)
+        && isStr(data.assignedTo, 120)
+        && isStr(data.projectId, 128)
+        && isStr(data.projectName, 180)
+        && data.priority in ['Low', 'Medium', 'High', 'Urgent']
+        && isStr(data.dueDate, 40)
+        && data.status in ['To Do', 'In Progress', 'Review', 'Done'];
+    }
+
+    function isValidTeamMember(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'role', 'status', 'assignedProjects', 'joinedDate'])
+        && data.keys().hasOnly(['id', 'name', 'email', 'role', 'status', 'assignedProjects', 'joinedDate'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.name, 140)
+        && isNonEmptyStr(data.email, 160)
+        && data.role in ['Owner', 'Administrator', 'SEO Manager', 'Content Editor', 'Project Manager', 'Sales Executive', 'Viewer']
+        && data.status in ['Active', 'Invited', 'Inactive']
+        && data.assignedProjects is number && data.assignedProjects >= 0 && data.assignedProjects <= 500
+        && isStr(data.joinedDate, 40);
+    }
+
+    function isValidCmsService(data) {
+      return data.keys().hasAll(['id', 'title', 'description', 'featuredImage', 'metaTitle', 'metaDescription', 'status'])
+        && data.keys().hasOnly(['id', 'title', 'description', 'featuredImage', 'metaTitle', 'metaDescription', 'status'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.title, 160)
+        && isStr(data.description, 2000)
+        && isStr(data.featuredImage, 300)
+        && isStr(data.metaTitle, 180)
+        && isStr(data.metaDescription, 400)
+        && data.status in ['Published', 'Draft'];
+    }
+
+    function isValidPortfolioItem(data) {
+      return data.keys().hasAll(['id', 'title', 'client', 'category', 'url', 'status', 'summary'])
+        && data.keys().hasOnly(['id', 'title', 'client', 'category', 'url', 'status', 'summary'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.title, 180)
+        && isStr(data.client, 160)
+        && isStr(data.category, 120)
+        && isStr(data.url, 300)
+        && data.status in ['Published', 'Draft']
+        && isStr(data.summary, 2000);
+    }
+
+    function isValidCaseStudy(data) {
+      return data.keys().hasAll(['id', 'title', 'client', 'industry', 'overview', 'challenge', 'strategy', 'execution', 'results', 'screenshotLabel', 'metaTitle', 'metaDescription', 'status'])
+        && data.keys().hasOnly(['id', 'title', 'client', 'industry', 'overview', 'challenge', 'strategy', 'execution', 'results', 'screenshotLabel', 'metaTitle', 'metaDescription', 'status'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.title, 200)
+        && isStr(data.client, 160)
+        && isStr(data.industry, 140)
+        && isStr(data.overview, 3000)
+        && isStr(data.challenge, 3000)
+        && isStr(data.strategy, 3000)
+        && isStr(data.execution, 3000)
+        && isStr(data.results, 3000)
+        && isStr(data.screenshotLabel, 200)
+        && isStr(data.metaTitle, 180)
+        && isStr(data.metaDescription, 400)
+        && data.status in ['Published', 'Draft'];
+    }
+
+    function isValidBlogPost(data) {
+      return data.keys().hasAll(['id', 'title', 'slug', 'category', 'tags', 'featuredImage', 'content', 'metaTitle', 'metaDescription', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'title', 'slug', 'category', 'tags', 'featuredImage', 'content', 'metaTitle', 'metaDescription', 'status', 'updatedAt'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.title, 220)
+        && isNonEmptyStr(data.slug, 180) && data.slug.matches('^[a-z0-9\\-]+$')
+        && isStr(data.category, 100)
+        && isStr(data.tags, 300)
+        && isStr(data.featuredImage, 300)
+        && isStr(data.content, 50000)
+        && isStr(data.metaTitle, 180)
+        && isStr(data.metaDescription, 400)
+        && data.status in ['Draft', 'Published']
+        && isStr(data.updatedAt, 40);
+    }
+
+    function isValidSitePage(data) {
+      return data.keys().hasAll(['id', 'name', 'path', 'heroTitle', 'heroSubtitle', 'metaTitle', 'metaDescription', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'path', 'heroTitle', 'heroSubtitle', 'metaTitle', 'metaDescription', 'status', 'updatedAt'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.name, 120)
+        && isNonEmptyStr(data.path, 160)
+        && isStr(data.heroTitle, 240)
+        && isStr(data.heroSubtitle, 600)
+        && isStr(data.metaTitle, 180)
+        && isStr(data.metaDescription, 400)
+        && data.status in ['Published', 'Draft']
+        && isStr(data.updatedAt, 40);
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll(['id', 'name', 'role', 'company', 'country', 'quote', 'status'])
+        && data.keys().hasOnly(['id', 'name', 'role', 'company', 'country', 'quote', 'status'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.name, 140)
+        && isStr(data.role, 140)
+        && isStr(data.company, 160)
+        && isStr(data.country, 100)
+        && isNonEmptyStr(data.quote, 2000)
+        && data.status in ['Draft (Sample)', 'Hidden', 'Published'];
+    }
+
+    function isValidMediaAsset(data) {
+      return data.keys().hasAll(['id', 'name', 'type', 'category', 'size', 'url', 'uploadedAt'])
+        && data.keys().hasOnly(['id', 'name', 'type', 'category', 'size', 'url', 'uploadedAt'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.name, 200)
+        && data.type in ['Image', 'PDF']
+        && data.category in ['Portfolio', 'Services', 'Blog', 'Case Studies', 'Documents']
+        && isStr(data.size, 40)
+        && isStr(data.url, 500)
+        && isStr(data.uploadedAt, 40);
+    }
+
+    function isValidInvoice(data) {
+      return data.keys().hasAll(['id', 'number', 'clientName', 'issueDate', 'dueDate', 'amount', 'currency', 'status', 'notes'])
+        && data.keys().hasOnly(['id', 'number', 'clientName', 'issueDate', 'dueDate', 'amount', 'currency', 'status', 'notes'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.number, 60)
+        && isNonEmptyStr(data.clientName, 160)
+        && isStr(data.issueDate, 40)
+        && isStr(data.dueDate, 40)
+        && data.amount is number && data.amount >= 0 && data.amount <= 100000000
+        && data.currency in ['USD', 'GBP', 'AED', 'INR']
+        && data.status in ['Draft', 'Sent', 'Paid', 'Overdue']
+        && isStr(data.notes, 2000);
+    }
+
+    function isValidActivity(data) {
+      return data.keys().hasAll(['id', 'action', 'module', 'actor', 'timestamp', 'createdAt'])
+        && data.keys().hasOnly(['id', 'action', 'module', 'actor', 'timestamp', 'createdAt'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.action, 400)
+        && isNonEmptyStr(data.module, 100)
+        && isNonEmptyStr(data.actor, 140)
+        && isStr(data.timestamp, 80)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['agencyName', 'tagline', 'email', 'phone', 'location', 'upworkUrl', 'linkedinUrl', 'githubUrl', 'defaultMetaTitle', 'defaultMetaDescription', 'canonicalBase', 'robotsIndex', 'sitemapEnabled', 'notifyNewLeads', 'notifyTaskDeadlines', 'notifyInvoiceOverdue', 'weeklySummaryEmail'])
+        && data.keys().hasOnly(['agencyName', 'tagline', 'email', 'phone', 'location', 'upworkUrl', 'linkedinUrl', 'githubUrl', 'defaultMetaTitle', 'defaultMetaDescription', 'canonicalBase', 'robotsIndex', 'sitemapEnabled', 'notifyNewLeads', 'notifyTaskDeadlines', 'notifyInvoiceOverdue', 'weeklySummaryEmail'])
+        && isStr(data.agencyName, 120)
+        && isStr(data.tagline, 240)
+        && isStr(data.email, 160)
+        && isStr(data.phone, 60)
+        && isStr(data.location, 160)
+        && isStr(data.upworkUrl, 300)
+        && isStr(data.linkedinUrl, 300)
+        && isStr(data.githubUrl, 300)
+        && isStr(data.defaultMetaTitle, 180)
+        && isStr(data.defaultMetaDescription, 400)
+        && isStr(data.canonicalBase, 300)
+        && data.robotsIndex is bool
+        && data.sitemapEnabled is bool
+        && data.notifyNewLeads is bool
+        && data.notifyTaskDeadlines is bool
+        && data.notifyInvoiceOverdue is bool
+        && data.weeklySummaryEmail is bool;
+    }
+
+    function isValidRolePermissionMap(data) {
+      return data.keys().hasOnly(['View Dashboard', 'Manage Leads', 'Manage Clients', 'Manage Projects & Tasks', 'Edit Website CMS', 'View Invoices & Reports', 'Manage Roles & Settings'])
+        && data.size() <= 7;
+    }
+
+    function isValidMetaSentinel(data) {
+      return data.keys().hasAll(['seeded', 'seededBy', 'seededAt'])
+        && data.keys().hasOnly(['seeded', 'seededBy', 'seededAt'])
+        && data.seeded is bool
+        && isValidId(data.seededBy)
+        && data.seededAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isAdmin() || (isVerified() && request.auth.uid == uid));
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isAdmin() && isValidAdminUser(incoming()) && incoming().uid == uid && incoming().createdAt == request.time;
+      allow update: if isValidId(uid) && isValidAdminUser(incoming()) && isAdmin() && incoming().uid == existing().uid && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isValidId(uid) && isBootstrappedOwner();
+    }
+
+    match /blogPosts/{postId} {
+      allow get: if isValidId(postId) && (existing().status == 'Published' || isAdmin());
+      allow list: if existing().status == 'Published' || isAdmin();
+      allow create: if isValidId(postId) && isAdmin() && isValidBlogPost(incoming()) && incoming().id == postId;
+      allow update: if isValidId(postId) && isValidBlogPost(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'slug', 'category', 'tags', 'featuredImage', 'content', 'metaTitle', 'metaDescription', 'status', 'updatedAt']);
+      allow delete: if isValidId(postId) && isAdmin();
+    }
+
+    match /leads/{leadId} {
+      allow get: if isValidId(leadId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(leadId) && isAdmin() && isValidLead(incoming()) && incoming().id == leadId;
+      allow update: if isValidId(leadId) && isValidLead(incoming()) && isAdmin() && incoming().id == existing().id && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'company', 'email', 'country', 'service', 'source', 'status', 'followUpDate', 'assignedTo', 'estimatedValue', 'notes']);
+      allow delete: if isValidId(leadId) && isAdmin();
+    }
+
+    match /clients/{clientId} {
+      allow get: if isValidId(clientId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(clientId) && isAdmin() && isValidClient(incoming()) && incoming().id == clientId;
+      allow update: if isValidId(clientId) && isValidClient(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'company', 'country', 'email', 'phone', 'website', 'status', 'joinedDate', 'notes', 'documents']);
+      allow delete: if isValidId(clientId) && isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(projectId) && isAdmin() && isValidProject(incoming()) && incoming().id == projectId;
+      allow update: if isValidId(projectId) && isValidProject(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'clientId', 'clientName', 'serviceType', 'startDate', 'deadline', 'status', 'assignedMembers', 'progress', 'summary']);
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    match /tasks/{taskId} {
+      allow get: if isValidId(taskId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(taskId) && isAdmin() && isValidTask(incoming()) && incoming().id == taskId;
+      allow update: if isValidId(taskId) && isValidTask(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'assignedTo', 'projectId', 'projectName', 'priority', 'dueDate', 'status']);
+      allow delete: if isValidId(taskId) && isAdmin();
+    }
+
+    match /team/{memberId} {
+      allow get: if isValidId(memberId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(memberId) && isAdmin() && isValidTeamMember(incoming()) && incoming().id == memberId;
+      allow update: if isValidId(memberId) && isValidTeamMember(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'role', 'status', 'assignedProjects', 'joinedDate']);
+      allow delete: if isValidId(memberId) && isAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(serviceId) && isAdmin() && isValidCmsService(incoming()) && incoming().id == serviceId;
+      allow update: if isValidId(serviceId) && isValidCmsService(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'featuredImage', 'metaTitle', 'metaDescription', 'status']);
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    match /portfolio/{itemId} {
+      allow get: if isValidId(itemId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(itemId) && isAdmin() && isValidPortfolioItem(incoming()) && incoming().id == itemId;
+      allow update: if isValidId(itemId) && isValidPortfolioItem(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'client', 'category', 'url', 'status', 'summary']);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    match /caseStudies/{caseStudyId} {
+      allow get: if isValidId(caseStudyId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(caseStudyId) && isAdmin() && isValidCaseStudy(incoming()) && incoming().id == caseStudyId;
+      allow update: if isValidId(caseStudyId) && isValidCaseStudy(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'client', 'industry', 'overview', 'challenge', 'strategy', 'execution', 'results', 'screenshotLabel', 'metaTitle', 'metaDescription', 'status']);
+      allow delete: if isValidId(caseStudyId) && isAdmin();
+    }
+
+    match /pages/{pageId} {
+      allow get: if isValidId(pageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(pageId) && isAdmin() && isValidSitePage(incoming()) && incoming().id == pageId;
+      allow update: if isValidId(pageId) && isValidSitePage(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'path', 'heroTitle', 'heroSubtitle', 'metaTitle', 'metaDescription', 'status', 'updatedAt']);
+      allow delete: if isValidId(pageId) && isAdmin();
+    }
+
+    match /testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(testimonialId) && isAdmin() && isValidTestimonial(incoming()) && incoming().id == testimonialId;
+      allow update: if isValidId(testimonialId) && isValidTestimonial(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'company', 'country', 'quote', 'status']);
+      allow delete: if isValidId(testimonialId) && isAdmin();
+    }
+
+    match /media/{assetId} {
+      allow get: if isValidId(assetId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(assetId) && isAdmin() && isValidMediaAsset(incoming()) && incoming().id == assetId;
+      allow update: if isValidId(assetId) && isValidMediaAsset(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'type', 'category', 'size', 'url', 'uploadedAt']);
+      allow delete: if isValidId(assetId) && isAdmin();
+    }
+
+    match /invoices/{invoiceId} {
+      allow get: if isValidId(invoiceId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(invoiceId) && isAdmin() && isValidInvoice(incoming()) && incoming().id == invoiceId;
+      allow update: if isValidId(invoiceId) && isValidInvoice(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['number', 'clientName', 'issueDate', 'dueDate', 'amount', 'currency', 'status', 'notes']);
+      allow delete: if isValidId(invoiceId) && isAdmin();
+    }
+
+    match /activities/{activityId} {
+      allow get: if isValidId(activityId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(activityId) && isAdmin() && isValidActivity(incoming()) && incoming().id == activityId && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(activityId) && isBootstrappedOwner();
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(settingId) && isAdmin() && isValidSettings(incoming());
+      allow update: if isValidId(settingId) && isValidSettings(incoming()) && isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['agencyName', 'tagline', 'email', 'phone', 'location', 'upworkUrl', 'linkedinUrl', 'githubUrl', 'defaultMetaTitle', 'defaultMetaDescription', 'canonicalBase', 'robotsIndex', 'sitemapEnabled', 'notifyNewLeads', 'notifyTaskDeadlines', 'notifyInvoiceOverdue', 'weeklySummaryEmail']);
+      allow delete: if false;
+    }
+
+    match /rolePermissions/{roleId} {
+      allow get: if isValidId(roleId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(roleId) && isAdmin() && isValidRolePermissionMap(incoming());
+      allow update: if isValidId(roleId) && isValidRolePermissionMap(incoming()) && isAdmin();
+      allow delete: if false;
+    }
+
+    match /meta/{docId} {
+      allow get: if isValidId(docId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(docId) && isAdmin() && isValidMetaSentinel(incoming()) && incoming().seededBy == request.auth.uid && incoming().seededAt == request.time;
+      allow update: if isValidId(docId) && isValidMetaSentinel(incoming()) && isAdmin() && incoming().seededBy == existing().seededBy && incoming().seededAt == existing().seededAt && incoming().diff(existing()).affectedKeys().hasOnly(['seeded']);
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,1424 @@
+import { useState, useRef, type FormEvent } from "react";
+import {
+  Plus,
+  Pencil,
+  Trash2,
+  Eye,
+  Bold,
+  Italic,
+  Heading2,
+  List,
+  Link2,
+  Quote,
+  Globe,
+  AlertCircle,
+  ExternalLink,
+} from "lucide-react";
+import { useAdmin } from "../AdminContext";
+import type {
+  CmsService,
+  PortfolioItem,
+  CmsCaseStudy,
+  BlogPost,
+  SitePage,
+  TestimonialItem,
+} from "../types";
+import {
+  PageHeader,
+  AdminModal,
+  StatusDotLabel,
+  EmptyState,
+  INPUT_CLS,
+  LABEL_CLS,
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+} from "./AdminUI";
+
+export type CmsSection =
+  | "services"
+  | "portfolio"
+  | "case-studies"
+  | "blog"
+  | "pages"
+  | "testimonials";
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+}
+
+function renderSafeMarkdownPreview(text: string) {
+  const lines = text.split("\n");
+  return lines.map((line, idx) => {
+    const trimmed = line.trim();
+    if (!trimmed) return <div key={idx} className="h-3" />;
+    if (trimmed.startsWith("## ")) {
+      return (
+        <h3 key={idx} className="font-display font-semibold text-lg text-[#F5F7FF] mt-4 mb-1.5">
+          {trimmed.slice(3)}
+        </h3>
+      );
+    }
+    if (trimmed.startsWith("> ")) {
+      return (
+        <blockquote
+          key={idx}
+          className="border-l-2 border-[#3D6BFF]/70 pl-3.5 py-1 italic text-[#B8C4DE] my-2"
+        >
+          {trimmed.slice(2)}
+        </blockquote>
+      );
+    }
+    if (trimmed.startsWith("- ")) {
+      return (
+        <li key={idx} className="ml-5 list-disc text-sm text-[#C3CCE0] leading-relaxed">
+          {trimmed.slice(2)}
+        </li>
+      );
+    }
+    return (
+      <p key={idx} className="text-sm text-[#C3CCE0] leading-relaxed">
+        {trimmed}
+      </p>
+    );
+  });
+}
+
+function ServicesEditor() {
+  const { services, setServices, globalSearch, logActivity, notify, requestConfirm } = useAdmin();
+  const [editing, setEditing] = useState<CmsService | null>(null);
+  const [isNew, setIsNew] = useState(false);
+
+  const filtered = services.filter((s) =>
+    `${s.title} ${s.description}`.toLowerCase().includes(globalSearch.toLowerCase())
+  );
+
+  const openNew = () => {
+    setIsNew(true);
+    setEditing({
+      id: `srv-${Date.now()}`,
+      title: "",
+      description: "",
+      featuredImage: "service-seo.jpg",
+      metaTitle: "",
+      metaDescription: "",
+      status: "Draft",
+    });
+  };
+
+  const handleSave = (e: FormEvent) => {
+    e.preventDefault();
+    if (!editing || !editing.title.trim()) return;
+    if (isNew) {
+      setServices((prev) => [editing, ...prev]);
+      logActivity(`Added service "${editing.title}"`, "Services");
+      notify("Service draft added (session only)");
+    } else {
+      setServices((prev) => prev.map((item) => (item.id === editing.id ? editing : item)));
+      logActivity(`Updated service "${editing.title}"`, "Services");
+      notify("Service updated (session only)");
+    }
+    setEditing(null);
+  };
+
+  const toggleStatus = (item: CmsService) => {
+    const nextStatus = item.status === "Published" ? "Draft" : "Published";
+    setServices((prev) =>
+      prev.map((s) => (s.id === item.id ? { ...s, status: nextStatus } : s))
+    );
+    logActivity(`Set service "${item.title}" to ${nextStatus}`, "Services");
+    notify(`Service marked ${nextStatus}`, "info");
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Services Manager"
+        subtitle="Manage service cards, copy, and SEO metadata shown on your public site once synced."
+        action={
+          <button type="button" onClick={openNew} className={BTN_PRIMARY}>
+            <Plus className="w-4 h-4" /> Add Service
+          </button>
+        }
+      />
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No matching services"
+          description="Try clearing the search query or create a new SEO service entry."
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {filtered.map((item) => (
+            <div
+              key={item.id}
+              className="rounded-xl border border-white/[0.08] bg-[#0A0F1D] p-5 flex flex-col justify-between gap-4 hover:border-white/[0.16] transition-colors"
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="font-display font-semibold text-base text-[#F5F7FF]">
+                    {item.title}
+                  </h3>
+                  <StatusDotLabel
+                    label={item.status}
+                    tone={item.status === "Published" ? "green" : "amber"}
+                  />
+                </div>
+                <p className="text-sm text-[#929DB8] leading-relaxed">{item.description}</p>
+                <div className="pt-2 border-t border-white/[0.06] space-y-1">
+                  <p className="text-[11px] font-mono text-[#7180A1] truncate">
+                    IMG: {item.featuredImage || "None"}
+                  </p>
+                  <p className="text-xs text-[#7E8BA8] truncate">
+                    Meta: {item.metaTitle || "Not configured"}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center justify-between pt-3 border-t border-white/[0.06]">
+                <button
+                  type="button"
+                  onClick={() => toggleStatus(item)}
+                  className="text-xs font-medium text-[#7AA2FF] hover:text-white cursor-pointer"
+                >
+                  {item.status === "Published" ? "Move to Draft" : "Mark Published"}
+                </button>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label={`Edit ${item.title}`}
+                    onClick={() => {
+                      setIsNew(false);
+                      setEditing({ ...item });
+                    }}
+                    className="p-2 rounded-lg text-[#929DB8] hover:text-white hover:bg-white/[0.06] cursor-pointer"
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${item.title}`}
+                    onClick={() =>
+                      requestConfirm({
+                        title: "Delete Service",
+                        description: `Remove "${item.title}" from this session's service catalog?`,
+                        onConfirm: () => {
+                          setServices((prev) => prev.filter((s) => s.id !== item.id));
+                          logActivity(`Deleted service "${item.title}"`, "Services");
+                          notify("Service removed", "warning");
+                        },
+                      })
+                    }
+                    className="p-2 rounded-lg text-[#929DB8] hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <AdminModal
+        isOpen={Boolean(editing)}
+        title={isNew ? "Add New Service" : "Edit Service"}
+        subtitle="Session prototype — changes do not modify the live public site yet."
+        onClose={() => setEditing(null)}
+      >
+        {editing && (
+          <form onSubmit={handleSave} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className={LABEL_CLS}>Service Title</label>
+                <input
+                  required
+                  value={editing.title}
+                  onChange={(e) => setEditing({ ...editing, title: e.target.value })}
+                  className={INPUT_CLS}
+                  placeholder="e.g. Technical SEO Audit"
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Status</label>
+                <select
+                  value={editing.status}
+                  onChange={(e) =>
+                    setEditing({ ...editing, status: e.target.value as CmsService["status"] })
+                  }
+                  className={INPUT_CLS}
+                >
+                  <option value="Draft">Draft</option>
+                  <option value="Published">Published</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Short Description</label>
+              <textarea
+                rows={3}
+                value={editing.description}
+                onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+                className={INPUT_CLS}
+                placeholder="Describe what clients receive with this service..."
+              />
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Featured Image Filename</label>
+              <input
+                value={editing.featuredImage}
+                onChange={(e) => setEditing({ ...editing, featuredImage: e.target.value })}
+                className={INPUT_CLS}
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/[0.06]">
+              <div>
+                <label className={LABEL_CLS}>Meta Title</label>
+                <input
+                  value={editing.metaTitle}
+                  onChange={(e) => setEditing({ ...editing, metaTitle: e.target.value })}
+                  className={INPUT_CLS}
+                  placeholder="SEO title tag"
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Meta Description</label>
+                <input
+                  value={editing.metaDescription}
+                  onChange={(e) => setEditing({ ...editing, metaDescription: e.target.value })}
+                  className={INPUT_CLS}
+                  placeholder="Search snippet description"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2.5 pt-3">
+              <button type="button" onClick={() => setEditing(null)} className={BTN_SECONDARY}>
+                Cancel
+              </button>
+              <button type="submit" className={BTN_PRIMARY}>
+                Save Service
+              </button>
+            </div>
+          </form>
+        )}
+      </AdminModal>
+    </>
+  );
+}
+
+function PortfolioEditor() {
+  const { portfolio, setPortfolio, globalSearch, logActivity, notify, requestConfirm } = useAdmin();
+  const [editing, setEditing] = useState<PortfolioItem | null>(null);
+  const [isNew, setIsNew] = useState(false);
+
+  const filtered = portfolio.filter((p) =>
+    `${p.title} ${p.client} ${p.category}`.toLowerCase().includes(globalSearch.toLowerCase())
+  );
+
+  const handleSave = (e: FormEvent) => {
+    e.preventDefault();
+    if (!editing || !editing.title.trim()) return;
+    if (isNew) {
+      setPortfolio((prev) => [editing, ...prev]);
+      logActivity(`Added portfolio item "${editing.title}"`, "Portfolio");
+      notify("Portfolio item added (session only)");
+    } else {
+      setPortfolio((prev) => prev.map((item) => (item.id === editing.id ? editing : item)));
+      logActivity(`Updated portfolio item "${editing.title}"`, "Portfolio");
+      notify("Portfolio item updated");
+    }
+    setEditing(null);
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Projects Portfolio"
+        subtitle="Curate public portfolio showcase items linked to verified client outcomes."
+        action={
+          <button
+            type="button"
+            onClick={() => {
+              setIsNew(true);
+              setEditing({
+                id: `pf-${Date.now()}`,
+                title: "",
+                client: "",
+                category: "Technical SEO",
+                url: "",
+                status: "Draft",
+                summary: "",
+              });
+            }}
+            className={BTN_PRIMARY}
+          >
+            <Plus className="w-4 h-4" /> Add Portfolio Item
+          </button>
+        }
+      />
+      <div className="rounded-xl border border-white/[0.08] bg-[#0A0F1D] overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-white/[0.07] bg-[#080C17] text-[11px] uppercase tracking-[0.06em] text-[#7D8AA8]">
+                <th className="py-3.5 px-5 font-medium">Project</th>
+                <th className="py-3.5 px-5 font-medium">Client</th>
+                <th className="py-3.5 px-5 font-medium">Category</th>
+                <th className="py-3.5 px-5 font-medium">Status</th>
+                <th className="py-3.5 px-5 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.06] text-sm">
+              {filtered.map((item) => (
+                <tr key={item.id} className="hover:bg-white/[0.02] transition-colors">
+                  <td className="py-3.5 px-5">
+                    <p className="font-medium text-[#F5F7FF]">{item.title}</p>
+                    <p className="text-xs text-[#8C98B5] mt-0.5 line-clamp-1">{item.summary}</p>
+                  </td>
+                  <td className="py-3.5 px-5 text-[#C3CCE0]">{item.client}</td>
+                  <td className="py-3.5 px-5 text-[#929DB8]">{item.category}</td>
+                  <td className="py-3.5 px-5">
+                    <StatusDotLabel
+                      label={item.status}
+                      tone={item.status === "Published" ? "green" : "amber"}
+                    />
+                  </td>
+                  <td className="py-3.5 px-5 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1">
+                      {item.url && (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`Open ${item.title}`}
+                          className="p-2 rounded-lg text-[#929DB8] hover:text-[#7AA2FF] hover:bg-white/[0.06]"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        aria-label={`Edit ${item.title}`}
+                        onClick={() => {
+                          setIsNew(false);
+                          setEditing({ ...item });
+                        }}
+                        className="p-2 rounded-lg text-[#929DB8] hover:text-white hover:bg-white/[0.06] cursor-pointer"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Delete ${item.title}`}
+                        onClick={() =>
+                          requestConfirm({
+                            title: "Delete Portfolio Item",
+                            description: `Delete "${item.title}" from this session's portfolio list?`,
+                            onConfirm: () => {
+                              setPortfolio((prev) => prev.filter((p) => p.id !== item.id));
+                              logActivity(`Deleted portfolio item "${item.title}"`, "Portfolio");
+                              notify("Portfolio item deleted", "warning");
+                            },
+                          })
+                        }
+                        className="p-2 rounded-lg text-[#929DB8] hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <AdminModal
+        isOpen={Boolean(editing)}
+        title={isNew ? "Add Portfolio Item" : "Edit Portfolio Item"}
+        onClose={() => setEditing(null)}
+      >
+        {editing && (
+          <form onSubmit={handleSave} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className={LABEL_CLS}>Title</label>
+                <input
+                  required
+                  value={editing.title}
+                  onChange={(e) => setEditing({ ...editing, title: e.target.value })}
+                  className={INPUT_CLS}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Client</label>
+                <input
+                  required
+                  value={editing.client}
+                  onChange={(e) => setEditing({ ...editing, client: e.target.value })}
+                  className={INPUT_CLS}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Category</label>
+                <input
+                  value={editing.category}
+                  onChange={(e) => setEditing({ ...editing, category: e.target.value })}
+                  className={INPUT_CLS}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Status</label>
+                <select
+                  value={editing.status}
+                  onChange={(e) =>
+                    setEditing({ ...editing, status: e.target.value as PortfolioItem["status"] })
+                  }
+                  className={INPUT_CLS}
+                >
+                  <option value="Draft">Draft</option>
+                  <option value="Published">Published</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Reference URL</label>
+              <input
+                type="url"
+                value={editing.url}
+                onChange={(e) => setEditing({ ...editing, url: e.target.value })}
+                className={INPUT_CLS}
+                placeholder="https://example.com"
+              />
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Summary</label>
+              <textarea
+                rows={3}
+                value={editing.summary}
+                onChange={(e) => setEditing({ ...editing, summary: e.target.value })}
+                className={INPUT_CLS}
+              />
+            </div>
+            <div className="flex justify-end gap-2.5 pt-2">
+              <button type="button" onClick={() => setEditing(null)} className={BTN_SECONDARY}>
+                Cancel
+              </button>
+              <button type="submit" className={BTN_PRIMARY}>
+                Save Item
+              </button>
+            </div>
+          </form>
+        )}
+      </AdminModal>
+    </>
+  );
+}
+
+function CaseStudiesEditor() {
+  const { caseStudies, setCaseStudies, globalSearch, logActivity, notify, requestConfirm } =
+    useAdmin();
+  const [editing, setEditing] = useState<CmsCaseStudy | null>(null);
+  const [isNew, setIsNew] = useState(false);
+
+  const filtered = caseStudies.filter((c) =>
+    `${c.title} ${c.client} ${c.industry}`.toLowerCase().includes(globalSearch.toLowerCase())
+  );
+
+  const handleSave = (e: FormEvent) => {
+    e.preventDefault();
+    if (!editing || !editing.title.trim()) return;
+    if (isNew) {
+      setCaseStudies((prev) => [editing, ...prev]);
+      logActivity(`Created case study "${editing.title}"`, "Case Studies");
+      notify("Case study draft added");
+    } else {
+      setCaseStudies((prev) => prev.map((c) => (c.id === editing.id ? editing : c)));
+      logActivity(`Updated case study "${editing.title}"`, "Case Studies");
+      notify("Case study updated");
+    }
+    setEditing(null);
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Case Studies"
+        subtitle="Structured SEO narratives with challenge, strategy, execution, and verified outcome notes."
+        action={
+          <button
+            type="button"
+            onClick={() => {
+              setIsNew(true);
+              setEditing({
+                id: `cs-${Date.now()}`,
+                title: "",
+                client: "",
+                industry: "",
+                overview: "",
+                challenge: "",
+                strategy: "",
+                execution: "",
+                results: "",
+                screenshotLabel: "",
+                metaTitle: "",
+                metaDescription: "",
+                status: "Draft",
+              });
+            }}
+            className={BTN_PRIMARY}
+          >
+            <Plus className="w-4 h-4" /> New Case Study
+          </button>
+        }
+      />
+
+      <div className="space-y-4">
+        {filtered.map((item) => (
+          <div
+            key={item.id}
+            className="rounded-xl border border-white/[0.08] bg-[#0A0F1D] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+          >
+            <div className="space-y-2 max-w-3xl">
+              <div className="flex flex-wrap items-center gap-3">
+                <h3 className="font-display font-semibold text-lg text-[#F5F7FF]">{item.title}</h3>
+                <StatusDotLabel
+                  label={item.status}
+                  tone={item.status === "Published" ? "green" : "amber"}
+                />
+              </div>
+              <p className="text-xs font-mono text-[#7D8AA8]">
+                {item.client} · {item.industry}
+              </p>
+              <p className="text-sm text-[#A5B1CA] leading-relaxed">{item.overview}</p>
+              <p className="text-xs text-emerald-400/90 pt-1">Outcome: {item.results}</p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsNew(false);
+                  setEditing({ ...item });
+                }}
+                className={BTN_SECONDARY}
+              >
+                <Pencil className="w-3.5 h-3.5" /> Edit Narrative
+              </button>
+              <button
+                type="button"
+                aria-label={`Delete ${item.title}`}
+                onClick={() =>
+                  requestConfirm({
+                    title: "Delete Case Study",
+                    description: `Remove "${item.title}" from this session?`,
+                    onConfirm: () => {
+                      setCaseStudies((prev) => prev.filter((c) => c.id !== item.id));
+                      logActivity(`Deleted case study "${item.title}"`, "Case Studies");
+                      notify("Case study removed", "warning");
+                    },
+                  })
+                }
+                className="p-2.5 rounded-lg border border-white/[0.08] text-[#929DB8] hover:text-rose-400 hover:border-rose-500/30 cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <AdminModal
+        isOpen={Boolean(editing)}
+        title={isNew ? "New Case Study" : "Edit Case Study"}
+        maxWidth="max-w-3xl"
+        onClose={() => setEditing(null)}
+      >
+        {editing && (
+          <form onSubmit={handleSave} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className={LABEL_CLS}>Case Study Title</label>
+                <input
+                  required
+                  value={editing.title}
+                  onChange={(e) => setEditing({ ...editing, title: e.target.value })}
+                  className={INPUT_CLS}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Status</label>
+                <select
+                  value={editing.status}
+                  onChange={(e) =>
+                    setEditing({ ...editing, status: e.target.value as CmsCaseStudy["status"] })
+                  }
+                  className={INPUT_CLS}
+                >
+                  <option value="Draft">Draft</option>
+                  <option value="Published">Published</option>
+                </select>
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Client Name</label>
+                <input
+                  required
+                  value={editing.client}
+                  onChange={(e) => setEditing({ ...editing, client: e.target.value })}
+                  className={INPUT_CLS}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Industry</label>
+                <input
+                  value={editing.industry}
+                  onChange={(e) => setEditing({ ...editing, industry: e.target.value })}
+                  className={INPUT_CLS}
+                />
+              </div>
+            </div>
+            {(["overview", "challenge", "strategy", "execution", "results"] as const).map((field) => (
+              <div key={field}>
+                <label className={LABEL_CLS + " capitalize"}>{field}</label>
+                <textarea
+                  rows={2}
+                  value={editing[field]}
+                  onChange={(e) => setEditing({ ...editing, [field]: e.target.value })}
+                  className={INPUT_CLS}
+                />
+              </div>
+            ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/[0.06]">
+              <div>
+                <label className={LABEL_CLS}>Evidence Screenshot Label</label>
+                <input
+                  value={editing.screenshotLabel}
+                  onChange={(e) => setEditing({ ...editing, screenshotLabel: e.target.value })}
+                  className={INPUT_CLS}
+                  placeholder="e.g. GSC 12-Month Export"
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Meta Title</label>
+                <input
+                  value={editing.metaTitle}
+                  onChange={(e) => setEditing({ ...editing, metaTitle: e.target.value })}
+                  className={INPUT_CLS}
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2.5 pt-2">
+              <button type="button" onClick={() => setEditing(null)} className={BTN_SECONDARY}>
+                Cancel
+              </button>
+              <button type="submit" className={BTN_PRIMARY}>
+                Save Case Study
+              </button>
+            </div>
+          </form>
+        )}
+      </AdminModal>
+    </>
+  );
+}
+
+function BlogManager() {
+  const { blogPosts, setBlogPosts, globalSearch, logActivity, notify, requestConfirm } = useAdmin();
+  const [editing, setEditing] = useState<BlogPost | null>(null);
+  const [isNew, setIsNew] = useState(false);
+  const [previewMode, setPreviewMode] = useState(false);
+  const editorRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const filtered = blogPosts.filter((b) =>
+    `${b.title} ${b.category} ${b.tags}`.toLowerCase().includes(globalSearch.toLowerCase())
+  );
+
+  const applyFormat = (prefix: string, suffix = "", placeholder = "text") => {
+    if (!editing || !editorRef.current) return;
+    const el = editorRef.current;
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    const selected = editing.content.slice(start, end) || placeholder;
+    const nextContent =
+      editing.content.slice(0, start) +
+      prefix +
+      selected +
+      suffix +
+      editing.content.slice(end);
+    setEditing({ ...editing, content: nextContent });
+    window.requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + prefix.length, start + prefix.length + selected.length);
+    });
+  };
+
+  const handleSave = (e: FormEvent) => {
+    e.preventDefault();
+    if (!editing || !editing.title.trim()) return;
+    const normalized: BlogPost = {
+      ...editing,
+      slug: editing.slug.trim() || slugify(editing.title),
+      updatedAt: new Date().toISOString().slice(0, 10),
+    };
+    if (isNew) {
+      setBlogPosts((prev) => [normalized, ...prev]);
+      logActivity(`Created blog post "${normalized.title}"`, "Blog Manager");
+      notify(normalized.status === "Published" ? "Blog post published to /blog" : "Blog draft saved to Firestore");
+    } else {
+      setBlogPosts((prev) => prev.map((b) => (b.id === normalized.id ? normalized : b)));
+      logActivity(`Updated blog post "${normalized.title}"`, "Blog Manager");
+      notify(normalized.status === "Published" ? "Published post updated live" : "Blog post saved to Firestore");
+    }
+    setEditing(null);
+    setPreviewMode(false);
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Blog Manager"
+        subtitle="Write, save, and publish SEO articles live to /blog via Firestore."
+        action={
+          <button
+            type="button"
+            onClick={() => {
+              setIsNew(true);
+              setPreviewMode(false);
+              setEditing({
+                id: `post-${Date.now()}`,
+                title: "",
+                slug: "",
+                category: "Technical SEO",
+                tags: "",
+                featuredImage: "",
+                content: "## Key Takeaways\n\nWrite your article content here...",
+                metaTitle: "",
+                metaDescription: "",
+                status: "Draft",
+                updatedAt: new Date().toISOString().slice(0, 10),
+              });
+            }}
+            className={BTN_PRIMARY}
+          >
+            <Plus className="w-4 h-4" /> New Post
+          </button>
+        }
+      />
+      <div className="rounded-xl border border-white/[0.08] bg-[#0A0F1D] overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-white/[0.07] bg-[#080C17] text-[11px] uppercase tracking-[0.06em] text-[#7D8AA8]">
+                <th className="py-3.5 px-5 font-medium">Article Title</th>
+                <th className="py-3.5 px-5 font-medium">Category</th>
+                <th className="py-3.5 px-5 font-medium">Updated</th>
+                <th className="py-3.5 px-5 font-medium">Status</th>
+                <th className="py-3.5 px-5 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.06] text-sm">
+              {filtered.map((post) => (
+                <tr key={post.id} className="hover:bg-white/[0.02] transition-colors">
+                  <td className="py-3.5 px-5">
+                    <p className="font-medium text-[#F5F7FF]">{post.title}</p>
+                    {post.status === "Published" ? (
+                      <a
+                        href={`/blog/${post.slug}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-mono text-[#7AA2FF] hover:underline mt-0.5"
+                      >
+                        /blog/{post.slug}
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    ) : (
+                      <p className="text-xs font-mono text-[#7D8AA8] mt-0.5">/blog/{post.slug}</p>
+                    )}
+                  </td>
+                  <td className="py-3.5 px-5 text-[#929DB8]">{post.category}</td>
+                  <td className="py-3.5 px-5 font-mono text-xs text-[#929DB8] tabular-nums">
+                    {post.updatedAt}
+                  </td>
+                  <td className="py-3.5 px-5">
+                    <StatusDotLabel
+                      label={post.status}
+                      tone={post.status === "Published" ? "green" : "amber"}
+                    />
+                  </td>
+                  <td className="py-3.5 px-5 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1">
+                      {post.status === "Published" && (
+                        <a
+                          href={`/blog/${post.slug}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          title="Open live article"
+                          aria-label={`Open live ${post.title}`}
+                          className="p-2 rounded-lg text-[#7AA2FF] hover:text-white hover:bg-white/[0.06]"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        aria-label={`Edit ${post.title}`}
+                        onClick={() => {
+                          setIsNew(false);
+                          setPreviewMode(false);
+                          setEditing({ ...post });
+                        }}
+                        className="p-2 rounded-lg text-[#929DB8] hover:text-white hover:bg-white/[0.06] cursor-pointer"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Delete ${post.title}`}
+                        onClick={() =>
+                          requestConfirm({
+                            title: "Delete Blog Post",
+                            description: `Remove "${post.title}" from this session's blog queue?`,
+                            onConfirm: () => {
+                              setBlogPosts((prev) => prev.filter((b) => b.id !== post.id));
+                              logActivity(`Deleted blog post "${post.title}"`, "Blog Manager");
+                              notify("Post deleted", "warning");
+                            },
+                          })
+                        }
+                        className="p-2 rounded-lg text-[#929DB8] hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <AdminModal
+        isOpen={Boolean(editing)}
+        title={isNew ? "Create Blog Post" : "Edit Blog Post"}
+        maxWidth="max-w-3xl"
+        onClose={() => {
+          setEditing(null);
+          setPreviewMode(false);
+        }}
+      >
+        {editing && (
+          <form onSubmit={handleSave} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className={LABEL_CLS}>Title</label>
+                <input
+                  required
+                  value={editing.title}
+                  onChange={(e) => {
+                    const title = e.target.value;
+                    setEditing({
+                      ...editing,
+                      title,
+                      slug: isNew ? slugify(title) : editing.slug,
+                    });
+                  }}
+                  className={INPUT_CLS}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>URL Slug</label>
+                <input
+                  value={editing.slug}
+                  onChange={(e) => setEditing({ ...editing, slug: slugify(e.target.value) })}
+                  className={INPUT_CLS + " font-mono text-xs"}
+                  placeholder="technical-seo-checklist"
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Category</label>
+                <input
+                  value={editing.category}
+                  onChange={(e) => setEditing({ ...editing, category: e.target.value })}
+                  className={INPUT_CLS}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Status</label>
+                <select
+                  value={editing.status}
+                  onChange={(e) =>
+                    setEditing({ ...editing, status: e.target.value as BlogPost["status"] })
+                  }
+                  className={INPUT_CLS}
+                >
+                  <option value="Draft">Draft</option>
+                  <option value="Published">Published</option>
+                </select>
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Tags (comma separated)</label>
+                <input
+                  value={editing.tags}
+                  onChange={(e) => setEditing({ ...editing, tags: e.target.value })}
+                  className={INPUT_CLS}
+                  placeholder="international seo, gsc, uk"
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Featured Image</label>
+                <input
+                  value={editing.featuredImage}
+                  onChange={(e) => setEditing({ ...editing, featuredImage: e.target.value })}
+                  className={INPUT_CLS}
+                  placeholder="cover-image.jpg"
+                />
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-white/[0.1] bg-[#080C17] overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-white/[0.08] bg-[#0C1222]">
+                <div className="flex items-center gap-1">
+                  {[
+                    { icon: Heading2, label: "Heading", fn: () => applyFormat("## ", "", "Section Heading") },
+                    { icon: Bold, label: "Bold", fn: () => applyFormat("**", "**", "bold text") },
+                    { icon: Italic, label: "Italic", fn: () => applyFormat("*", "*", "italic text") },
+                    { icon: List, label: "Bullet list", fn: () => applyFormat("- ", "", "List item") },
+                    { icon: Quote, label: "Quote", fn: () => applyFormat("> ", "", "Key insight") },
+                    { icon: Link2, label: "Link", fn: () => applyFormat("[", "](https://)", "Anchor text") },
+                  ].map((tool) => (
+                    <button
+                      key={tool.label}
+                      type="button"
+                      title={tool.label}
+                      aria-label={tool.label}
+                      onClick={tool.fn}
+                      disabled={previewMode}
+                      className="p-1.5 rounded-md text-[#A5B1CA] hover:text-white hover:bg-white/[0.08] disabled:opacity-40 cursor-pointer"
+                    >
+                      <tool.icon className="w-4 h-4" />
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPreviewMode((v) => !v)}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7AA2FF] hover:text-white px-2 py-1 rounded cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  {previewMode ? "Edit Markdown" : "Preview"}
+                </button>
+              </div>
+              {previewMode ? (
+                <div className="p-4 min-h-[200px] max-h-[300px] overflow-y-auto">
+                  {renderSafeMarkdownPreview(editing.content)}
+                </div>
+              ) : (
+                <textarea
+                  ref={editorRef}
+                  rows={8}
+                  value={editing.content}
+                  onChange={(e) => setEditing({ ...editing, content: e.target.value })}
+                  className="w-full bg-transparent px-4 py-3 text-sm text-[#E2E8F0] focus:outline-none resize-y leading-relaxed"
+                />
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/[0.06]">
+              <div>
+                <label className={LABEL_CLS}>SEO Meta Title</label>
+                <input
+                  value={editing.metaTitle}
+                  onChange={(e) => setEditing({ ...editing, metaTitle: e.target.value })}
+                  className={INPUT_CLS}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>SEO Meta Description</label>
+                <input
+                  value={editing.metaDescription}
+                  onChange={(e) => setEditing({ ...editing, metaDescription: e.target.value })}
+                  className={INPUT_CLS}
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditing(null);
+                  setPreviewMode(false);
+                }}
+                className={BTN_SECONDARY}
+              >
+                Cancel
+              </button>
+              <button type="submit" className={BTN_PRIMARY}>
+                Save Post
+              </button>
+            </div>
+          </form>
+        )}
+      </AdminModal>
+    </>
+  );
+}
+
+function PagesManager() {
+  const { pages, setPages, logActivity, notify } = useAdmin();
+  const [editing, setEditing] = useState<SitePage | null>(null);
+
+  const handleSave = (e: FormEvent) => {
+    e.preventDefault();
+    if (!editing) return;
+    const updated: SitePage = { ...editing, updatedAt: new Date().toISOString().slice(0, 10) };
+    setPages((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+    logActivity(`Updated page metadata for "${updated.name}"`, "Pages Manager");
+    notify(`Saved draft for ${updated.name}`);
+    setEditing(null);
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Pages Manager"
+        subtitle="Edit hero messaging and SEO tags for core public website sections."
+      />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {pages.map((page) => (
+          <div
+            key={page.id}
+            className="rounded-xl border border-white/[0.08] bg-[#0A0F1D] p-5 flex flex-col justify-between gap-4"
+          >
+            <div className="space-y-2">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="font-display font-semibold text-base text-[#F5F7FF] flex items-center gap-2">
+                    <Globe className="w-4 h-4 text-[#6B95FF]" />
+                    {page.name}
+                  </h3>
+                  <p className="text-xs font-mono text-[#7D8AA8] mt-0.5">{page.path}</p>
+                </div>
+                <StatusDotLabel
+                  label={page.status}
+                  tone={page.status === "Published" ? "green" : "amber"}
+                />
+              </div>
+              <p className="text-sm text-[#D7DFEF] pt-1">{page.heroTitle}</p>
+              <p className="text-xs text-[#929DB8] line-clamp-2">{page.heroSubtitle}</p>
+            </div>
+            <div className="flex items-center justify-between pt-3 border-t border-white/[0.06]">
+              <span className="text-[11px] font-mono text-[#7D8AA8] tabular-nums">
+                Updated {page.updatedAt}
+              </span>
+              <button
+                type="button"
+                onClick={() => setEditing({ ...page })}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7AA2FF] hover:text-white cursor-pointer"
+              >
+                <Pencil className="w-3.5 h-3.5" /> Edit Page
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <AdminModal
+        isOpen={Boolean(editing)}
+        title={editing ? `Edit ${editing.name}` : "Edit Page"}
+        subtitle="Session preview only — publishing requires backend CMS connection."
+        onClose={() => setEditing(null)}
+      >
+        {editing && (
+          <form onSubmit={handleSave} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className={LABEL_CLS}>Route Path</label>
+                <input
+                  value={editing.path}
+                  onChange={(e) => setEditing({ ...editing, path: e.target.value })}
+                  className={INPUT_CLS + " font-mono text-xs"}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Status</label>
+                <select
+                  value={editing.status}
+                  onChange={(e) =>
+                    setEditing({ ...editing, status: e.target.value as SitePage["status"] })
+                  }
+                  className={INPUT_CLS}
+                >
+                  <option value="Published">Published</option>
+                  <option value="Draft">Draft</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Hero Headline</label>
+              <input
+                value={editing.heroTitle}
+                onChange={(e) => setEditing({ ...editing, heroTitle: e.target.value })}
+                className={INPUT_CLS}
+              />
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Hero Subtitle</label>
+              <textarea
+                rows={2}
+                value={editing.heroSubtitle}
+                onChange={(e) => setEditing({ ...editing, heroSubtitle: e.target.value })}
+                className={INPUT_CLS}
+              />
+            </div>
+            <div className="pt-2 border-t border-white/[0.06] space-y-3">
+              <div>
+                <label className={LABEL_CLS}>Meta Title</label>
+                <input
+                  value={editing.metaTitle}
+                  onChange={(e) => setEditing({ ...editing, metaTitle: e.target.value })}
+                  className={INPUT_CLS}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Meta Description</label>
+                <textarea
+                  rows={2}
+                  value={editing.metaDescription}
+                  onChange={(e) => setEditing({ ...editing, metaDescription: e.target.value })}
+                  className={INPUT_CLS}
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2.5 pt-2">
+              <button type="button" onClick={() => setEditing(null)} className={BTN_SECONDARY}>
+                Cancel
+              </button>
+              <button type="submit" className={BTN_PRIMARY}>
+                Save Draft
+              </button>
+            </div>
+          </form>
+        )}
+      </AdminModal>
+    </>
+  );
+}
+
+function TestimonialsManager() {
+  const { testimonials, setTestimonials, logActivity, notify, requestConfirm } = useAdmin();
+  const [editing, setEditing] = useState<TestimonialItem | null>(null);
+  const [isNew, setIsNew] = useState(false);
+
+  const handleSave = (e: FormEvent) => {
+    e.preventDefault();
+    if (!editing || !editing.name.trim()) return;
+    if (isNew) {
+      setTestimonials((prev) => [editing, ...prev]);
+      logActivity(`Added testimonial entry from "${editing.name}"`, "Testimonials");
+      notify("Testimonial saved (session only)");
+    } else {
+      setTestimonials((prev) => prev.map((t) => (t.id === editing.id ? editing : t)));
+      logActivity(`Updated testimonial entry from "${editing.name}"`, "Testimonials");
+      notify("Testimonial updated");
+    }
+    setEditing(null);
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Testimonials"
+        subtitle="Store verified client feedback before publishing it on the public portfolio."
+        action={
+          <button
+            type="button"
+            onClick={() => {
+              setIsNew(true);
+              setEditing({
+                id: `test-${Date.now()}`,
+                name: "",
+                role: "",
+                company: "",
+                country: "",
+                quote: "",
+                status: "Draft (Sample)",
+              });
+            }}
+            className={BTN_PRIMARY}
+          >
+            <Plus className="w-4 h-4" /> Add Testimonial
+          </button>
+        }
+      />
+
+      <div className="mb-5 flex items-start gap-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.06] px-4 py-3 text-xs text-amber-200/90 leading-relaxed">
+        <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+        <span>
+          Keep placeholder quotes marked <strong>Draft (Sample)</strong> or <strong>Hidden</strong>{" "}
+          until verified client permission is received. Never publish fabricated testimonials.
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {testimonials.map((t) => (
+          <div
+            key={t.id}
+            className="rounded-xl border border-white/[0.08] bg-[#0A0F1D] p-5 flex flex-col justify-between gap-4"
+          >
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="font-display font-semibold text-base text-[#F5F7FF]">{t.name}</h3>
+                  <p className="text-xs text-[#8C98B5]">
+                    {t.role} · {t.company} ({t.country})
+                  </p>
+                </div>
+                <StatusDotLabel
+                  label={t.status}
+                  tone={
+                    t.status === "Published"
+                      ? "green"
+                      : t.status === "Hidden"
+                      ? "slate"
+                      : "amber"
+                  }
+                />
+              </div>
+              <p className="text-sm text-[#C3CCE0] italic leading-relaxed">“{t.quote}”</p>
+            </div>
+            <div className="flex items-center justify-end gap-1 pt-3 border-t border-white/[0.06]">
+              <button
+                type="button"
+                aria-label={`Edit ${t.name}`}
+                onClick={() => {
+                  setIsNew(false);
+                  setEditing({ ...t });
+                }}
+                className="p-2 rounded-lg text-[#929DB8] hover:text-white hover:bg-white/[0.06] cursor-pointer"
+              >
+                <Pencil className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                aria-label={`Delete ${t.name}`}
+                onClick={() =>
+                  requestConfirm({
+                    title: "Delete Testimonial",
+                    description: `Remove testimonial from "${t.name}"?`,
+                    onConfirm: () => {
+                      setTestimonials((prev) => prev.filter((item) => item.id !== t.id));
+                      logActivity(`Deleted testimonial "${t.name}"`, "Testimonials");
+                      notify("Testimonial deleted", "warning");
+                    },
+                  })
+                }
+                className="p-2 rounded-lg text-[#929DB8] hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <AdminModal
+        isOpen={Boolean(editing)}
+        title={isNew ? "Add Testimonial" : "Edit Testimonial"}
+        onClose={() => setEditing(null)}
+      >
+        {editing && (
+          <form onSubmit={handleSave} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className={LABEL_CLS}>Client Name</label>
+                <input
+                  required
+                  value={editing.name}
+                  onChange={(e) => setEditing({ ...editing, name: e.target.value })}
+                  className={INPUT_CLS}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Role / Title</label>
+                <input
+                  value={editing.role}
+                  onChange={(e) => setEditing({ ...editing, role: e.target.value })}
+                  className={INPUT_CLS}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Company</label>
+                <input
+                  value={editing.company}
+                  onChange={(e) => setEditing({ ...editing, company: e.target.value })}
+                  className={INPUT_CLS}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Country</label>
+                <input
+                  value={editing.country}
+                  onChange={(e) => setEditing({ ...editing, country: e.target.value })}
+                  className={INPUT_CLS}
+                />
+              </div>
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Status</label>
+              <select
+                value={editing.status}
+                onChange={(e) =>
+                  setEditing({ ...editing, status: e.target.value as TestimonialItem["status"] })
+                }
+                className={INPUT_CLS}
+              >
+                <option value="Draft (Sample)">Draft (Sample)</option>
+                <option value="Hidden">Hidden</option>
+                <option value="Published">Published (Verified Only)</option>
+              </select>
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Quote</label>
+              <textarea
+                rows={4}
+                required
+                value={editing.quote}
+                onChange={(e) => setEditing({ ...editing, quote: e.target.value })}
+                className={INPUT_CLS}
+              />
+            </div>
+            <div className="flex justify-end gap-2.5 pt-2">
+              <button type="button" onClick={() => setEditing(null)} className={BTN_SECONDARY}>
+                Cancel
+              </button>
+              <button type="submit" className={BTN_PRIMARY}>
+                Save Testimonial
+              </button>
+            </div>
+          </form>
+        )}
+      </AdminModal>
+    </>
+  );
+}
+
+export default function ContentManagement({ section }: { section: CmsSection }) {
+  switch (section) {
+    case "services":
+      return <ServicesEditor />;
+    case "portfolio":
+      return <PortfolioEditor />;
+    case "case-studies":
+      return <CaseStudiesEditor />;
+    case "blog":
+      return <BlogManager />;
+    case "pages":
+      return <PagesManager />;
+    case "testimonials":
+      return <TestimonialsManager />;
+  }
+}

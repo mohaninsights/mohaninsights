@@ -1,0 +1,331 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorizes a Firebase Auth user as an agency administrator.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["Owner", "Administrator"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Agency CRM enquiry record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "company": { "type": "string", "maxLength": 160 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "country": { "type": "string", "maxLength": 100 },
+        "service": { "type": "string", "maxLength": 140 },
+        "source": { "type": "string", "maxLength": 120 },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Contacted", "Qualified", "Proposal Sent", "Converted", "Lost"]
+        },
+        "followUpDate": { "type": "string", "maxLength": 40 },
+        "assignedTo": { "type": "string", "maxLength": 120 },
+        "estimatedValue": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 3000 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "name", "company", "email", "country", "service", "source", "status", "followUpDate", "assignedTo", "estimatedValue", "notes", "createdAt"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "Active or past agency client profile with bounded notes and document refs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "company": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "country": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "website": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["Active", "Onboarding", "Paused", "Completed"] },
+        "joinedDate": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "array", "description": "Bounded up to 50 note entries" },
+        "documents": { "type": "array", "description": "Bounded up to 50 document references" }
+      },
+      "required": ["id", "name", "company", "country", "email", "phone", "website", "status", "joinedDate", "notes", "documents"]
+    },
+    "AgencyProject": {
+      "title": "AgencyProject",
+      "description": "SEO or marketing delivery project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "clientName": { "type": "string", "maxLength": 160 },
+        "serviceType": { "type": "string", "maxLength": 120 },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "deadline": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Planning", "In Progress", "Review", "Completed", "On Hold"] },
+        "assignedMembers": { "type": "array", "description": "Bounded up to 20 member names" },
+        "progress": { "type": "number" },
+        "summary": { "type": "string", "maxLength": 2000 }
+      },
+      "required": ["id", "name", "clientId", "clientName", "serviceType", "startDate", "deadline", "status", "assignedMembers", "progress", "summary"]
+    },
+    "AgencyTask": {
+      "title": "AgencyTask",
+      "description": "Actionable task inside a project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "assignedTo": { "type": "string", "maxLength": 120 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "projectName": { "type": "string", "maxLength": 180 },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Urgent"] },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["To Do", "In Progress", "Review", "Done"] }
+      },
+      "required": ["id", "title", "description", "assignedTo", "projectId", "projectName", "priority", "dueDate", "status"]
+    },
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "Agency team member directory record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "role": {
+          "type": "string",
+          "enum": ["Owner", "Administrator", "SEO Manager", "Content Editor", "Project Manager", "Sales Executive", "Viewer"]
+        },
+        "status": { "type": "string", "enum": ["Active", "Invited", "Inactive"] },
+        "assignedProjects": { "type": "number" },
+        "joinedDate": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "name", "email", "role", "status", "assignedProjects", "joinedDate"]
+    },
+    "CmsService": {
+      "title": "CmsService",
+      "description": "Service catalog item managed in CMS.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "featuredImage": { "type": "string", "maxLength": 300 },
+        "metaTitle": { "type": "string", "maxLength": 180 },
+        "metaDescription": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Published", "Draft"] }
+      },
+      "required": ["id", "title", "description", "featuredImage", "metaTitle", "metaDescription", "status"]
+    },
+    "PortfolioItem": {
+      "title": "PortfolioItem",
+      "description": "Portfolio showcase entry managed in CMS.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "client": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 120 },
+        "url": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["Published", "Draft"] },
+        "summary": { "type": "string", "maxLength": 2000 }
+      },
+      "required": ["id", "title", "client", "category", "url", "status", "summary"]
+    },
+    "CmsCaseStudy": {
+      "title": "CmsCaseStudy",
+      "description": "Case study narrative managed in CMS.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "client": { "type": "string", "maxLength": 160 },
+        "industry": { "type": "string", "maxLength": 140 },
+        "overview": { "type": "string", "maxLength": 3000 },
+        "challenge": { "type": "string", "maxLength": 3000 },
+        "strategy": { "type": "string", "maxLength": 3000 },
+        "execution": { "type": "string", "maxLength": 3000 },
+        "results": { "type": "string", "maxLength": 3000 },
+        "screenshotLabel": { "type": "string", "maxLength": 200 },
+        "metaTitle": { "type": "string", "maxLength": 180 },
+        "metaDescription": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Published", "Draft"] }
+      },
+      "required": ["id", "title", "client", "industry", "overview", "challenge", "strategy", "execution", "results", "screenshotLabel", "metaTitle", "metaDescription", "status"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Blog article. Published articles are publicly readable at /blog and /blog/:slug.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 180, "pattern": "^[a-z0-9\\-]+$" },
+        "category": { "type": "string", "maxLength": 100 },
+        "tags": { "type": "string", "maxLength": 300 },
+        "featuredImage": { "type": "string", "maxLength": 300 },
+        "content": { "type": "string", "maxLength": 50000 },
+        "metaTitle": { "type": "string", "maxLength": 180 },
+        "metaDescription": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Draft", "Published"] },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "title", "slug", "category", "tags", "featuredImage", "content", "metaTitle", "metaDescription", "status", "updatedAt"]
+    },
+    "SitePage": {
+      "title": "SitePage",
+      "description": "Core website page copy and SEO metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "path": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "heroTitle": { "type": "string", "maxLength": 240 },
+        "heroSubtitle": { "type": "string", "maxLength": 600 },
+        "metaTitle": { "type": "string", "maxLength": 180 },
+        "metaDescription": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Published", "Draft"] },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "name", "path", "heroTitle", "heroSubtitle", "metaTitle", "metaDescription", "status", "updatedAt"]
+    },
+    "TestimonialItem": {
+      "title": "TestimonialItem",
+      "description": "Client testimonial draft or verified quote.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "role": { "type": "string", "maxLength": 140 },
+        "company": { "type": "string", "maxLength": 160 },
+        "country": { "type": "string", "maxLength": 100 },
+        "quote": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["Draft (Sample)", "Hidden", "Published"] }
+      },
+      "required": ["id", "name", "role", "company", "country", "quote", "status"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Metadata entry for media library assets (never raw binary/base64 blobs).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "type": { "type": "string", "enum": ["Image", "PDF"] },
+        "category": { "type": "string", "enum": ["Portfolio", "Services", "Blog", "Case Studies", "Documents"] },
+        "size": { "type": "string", "maxLength": 40 },
+        "url": { "type": "string", "maxLength": 500 },
+        "uploadedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "name", "type", "category", "size", "url", "uploadedAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Agency billing record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "number": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "clientName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "issueDate": { "type": "string", "maxLength": 40 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD", "GBP", "AED", "INR"] },
+        "status": { "type": "string", "enum": ["Draft", "Sent", "Paid", "Overdue"] },
+        "notes": { "type": "string", "maxLength": 2000 }
+      },
+      "required": ["id", "number", "clientName", "issueDate", "dueDate", "amount", "currency", "status", "notes"]
+    },
+    "ActivityEntry": {
+      "title": "ActivityEntry",
+      "description": "Audit log entry for admin mutations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "module": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "actor": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "timestamp": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "action", "module", "actor", "timestamp", "createdAt"]
+    },
+    "AgencySettings": {
+      "title": "AgencySettings",
+      "description": "Global agency profile, SEO defaults, and notification preferences.",
+      "type": "object",
+      "properties": {
+        "agencyName": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 240 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "location": { "type": "string", "maxLength": 160 },
+        "upworkUrl": { "type": "string", "maxLength": 300 },
+        "linkedinUrl": { "type": "string", "maxLength": 300 },
+        "githubUrl": { "type": "string", "maxLength": 300 },
+        "defaultMetaTitle": { "type": "string", "maxLength": 180 },
+        "defaultMetaDescription": { "type": "string", "maxLength": 400 },
+        "canonicalBase": { "type": "string", "maxLength": 300 },
+        "robotsIndex": { "type": "boolean" },
+        "sitemapEnabled": { "type": "boolean" },
+        "notifyNewLeads": { "type": "boolean" },
+        "notifyTaskDeadlines": { "type": "boolean" },
+        "notifyInvoiceOverdue": { "type": "boolean" },
+        "weeklySummaryEmail": { "type": "boolean" }
+      },
+      "required": ["agencyName", "tagline", "email", "phone", "location", "upworkUrl", "linkedinUrl", "githubUrl", "defaultMetaTitle", "defaultMetaDescription", "canonicalBase", "robotsIndex", "sitemapEnabled", "notifyNewLeads", "notifyTaskDeadlines", "notifyInvoiceOverdue", "weeklySummaryEmail"]
+    },
+    "RolePermissionMap": {
+      "title": "RolePermissionMap",
+      "description": "Boolean permission matrix for an agency role.",
+      "type": "object",
+      "properties": {
+        "View Dashboard": { "type": "boolean" },
+        "Manage Leads": { "type": "boolean" },
+        "Manage Clients": { "type": "boolean" },
+        "Manage Projects & Tasks": { "type": "boolean" },
+        "Edit Website CMS": { "type": "boolean" },
+        "View Invoices & Reports": { "type": "boolean" },
+        "Manage Roles & Settings": { "type": "boolean" }
+      }
+    },
+    "MetaSentinel": {
+      "title": "MetaSentinel",
+      "description": "One-time workspace initialization sentinel.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "seededBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "seededAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seeded", "seededBy", "seededAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminUser" }, "description": "Admin allowlist records" },
+    "/leads/{leadId}": { "schema": { "$ref": "#/entities/Lead" }, "description": "CRM leads" },
+    "/clients/{clientId}": { "schema": { "$ref": "#/entities/Client" }, "description": "Agency clients" },
+    "/projects/{projectId}": { "schema": { "$ref": "#/entities/AgencyProject" }, "description": "Agency projects" },
+    "/tasks/{taskId}": { "schema": { "$ref": "#/entities/AgencyTask" }, "description": "Agency tasks" },
+    "/team/{memberId}": { "schema": { "$ref": "#/entities/TeamMember" }, "description": "Team members" },
+    "/services/{serviceId}": { "schema": { "$ref": "#/entities/CmsService" }, "description": "CMS services" },
+    "/portfolio/{itemId}": { "schema": { "$ref": "#/entities/PortfolioItem" }, "description": "CMS portfolio items" },
+    "/caseStudies/{caseStudyId}": { "schema": { "$ref": "#/entities/CmsCaseStudy" }, "description": "CMS case studies" },
+    "/blogPosts/{postId}": { "schema": { "$ref": "#/entities/BlogPost" }, "description": "Blog posts (Published readable publicly)" },
+    "/pages/{pageId}": { "schema": { "$ref": "#/entities/SitePage" }, "description": "Site pages metadata" },
+    "/testimonials/{testimonialId}": { "schema": { "$ref": "#/entities/TestimonialItem" }, "description": "Testimonials" },
+    "/media/{assetId}": { "schema": { "$ref": "#/entities/MediaAsset" }, "description": "Media metadata entries" },
+    "/invoices/{invoiceId}": { "schema": { "$ref": "#/entities/Invoice" }, "description": "Agency invoices" },
+    "/activities/{activityId}": { "schema": { "$ref": "#/entities/ActivityEntry" }, "description": "Audit activity entries" },
+    "/settings/{settingId}": { "schema": { "$ref": "#/entities/AgencySettings" }, "description": "Agency settings doc (main)" },
+    "/rolePermissions/{roleId}": { "schema": { "$ref": "#/entities/RolePermissionMap" }, "description": "Role permission matrix entries" },
+    "/meta/{docId}": { "schema": { "$ref": "#/entities/MetaSentinel" }, "description": "Workspace initialization sentinel" }
+  }
+}

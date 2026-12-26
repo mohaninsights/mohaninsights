@@ -1,6 +1,31 @@
 @import "tailwindcss";
 
 :root {
+  /* Dark navy / midnight surfaces */
+  --dark-canvas: #05070d;
+  --dark-surface: #0b1020;
+  --dark-surface-2: #10172b;
+  --dark-border: rgba(148, 169, 255, 0.14);
+  --dark-text: #f5f7ff;
+  --dark-sub: #c1cbe0;
+  --dark-muted: #8b98b5;
+
+  /* Light off-white / editorial surfaces */
+  --light-canvas: #f6f7fb;
+  --light-surface: #ffffff;
+  --light-surface-2: #eef1f8;
+  --light-border: #dfe4ef;
+  --light-text: #0e1320;
+  --light-sub: #445066;
+  --light-muted: #64728a;
+
+  /* Brand accents */
+  --accent-blue: #2f5bff;
+  --accent-blue-dark: #4f77ff;
+  --accent-violet: #6c4eff;
+  --accent-violet-dark: #8c73ff;
+
+  /* Legacy aliases preserved for /admin compatibility */
   --bg-main: #05070d;
   --bg-alt: #080b14;
   --bg-card: #0c101d;
@@ -11,10 +36,6 @@
   --text-muted: #8c98b5;
   --border-subtle: rgba(110, 145, 255, 0.14);
   --border-strong: rgba(110, 145, 255, 0.28);
-  --accent-blue: #3d6bff;
-  --accent-blue-soft: rgba(61, 107, 255, 0.14);
-  --accent-violet: #7258ff;
-  --accent-violet-soft: rgba(114, 88, 255, 0.14);
   --glass-bg: rgba(12, 16, 29, 0.72);
   --glass-border: rgba(110, 145, 255, 0.18);
 }
@@ -26,21 +47,23 @@
 
   --color-obsidian: #05070d;
   --color-surface: #0c101d;
-  --color-accent: #3d6bff;
-  --color-accent-violet: #7258ff;
+  --color-accent: #2f5bff;
+  --color-accent-violet: #6c4eff;
 }
 
 @layer base {
   html {
-    background-color: var(--bg-main);
-    color: var(--text-main);
+    background-color: var(--dark-canvas);
+    color: var(--dark-text);
     font-family: var(--font-sans);
     scroll-padding-top: 84px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    background-color: var(--bg-main);
-    color: var(--text-main);
+    background-color: var(--dark-canvas);
+    color: var(--dark-text);
     overflow-x: hidden;
   }
 
@@ -55,7 +78,6 @@
   }
 }
 
-/* Skip link for keyboard accessibility */
 .skip-link {
   position: fixed;
   top: -100%;
@@ -75,17 +97,16 @@
   top: 16px;
 }
 
-/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-main);
+  background: #0a0f1c;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1c243a;
+  background: #232d48;
   border-radius: 4px;
 }
 
@@ -93,7 +114,7 @@
   background: var(--accent-blue);
 }
 
-/* Moodboard-inspired dark navy glass card surface */
+/* Admin legacy card classes kept intact */
 .surface-card {
   background: linear-gradient(180deg, rgba(16, 22, 41, 0.72) 0%, rgba(10, 14, 26, 0.88) 100%);
   border: 1px solid var(--border-subtle);
@@ -109,26 +130,10 @@
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(165, 190, 255, 0.08);
 }
 
-/* Subtle horizontal rule accent next to section kickers */
-.kicker-rule {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.kicker-rule::after {
-  content: "";
-  width: 3rem;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(93, 134, 255, 0.6), transparent);
-}
-
-/* Tabular numerals helper */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -141,7 +146,6 @@
   }
 }
 
-/* Print optimization */
 @media print {
   html, body {
     background: #ffffff !important;
@@ -151,22 +155,14 @@
 
   header,
   footer,
-  canvas,
   .skip-link,
   .no-print {
     display: none !important;
   }
 
-  .surface-card,
-  .surface-glass {
-    background: #ffffff !important;
-    border: 1px solid #e5e7eb !important;
-    box-shadow: none !important;
-  }
-
   main {
     width: 100% !important;
     max-width: 100% !important;
-    padding: 0 16px !important;
+    padding: 0 !important;
   }
 }
