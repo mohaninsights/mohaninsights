@@ -336,13 +336,13 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#2F5BFF] pt-1">
                 INSIGHTS &amp; KNOWLEDGE
               </p>
-              <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.07] text-[#0E1320]">
+              <h1 className="font-display font-bold text-[2.1rem] sm:text-5xl tracking-[-0.025em] leading-[1.08] text-[#0E1320]">
                 Ideas That Inspire.
                 <br />
                 Insights That Drive Growth.
               </h1>
-              <p className="font-sans text-base text-[#4D5A72] leading-[1.65] max-w-lg">
-                Explore expert perspectives, practical guides and the latest insights across SEO, digital marketing, content strategy and technology. Discover useful ideas to stay informed, make smarter decisions and grow your digital presence.
+              <p className="font-sans text-[15px] sm:text-base text-[#4D5A72] leading-[1.6] max-w-md">
+                Practical guides and perspectives on SEO, content strategy and digital growth.
               </p>
               <div className="pt-2">
                 <a
@@ -375,12 +375,12 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 space-y-10">
           {/* Featured Section Heading */}
-          <div className="max-w-2xl space-y-2.5">
-            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em] leading-[1.15] text-[#0E1320]">
+          <div className="max-w-2xl space-y-2">
+            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.02em] leading-[1.15] text-[#0E1320]">
               Explore Our Latest Insights.
             </h2>
-            <p className="font-sans text-base text-[#4D5A72] leading-[1.65]">
-              Discover fresh ideas, actionable strategies and knowledge to help you stay ahead in the digital world.
+            <p className="font-sans text-[15px] sm:text-base text-[#4D5A72] leading-[1.6]">
+              Fresh ideas and actionable strategies to stay ahead.
             </p>
           </div>
 

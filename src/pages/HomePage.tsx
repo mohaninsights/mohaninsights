@@ -105,7 +105,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-                className="font-display font-bold text-[clamp(2.35rem,4.9vw,4.15rem)] leading-[1.06] tracking-[-0.03em] text-white"
+                className="font-display font-bold text-[clamp(2.25rem,4.7vw,4.1rem)] leading-[1.07] tracking-[-0.025em] text-white"
               >
                 Grow Your Brand.
                 <br />
@@ -119,9 +119,9 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                className="font-sans text-base sm:text-lg text-[#C1CBE0] leading-[1.65] max-w-xl"
+                className="font-sans text-[15px] sm:text-lg text-[#C1CBE0] leading-[1.6] max-w-md"
               >
-                We help businesses build a stronger digital presence through strategic SEO, content marketing and modern web solutions. Combining data, creativity and technology to turn digital opportunities into meaningful business growth.
+                Strategic SEO, content marketing and modern web solutions for growing businesses.
               </motion.p>
 
               <motion.div

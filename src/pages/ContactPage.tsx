@@ -86,13 +86,13 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                 items={[{ label: "Home", href: "/" }, { label: "Contact" }]}
               />
               <p className="text-xs sm:text-sm font-medium text-[#8CA8FF] pt-1">Get in Touch</p>
-              <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-[3.35rem] tracking-[-0.03em] leading-[1.07] text-white">
+              <h1 className="font-display font-bold text-[2.15rem] sm:text-5xl lg:text-[3.3rem] tracking-[-0.025em] leading-[1.08] text-white">
                 Have a Vision?
                 <br />
                 Let&apos;s Make It Happen.
               </h1>
-              <p className="font-sans text-base text-[#B5C1DA] leading-[1.65] max-w-lg">
-                Every great project starts with a conversation. Tell us about your business, your challenges and your goals. Let&apos;s explore the right digital strategy to take your brand forward.
+              <p className="font-sans text-[15px] sm:text-base text-[#B5C1DA] leading-[1.6] max-w-md">
+                Tell us about your goals and let&apos;s plan the right digital strategy together.
               </p>
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <a

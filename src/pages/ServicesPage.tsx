@@ -63,13 +63,13 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
                 items={[{ label: "Home", href: "/" }, { label: "Services" }]}
               />
               <p className="text-xs sm:text-sm font-medium text-[#8CA8FF] pt-1">Our Services</p>
-              <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.07] text-white">
+              <h1 className="font-display font-bold text-[2.1rem] sm:text-5xl tracking-[-0.025em] leading-[1.08] text-white">
                 Smart Strategies.
                 <br />
                 Powerful Digital Solutions.
               </h1>
-              <p className="font-sans text-base text-[#B5C1DA] leading-[1.65] max-w-lg">
-                From SEO and content marketing to social media and web development, we bring the right digital expertise together to strengthen your online presence, reach the right audience and move your business forward.
+              <p className="font-sans text-[15px] sm:text-base text-[#B5C1DA] leading-[1.6] max-w-md">
+                SEO, content, social media and web development built to move your business forward.
               </p>
               <div className="pt-2">
                 <a

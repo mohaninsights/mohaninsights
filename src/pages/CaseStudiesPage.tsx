@@ -369,13 +369,13 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
                 items={[{ label: "Home", href: "/" }, { label: "Case Studies" }]}
               />
               <p className="text-xs sm:text-sm font-medium text-[#8CA8FF] pt-1">Case Studies</p>
-              <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.07] text-white">
+              <h1 className="font-display font-bold text-[2.1rem] sm:text-5xl tracking-[-0.025em] leading-[1.08] text-white">
                 Real Challenges.
                 <br />
                 Meaningful Digital Impact.
               </h1>
-              <p className="font-sans text-base text-[#B5C1DA] leading-[1.65] max-w-lg">
-                Explore the projects, strategies and solutions behind our work. Discover how research, creativity and thoughtful execution help businesses overcome digital challenges and move closer to their goals.
+              <p className="font-sans text-[15px] sm:text-base text-[#B5C1DA] leading-[1.6] max-w-md">
+                Projects, strategies and real execution behind measurable digital progress.
               </p>
               <div className="pt-2">
                 <a

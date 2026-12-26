@@ -137,7 +137,7 @@
 /* Public website typography system (scoped so /admin stays untouched) */
 .agency-root {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
   font-weight: 400;
 }
@@ -147,21 +147,21 @@
 .agency-root h3,
 .agency-root h4,
 .agency-root header nav a {
-  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 .agency-root h1 {
-  letter-spacing: -0.03em;
-  line-height: 1.07;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
 }
 
 .agency-root h2 {
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  letter-spacing: -0.02em;
+  line-height: 1.16;
 }
 
 .agency-root h3 {
-  letter-spacing: -0.015em;
+  letter-spacing: -0.012em;
 }
 
 .agency-root p,
@@ -179,7 +179,7 @@
 }
 
 .agency-root main nav a.rounded-full {
-  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 @media (prefers-reduced-motion: reduce) {

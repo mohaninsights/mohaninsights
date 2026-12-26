@@ -50,13 +50,13 @@ export default function WorkPage({ onNavigate }: WorkPageProps) {
                 items={[{ label: "Home", href: "/" }, { label: "Our Work" }]}
               />
               <p className="text-xs sm:text-sm font-medium text-[#2F5BFF] pt-1">Our Work</p>
-              <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.07] text-[#0E1320]">
+              <h1 className="font-display font-bold text-[2.1rem] sm:text-5xl tracking-[-0.025em] leading-[1.08] text-[#0E1320]">
                 Creative Thinking.
                 <br />
                 Digital Experiences That Matter.
               </h1>
-              <p className="font-sans text-base text-[#4D5A72] leading-[1.65] max-w-lg">
-                Explore our collection of digital projects, website experiences and creative solutions. Every project represents our commitment to purposeful design, strategic thinking and quality execution.
+              <p className="font-sans text-[15px] sm:text-base text-[#4D5A72] leading-[1.6] max-w-md">
+                A curated collection of digital projects, websites and creative solutions.
               </p>
               <div className="pt-2">
                 <a
