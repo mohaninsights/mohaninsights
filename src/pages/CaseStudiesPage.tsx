@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Info } from "lucide-react";
-import { BRAND, CASE_STUDIES, type CaseStudyRecord } from "../data/agencyData";
+import { BRAND, type CaseStudyRecord } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
+import { usePageContent, usePublicCms } from "../lib/publicCms";
 import { Breadcrumbs, ProjectFrame, Reveal } from "../components/agency/AgencyUI";
 import { CaseStudiesBannerVisual } from "../components/agency/BannerVisuals";
 import CtaSection from "../components/agency/CtaSection";
@@ -13,13 +14,15 @@ interface CaseStudiesPageProps {
 
 function CaseStudyDetail({
   study,
+  allStudies,
   onNavigate,
 }: {
   study: CaseStudyRecord;
+  allStudies: CaseStudyRecord[];
   onNavigate: (href: string) => void;
 }) {
-  const index = CASE_STUDIES.findIndex((c) => c.slug === study.slug);
-  const nextStudy = CASE_STUDIES[(index + 1) % CASE_STUDIES.length];
+  const index = allStudies.findIndex((c) => c.slug === study.slug);
+  const nextStudy = allStudies[(index + 1) % allStudies.length];
 
   const jsonLd = useMemo(
     () => ({
@@ -336,20 +339,25 @@ function CaseStudyDetail({
 }
 
 export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPageProps) {
-  const matched = slug ? CASE_STUDIES.find((c) => c.slug === slug) ?? null : null;
+  const { caseStudies } = usePublicCms();
+  const pageContent = usePageContent("case-studies");
+  const heroLine1 = pageContent.heroLines[0] || "Real Challenges.";
+  const heroLine2 = pageContent.heroLines[1] || "Meaningful Digital Impact.";
+  const matched = slug ? caseStudies.find((c) => c.slug === slug) ?? null : null;
 
   usePageSeo({
     title: matched
       ? `${matched.client} — Case Study | MohanInsights`
-      : "Case Studies — MohanInsights Digital Growth Agency",
+      : pageContent.metaTitle || "Case Studies — MohanInsights Digital Growth Agency",
     description: matched
       ? matched.summary
-      : "Verified Search Console snapshots and documented SEO frameworks from MohanInsights projects.",
+      : pageContent.metaDescription ||
+        "Verified Search Console snapshots and documented SEO frameworks from MohanInsights projects.",
     path: slug ? `/case-studies/${slug}` : "/case-studies",
   });
 
   if (matched) {
-    return <CaseStudyDetail study={matched} onNavigate={onNavigate} />;
+    return <CaseStudyDetail study={matched} allStudies={caseStudies} onNavigate={onNavigate} />;
   }
 
   return (
@@ -370,12 +378,13 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
               />
               <p className="text-xs sm:text-sm font-medium text-[#8CA8FF] pt-1">Case Studies</p>
               <h1 className="font-display font-bold text-[2.1rem] sm:text-5xl tracking-[-0.025em] leading-[1.08] text-white">
-                Real Challenges.
+                {heroLine1}
                 <br />
-                Meaningful Digital Impact.
+                {heroLine2}
               </h1>
               <p className="font-sans text-[15px] sm:text-base text-[#B5C1DA] leading-[1.6] max-w-md">
-                Projects, strategies and real execution behind measurable digital progress.
+                {pageContent.heroSubtitle ||
+                  "Projects, strategies and real execution behind measurable digital progress."}
               </p>
               <div className="pt-2">
                 <a
@@ -407,7 +416,7 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
         className="scroll-mt-20 bg-[#F6F8FC] text-[#0E1320] py-20 sm:py-28 border-b border-[#E1E6F0]"
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 space-y-10">
-          {CASE_STUDIES.map((study, idx) => (
+          {caseStudies.map((study, idx) => (
             <Reveal
               key={study.slug}
               delay={idx * 0.06}

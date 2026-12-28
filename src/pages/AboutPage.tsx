@@ -1,6 +1,7 @@
 import { ArrowRight, Globe2, MapPin } from "lucide-react";
 import { BRAND, FOUNDER, WHY_PILLARS } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
+import { usePageContent } from "../lib/publicCms";
 import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
 import { AboutBannerVisual } from "../components/agency/BannerVisuals";
 import CtaSection from "../components/agency/CtaSection";
@@ -29,9 +30,14 @@ const MARKETS = [
 ];
 
 export default function AboutPage({ onNavigate }: AboutPageProps) {
+  const pageContent = usePageContent("about");
+  const heroLine1 = pageContent.heroLines[0] || "Turning Ideas";
+  const heroLine2 = pageContent.heroLines[1] || "into Impact.";
+
   usePageSeo({
-    title: "About — MohanInsights Digital Growth Agency",
+    title: pageContent.metaTitle || "About — MohanInsights Digital Growth Agency",
     description:
+      pageContent.metaDescription ||
       "Learn about MohanInsights, a Delhi-based digital growth agency focused on practical SEO, transparent communication, and sustainable visibility across India, UK, UAE, and USA.",
     path: "/about",
   });
@@ -52,12 +58,13 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
                 About MohanInsights
               </p>
               <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-[#0E1320]">
-                Turning Ideas
+                {heroLine1}
                 <br />
-                into Impact.
+                {heroLine2}
               </h1>
               <p className="text-base text-[#4D5A72] leading-relaxed max-w-md">
-                A digital growth agency focused on strategy, clarity, and performance.
+                {pageContent.heroSubtitle ||
+                  "A digital growth agency focused on strategy, clarity, and performance."}
               </p>
               <div className="pt-2">
                 <a

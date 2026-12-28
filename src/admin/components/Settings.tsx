@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Save, Globe, ShieldAlert, Search, Bell, UserCog } from "lucide-react";
 import { useAdmin } from "../AdminContext";
 import { PageHeader, INPUT_CLS, LABEL_CLS, BTN_PRIMARY } from "./AdminUI";
@@ -43,11 +43,17 @@ function ToggleRow({
 
 function SeoSettingsView() {
   const { settings, setSettings, logActivity, notify } = useAdmin();
+  const [draft, setDraft] = useState(settings);
+
+  useEffect(() => {
+    setDraft(settings);
+  }, [settings]);
 
   const handleSave = (e: FormEvent) => {
     e.preventDefault();
+    setSettings(draft);
     logActivity("Updated default SEO metadata preferences", "SEO Settings");
-    notify("SEO settings saved for this session");
+    notify("SEO settings saved to Firestore");
   };
 
   return (
@@ -60,53 +66,53 @@ function SeoSettingsView() {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <form
           onSubmit={handleSave}
-          className="xl:col-span-2 rounded-xl border border-white/[0.08] bg-[#0A0F1D] p-5 sm:p-6 space-y-5"
+          className="xl:col-span-2 rounded-xl border border-[#DCE2EE] bg-white p-5 sm:p-6 space-y-5 shadow-[0_6px_24px_-16px_rgba(14,19,32,0.1)]"
         >
           <div>
             <label className={LABEL_CLS}>Default Meta Title</label>
             <input
-              value={settings.defaultMetaTitle}
-              onChange={(e) => setSettings({ ...settings, defaultMetaTitle: e.target.value })}
+              value={draft.defaultMetaTitle}
+              onChange={(e) => setDraft({ ...draft, defaultMetaTitle: e.target.value })}
               className={INPUT_CLS}
             />
-            <p className="text-[11px] text-[#7D8AA8] mt-1 tabular-nums">
-              {settings.defaultMetaTitle.length} / 60 recommended characters
+            <p className="text-[11px] text-[#7A87A0] mt-1 tabular-nums">
+              {draft.defaultMetaTitle.length} / 60 recommended characters
             </p>
           </div>
           <div>
             <label className={LABEL_CLS}>Default Meta Description</label>
             <textarea
               rows={3}
-              value={settings.defaultMetaDescription}
-              onChange={(e) => setSettings({ ...settings, defaultMetaDescription: e.target.value })}
+              value={draft.defaultMetaDescription}
+              onChange={(e) => setDraft({ ...draft, defaultMetaDescription: e.target.value })}
               className={INPUT_CLS}
             />
-            <p className="text-[11px] text-[#7D8AA8] mt-1 tabular-nums">
-              {settings.defaultMetaDescription.length} / 160 recommended characters
+            <p className="text-[11px] text-[#7A87A0] mt-1 tabular-nums">
+              {draft.defaultMetaDescription.length} / 160 recommended characters
             </p>
           </div>
           <div>
             <label className={LABEL_CLS}>Canonical Base URL</label>
             <input
               type="url"
-              value={settings.canonicalBase}
-              onChange={(e) => setSettings({ ...settings, canonicalBase: e.target.value })}
+              value={draft.canonicalBase}
+              onChange={(e) => setDraft({ ...draft, canonicalBase: e.target.value })}
               className={INPUT_CLS + " font-mono text-xs"}
             />
           </div>
 
-          <div className="pt-2 border-t border-white/[0.06]">
+          <div className="pt-2 border-t border-[#E6EAF2]">
             <ToggleRow
               label="Allow Search Indexing (Public Site)"
               description="Controls the public site robots directive once wired to your deployment build."
-              checked={settings.robotsIndex}
-              onChange={(robotsIndex) => setSettings({ ...settings, robotsIndex })}
+              checked={draft.robotsIndex}
+              onChange={(robotsIndex) => setDraft({ ...draft, robotsIndex })}
             />
             <ToggleRow
               label="Generate XML Sitemap"
               description="Keep /admin routes excluded from sitemap.xml and marked noindex, nofollow."
-              checked={settings.sitemapEnabled}
-              onChange={(sitemapEnabled) => setSettings({ ...settings, sitemapEnabled })}
+              checked={draft.sitemapEnabled}
+              onChange={(sitemapEnabled) => setDraft({ ...draft, sitemapEnabled })}
             />
           </div>
 
@@ -118,17 +124,17 @@ function SeoSettingsView() {
         </form>
 
         {/* Live SERP Preview */}
-        <div className="rounded-xl border border-white/[0.08] bg-[#0A0F1D] p-5 h-fit space-y-4">
-          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.06em] text-[#7D8AA8]">
-            <Globe className="w-3.5 h-3.5 text-[#6B95FF]" /> Search Snippet Preview
+        <div className="rounded-xl border border-[#DCE2EE] bg-white p-5 h-fit space-y-4 shadow-[0_6px_24px_-16px_rgba(14,19,32,0.1)]">
+          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.06em] text-[#64728A]">
+            <Globe className="w-3.5 h-3.5 text-[#2F5BFF]" /> Search Snippet Preview
           </div>
-          <div className="rounded-lg border border-white/[0.07] bg-[#070B14] p-4 space-y-1.5">
-            <p className="text-xs text-[#9AA6C2] truncate">{settings.canonicalBase}</p>
-            <p className="text-base font-medium text-[#7AA2FF] leading-snug line-clamp-2">
-              {settings.defaultMetaTitle || "MohanInsights — International SEO"}
+          <div className="rounded-lg border border-[#E6EAF2] bg-[#F8FAFD] p-4 space-y-1.5">
+            <p className="text-xs text-[#64728A] truncate">{draft.canonicalBase}</p>
+            <p className="text-base font-medium text-[#1D3FD1] leading-snug line-clamp-2">
+              {draft.defaultMetaTitle || "MohanInsights — International SEO"}
             </p>
-            <p className="text-xs text-[#A5B1CA] leading-relaxed line-clamp-3">
-              {settings.defaultMetaDescription}
+            <p className="text-xs text-[#4D5A72] leading-relaxed line-clamp-3">
+              {draft.defaultMetaDescription}
             </p>
           </div>
           <p className="text-[11px] text-[#7D8AA8] leading-relaxed">
@@ -142,11 +148,17 @@ function SeoSettingsView() {
 
 function WebsiteSettingsView() {
   const { settings, setSettings, logActivity, notify } = useAdmin();
+  const [draft, setDraft] = useState(settings);
+
+  useEffect(() => {
+    setDraft(settings);
+  }, [settings]);
 
   const handleSave = (e: FormEvent) => {
     e.preventDefault();
+    setSettings(draft);
     logActivity("Updated agency profile and notification settings", "Website Settings");
-    notify("Website settings updated for this session");
+    notify("Website settings saved to Firestore");
   };
 
   return (
@@ -158,32 +170,32 @@ function WebsiteSettingsView() {
 
       <form onSubmit={handleSave} className="space-y-6">
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-          <div className="xl:col-span-2 rounded-xl border border-white/[0.08] bg-[#0A0F1D] p-5 sm:p-6 space-y-4">
-            <h2 className="font-display font-semibold text-base text-[#F5F7FF] mb-2">
+          <div className="xl:col-span-2 rounded-xl border border-[#DCE2EE] bg-white p-5 sm:p-6 space-y-4 shadow-[0_6px_24px_-16px_rgba(14,19,32,0.1)]">
+            <h2 className="font-display font-semibold text-base text-[#0E1320] mb-2">
               Brand & Contact Information
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className={LABEL_CLS}>Agency Name</label>
                 <input
-                  value={settings.agencyName}
-                  onChange={(e) => setSettings({ ...settings, agencyName: e.target.value })}
+                  value={draft.agencyName}
+                  onChange={(e) => setDraft({ ...draft, agencyName: e.target.value })}
                   className={INPUT_CLS}
                 />
               </div>
               <div>
                 <label className={LABEL_CLS}>Location</label>
                 <input
-                  value={settings.location}
-                  onChange={(e) => setSettings({ ...settings, location: e.target.value })}
+                  value={draft.location}
+                  onChange={(e) => setDraft({ ...draft, location: e.target.value })}
                   className={INPUT_CLS}
                 />
               </div>
               <div className="sm:col-span-2">
                 <label className={LABEL_CLS}>Tagline</label>
                 <input
-                  value={settings.tagline}
-                  onChange={(e) => setSettings({ ...settings, tagline: e.target.value })}
+                  value={draft.tagline}
+                  onChange={(e) => setDraft({ ...draft, tagline: e.target.value })}
                   className={INPUT_CLS}
                 />
               </div>
@@ -191,16 +203,16 @@ function WebsiteSettingsView() {
                 <label className={LABEL_CLS}>Primary Email</label>
                 <input
                   type="email"
-                  value={settings.email}
-                  onChange={(e) => setSettings({ ...settings, email: e.target.value })}
+                  value={draft.email}
+                  onChange={(e) => setDraft({ ...draft, email: e.target.value })}
                   className={INPUT_CLS}
                 />
               </div>
               <div>
                 <label className={LABEL_CLS}>Phone</label>
                 <input
-                  value={settings.phone}
-                  onChange={(e) => setSettings({ ...settings, phone: e.target.value })}
+                  value={draft.phone}
+                  onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
                   className={INPUT_CLS}
                 />
               </div>
@@ -208,8 +220,8 @@ function WebsiteSettingsView() {
                 <label className={LABEL_CLS}>Upwork Profile URL</label>
                 <input
                   type="url"
-                  value={settings.upworkUrl}
-                  onChange={(e) => setSettings({ ...settings, upworkUrl: e.target.value })}
+                  value={draft.upworkUrl}
+                  onChange={(e) => setDraft({ ...draft, upworkUrl: e.target.value })}
                   className={INPUT_CLS}
                 />
               </div>
@@ -217,8 +229,8 @@ function WebsiteSettingsView() {
                 <label className={LABEL_CLS}>LinkedIn URL</label>
                 <input
                   type="url"
-                  value={settings.linkedinUrl}
-                  onChange={(e) => setSettings({ ...settings, linkedinUrl: e.target.value })}
+                  value={draft.linkedinUrl}
+                  onChange={(e) => setDraft({ ...draft, linkedinUrl: e.target.value })}
                   className={INPUT_CLS}
                 />
               </div>
@@ -226,8 +238,8 @@ function WebsiteSettingsView() {
                 <label className={LABEL_CLS}>GitHub URL</label>
                 <input
                   type="url"
-                  value={settings.githubUrl}
-                  onChange={(e) => setSettings({ ...settings, githubUrl: e.target.value })}
+                  value={draft.githubUrl}
+                  onChange={(e) => setDraft({ ...draft, githubUrl: e.target.value })}
                   className={INPUT_CLS}
                 />
               </div>
@@ -236,59 +248,59 @@ function WebsiteSettingsView() {
 
           <div className="space-y-6">
             {/* Notifications */}
-            <div className="rounded-xl border border-white/[0.08] bg-[#0A0F1D] p-5">
+            <div className="rounded-xl border border-[#DCE2EE] bg-white p-5 shadow-[0_6px_24px_-16px_rgba(14,19,32,0.1)]">
               <div className="flex items-center gap-2 mb-3">
-                <Bell className="w-4 h-4 text-[#6B95FF]" />
-                <h2 className="font-display font-semibold text-base text-[#F5F7FF]">
+                <Bell className="w-4 h-4 text-[#2F5BFF]" />
+                <h2 className="font-display font-semibold text-base text-[#0E1320]">
                   Notifications
                 </h2>
               </div>
               <ToggleRow
                 label="New Lead Alerts"
                 description="Alert when new enquiries arrive."
-                checked={settings.notifyNewLeads}
-                onChange={(notifyNewLeads) => setSettings({ ...settings, notifyNewLeads })}
+                checked={draft.notifyNewLeads}
+                onChange={(notifyNewLeads) => setDraft({ ...draft, notifyNewLeads })}
               />
               <ToggleRow
                 label="Task Deadlines"
                 description="Reminder 24h before due dates."
-                checked={settings.notifyTaskDeadlines}
+                checked={draft.notifyTaskDeadlines}
                 onChange={(notifyTaskDeadlines) =>
-                  setSettings({ ...settings, notifyTaskDeadlines })
+                  setDraft({ ...draft, notifyTaskDeadlines })
                 }
               />
               <ToggleRow
                 label="Overdue Invoices"
                 description="Flag unpaid invoices past due."
-                checked={settings.notifyInvoiceOverdue}
+                checked={draft.notifyInvoiceOverdue}
                 onChange={(notifyInvoiceOverdue) =>
-                  setSettings({ ...settings, notifyInvoiceOverdue })
+                  setDraft({ ...draft, notifyInvoiceOverdue })
                 }
               />
               <ToggleRow
                 label="Weekly Summary Email"
                 description="Monday digest of agency progress."
-                checked={settings.weeklySummaryEmail}
+                checked={draft.weeklySummaryEmail}
                 onChange={(weeklySummaryEmail) =>
-                  setSettings({ ...settings, weeklySummaryEmail })
+                  setDraft({ ...draft, weeklySummaryEmail })
                 }
               />
             </div>
 
             {/* Account & Security Status */}
-            <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.05] p-5 space-y-2.5">
-              <div className="flex items-center gap-2 text-emerald-300">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 space-y-2.5">
+              <div className="flex items-center gap-2 text-emerald-700">
                 <UserCog className="w-4 h-4 shrink-0" />
                 <h2 className="font-display font-semibold text-sm">
                   Account &amp; Security Status
                 </h2>
               </div>
-              <p className="text-xs text-emerald-100/80 leading-relaxed">
-                Protected by <strong>Firebase Auth (Google Sign-In)</strong> and hardened Firestore Security Rules. Only verified admin accounts can read or write agency data.
+              <p className="text-xs text-emerald-800 leading-relaxed">
+                Protected by <strong>Firebase Auth (Google Sign-In)</strong> and Firestore Security Rules. Only verified admin accounts can edit site content or agency data.
               </p>
-              <div className="pt-2 flex items-center gap-2 text-[11px] font-mono text-[#A5B1CA]">
-                <ShieldAlert className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                Published blog posts are publicly readable at /blog.
+              <div className="pt-2 flex items-center gap-2 text-[11px] font-mono text-emerald-700">
+                <ShieldAlert className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                Published pages, services, work, case studies &amp; blog posts sync live.
               </div>
             </div>
           </div>

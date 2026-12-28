@@ -1,7 +1,8 @@
 import { type FormEvent, useState } from "react";
 import { ArrowRight, ArrowUpRight, Check, Copy, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { BRAND, SERVICES } from "../data/agencyData";
+import { BRAND } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
+import { usePageContent, usePublicCms } from "../lib/publicCms";
 import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
 import { ContactEnvelopeVisual } from "../components/agency/BannerVisuals";
 
@@ -10,10 +11,15 @@ interface ContactPageProps {
 }
 
 export default function ContactPage({ onNavigate }: ContactPageProps) {
+  const { services: liveServices } = usePublicCms();
+  const pageContent = usePageContent("contact");
+  const heroLine1 = pageContent.heroLines[0] || "Have a Vision?";
+  const heroLine2 = pageContent.heroLines[1] || "Let's Make It Happen.";
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
-  const [service, setService] = useState(SERVICES[0].title);
+  const [service, setService] = useState(liveServices[0]?.title ?? "Search Engine Optimisation");
   const [market, setMarket] = useState("United Kingdom");
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -21,8 +27,9 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
   const [copied, setCopied] = useState(false);
 
   usePageSeo({
-    title: "Contact — MohanInsights Digital Growth Agency",
+    title: pageContent.metaTitle || "Contact — MohanInsights Digital Growth Agency",
     description:
+      pageContent.metaDescription ||
       "Start a conversation with MohanInsights about SEO, technical audits, international search strategy, or web design.",
     path: "/contact",
   });
@@ -87,12 +94,13 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
               />
               <p className="text-xs sm:text-sm font-medium text-[#8CA8FF] pt-1">Get in Touch</p>
               <h1 className="font-display font-bold text-[2.15rem] sm:text-5xl lg:text-[3.3rem] tracking-[-0.025em] leading-[1.08] text-white">
-                Have a Vision?
+                {heroLine1}
                 <br />
-                Let&apos;s Make It Happen.
+                {heroLine2}
               </h1>
               <p className="font-sans text-[15px] sm:text-base text-[#B5C1DA] leading-[1.6] max-w-md">
-                Tell us about your goals and let&apos;s plan the right digital strategy together.
+                {pageContent.heroSubtitle ||
+                  "Tell us about your goals and let's plan the right digital strategy together."}
               </p>
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <a
@@ -224,7 +232,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                   onChange={(e) => setService(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#DCE2EE] text-sm text-[#0E1320] focus:outline-none focus:border-[#2F5BFF]"
                 >
-                  {SERVICES.map((item) => (
+                  {liveServices.map((item) => (
                     <option key={item.id} value={item.title}>
                       {item.title}
                     </option>

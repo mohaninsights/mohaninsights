@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { ArrowRight, Check } from "lucide-react";
-import { BRAND, PROCESS_STEPS, SERVICES } from "../data/agencyData";
+import { BRAND, PROCESS_STEPS } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
+import { usePageContent, usePublicCms } from "../lib/publicCms";
 import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
 import { ServicesTilesVisual } from "../components/agency/BannerVisuals";
 import CtaSection from "../components/agency/CtaSection";
@@ -11,6 +12,11 @@ interface ServicesPageProps {
 }
 
 export default function ServicesPage({ onNavigate }: ServicesPageProps) {
+  const { services } = usePublicCms();
+  const pageContent = usePageContent("services");
+  const heroLine1 = pageContent.heroLines[0] || "Smart Strategies.";
+  const heroLine2 = pageContent.heroLines[1] || "Powerful Digital Solutions.";
+
   const jsonLd = useMemo(
     () => ({
       "@context": "https://schema.org",
@@ -25,7 +31,7 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "MohanInsights Services",
-        itemListElement: SERVICES.map((s) => ({
+        itemListElement: services.map((s) => ({
           "@type": "Offer",
           itemOffered: {
             "@type": "Service",
@@ -35,12 +41,13 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
         })),
       },
     }),
-    []
+    [services]
   );
 
   usePageSeo({
-    title: "Services — MohanInsights Digital Growth Agency",
+    title: pageContent.metaTitle || "Services — MohanInsights Digital Growth Agency",
     description:
+      pageContent.metaDescription ||
       "Search engine optimisation, technical SEO, international SEO, content marketing, social media marketing, and SEO-ready web design for growing brands.",
     path: "/services",
     jsonLd,
@@ -64,12 +71,13 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
               />
               <p className="text-xs sm:text-sm font-medium text-[#8CA8FF] pt-1">Our Services</p>
               <h1 className="font-display font-bold text-[2.1rem] sm:text-5xl tracking-[-0.025em] leading-[1.08] text-white">
-                Smart Strategies.
+                {heroLine1}
                 <br />
-                Powerful Digital Solutions.
+                {heroLine2}
               </h1>
               <p className="font-sans text-[15px] sm:text-base text-[#B5C1DA] leading-[1.6] max-w-md">
-                SEO, content, social media and web development built to move your business forward.
+                {pageContent.heroSubtitle ||
+                  "SEO, content, social media and web development built to move your business forward."}
               </p>
               <div className="pt-2">
                 <a
@@ -94,7 +102,7 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
       </section>
 
       {/* Alternating Light & Dark Service Bands */}
-      {SERVICES.map((service, index) => {
+      {services.map((service, index) => {
         const isLight = index % 2 === 0;
         const isReversed = index % 2 === 1;
 

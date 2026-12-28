@@ -1,6 +1,7 @@
 import { ArrowRight, Download, Mail, MapPin, MessageCircle, Phone, Printer } from "lucide-react";
 import { BRAND, CASE_STUDIES, FOUNDER } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
+import { usePageContent } from "../lib/publicCms";
 import { Breadcrumbs, ProjectFrame, Reveal } from "../components/agency/AgencyUI";
 import { ResumePreviewVisual } from "../components/agency/BannerVisuals";
 
@@ -102,11 +103,21 @@ const HERO_BY_SECTION: Record<
 };
 
 export default function FounderPage({ section, onNavigate }: FounderPageProps) {
+  const founderCms = usePageContent("founder");
   const seo = SEO_BY_SECTION[section];
-  const hero = HERO_BY_SECTION[section];
+  const baseHero = HERO_BY_SECTION[section];
+  const hero =
+    section === "about"
+      ? {
+          eyebrow: baseHero.eyebrow,
+          line1: founderCms.heroLines[0] || baseHero.line1,
+          line2: founderCms.heroLines[1] || baseHero.line2,
+          description: founderCms.heroSubtitle || baseHero.description,
+        }
+      : baseHero;
   usePageSeo({
-    title: seo.title,
-    description: seo.desc,
+    title: section === "about" ? founderCms.metaTitle || seo.title : seo.title,
+    description: section === "about" ? founderCms.metaDescription || seo.desc : seo.desc,
     path: seo.path,
   });
 

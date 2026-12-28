@@ -15,6 +15,12 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { useAdmin } from "../AdminContext";
+import {
+  DEFAULT_CMS_CASE_STUDIES,
+  DEFAULT_CMS_PORTFOLIO,
+  DEFAULT_CMS_SERVICES,
+  DEFAULT_SITE_PAGES,
+} from "../../data/cmsDefaults";
 import type {
   CmsService,
   PortfolioItem,
@@ -97,12 +103,27 @@ function renderSafeMarkdownPreview(text: string) {
   });
 }
 
+function mergeById<T extends { id: string }>(defaults: T[], saved: T[]): T[] {
+  const savedMap = new Map(saved.map((item) => [item.id, item]));
+  const merged = defaults.map((base) => {
+    const match = savedMap.get(base.id);
+    if (match) {
+      savedMap.delete(base.id);
+      return match;
+    }
+    return base;
+  });
+  savedMap.forEach((extra) => merged.push(extra));
+  return merged;
+}
+
 function ServicesEditor() {
   const { services, setServices, globalSearch, logActivity, notify, requestConfirm } = useAdmin();
   const [editing, setEditing] = useState<CmsService | null>(null);
   const [isNew, setIsNew] = useState(false);
 
-  const filtered = services.filter((s) =>
+  const mergedServices = mergeById(DEFAULT_CMS_SERVICES, services);
+  const filtered = mergedServices.filter((s) =>
     `${s.title} ${s.description}`.toLowerCase().includes(globalSearch.toLowerCase())
   );
 
@@ -112,33 +133,38 @@ function ServicesEditor() {
       id: `srv-${Date.now()}`,
       title: "",
       description: "",
-      featuredImage: "service-seo.jpg",
+      featuredImage: "",
       metaTitle: "",
       metaDescription: "",
-      status: "Draft",
+      status: "Published",
+    });
+  };
+
+  const upsertService = (nextItem: CmsService) => {
+    setServices((prev) => {
+      const exists = prev.some((item) => item.id === nextItem.id);
+      return exists
+        ? prev.map((item) => (item.id === nextItem.id ? nextItem : item))
+        : [nextItem, ...prev];
     });
   };
 
   const handleSave = (e: FormEvent) => {
     e.preventDefault();
     if (!editing || !editing.title.trim()) return;
-    if (isNew) {
-      setServices((prev) => [editing, ...prev]);
-      logActivity(`Added service "${editing.title}"`, "Services");
-      notify("Service draft added (session only)");
-    } else {
-      setServices((prev) => prev.map((item) => (item.id === editing.id ? editing : item)));
-      logActivity(`Updated service "${editing.title}"`, "Services");
-      notify("Service updated (session only)");
-    }
+    upsertService(editing);
+    logActivity(`${isNew ? "Added" : "Updated"} service "${editing.title}"`, "Services");
+    notify(
+      editing.status === "Published"
+        ? "Service saved & live on /services"
+        : "Service saved as Draft in Firestore"
+    );
     setEditing(null);
   };
 
   const toggleStatus = (item: CmsService) => {
     const nextStatus = item.status === "Published" ? "Draft" : "Published";
-    setServices((prev) =>
-      prev.map((s) => (s.id === item.id ? { ...s, status: nextStatus } : s))
-    );
+    upsertService({ ...item, status: nextStatus });
     logActivity(`Set service "${item.title}" to ${nextStatus}`, "Services");
     notify(`Service marked ${nextStatus}`, "info");
   };
@@ -147,11 +173,16 @@ function ServicesEditor() {
     <>
       <PageHeader
         title="Services Manager"
-        subtitle="Manage service cards, copy, and SEO metadata shown on your public site once synced."
+        subtitle="Edit or add services displayed live on the Homepage and /services page via Firestore."
         action={
-          <button type="button" onClick={openNew} className={BTN_PRIMARY}>
-            <Plus className="w-4 h-4" /> Add Service
-          </button>
+          <div className="flex items-center gap-2">
+            <a href="/services" target="_blank" rel="noreferrer" className={BTN_SECONDARY}>
+              <ExternalLink className="w-4 h-4" /> View Live
+            </a>
+            <button type="button" onClick={openNew} className={BTN_PRIMARY}>
+              <Plus className="w-4 h-4" /> Add Service
+            </button>
+          </div>
         }
       />
       {filtered.length === 0 ? (
@@ -164,11 +195,11 @@ function ServicesEditor() {
           {filtered.map((item) => (
             <div
               key={item.id}
-              className="rounded-xl border border-white/[0.08] bg-[#0A0F1D] p-5 flex flex-col justify-between gap-4 hover:border-white/[0.16] transition-colors"
+              className="rounded-xl border border-[#DCE2EE] bg-white p-5 flex flex-col justify-between gap-4 hover:border-[#2F5BFF]/50 transition-colors shadow-[0_6px_24px_-16px_rgba(14,19,32,0.1)]"
             >
               <div className="space-y-2.5">
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className="font-display font-semibold text-base text-[#F5F7FF]">
+                  <h3 className="font-display font-semibold text-base text-[#0E1320]">
                     {item.title}
                   </h3>
                   <StatusDotLabel
@@ -176,23 +207,20 @@ function ServicesEditor() {
                     tone={item.status === "Published" ? "green" : "amber"}
                   />
                 </div>
-                <p className="text-sm text-[#929DB8] leading-relaxed">{item.description}</p>
-                <div className="pt-2 border-t border-white/[0.06] space-y-1">
-                  <p className="text-[11px] font-mono text-[#7180A1] truncate">
-                    IMG: {item.featuredImage || "None"}
-                  </p>
-                  <p className="text-xs text-[#7E8BA8] truncate">
-                    Meta: {item.metaTitle || "Not configured"}
+                <p className="text-sm text-[#4D5A72] leading-relaxed">{item.description}</p>
+                <div className="pt-2 border-t border-[#EEF1F7] space-y-1">
+                  <p className="text-xs text-[#64728A] line-clamp-1">
+                    Short card copy: {item.metaDescription || "Uses description"}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center justify-between pt-3 border-t border-white/[0.06]">
+              <div className="flex items-center justify-between pt-3 border-t border-[#EEF1F7]">
                 <button
                   type="button"
                   onClick={() => toggleStatus(item)}
-                  className="text-xs font-medium text-[#7AA2FF] hover:text-white cursor-pointer"
+                  className="text-xs font-semibold text-[#2F5BFF] hover:text-[#1F44D6] cursor-pointer"
                 >
-                  {item.status === "Published" ? "Move to Draft" : "Mark Published"}
+                  {item.status === "Published" ? "Move to Draft" : "Publish Live"}
                 </button>
                 <div className="flex items-center gap-1">
                   <button
@@ -202,7 +230,7 @@ function ServicesEditor() {
                       setIsNew(false);
                       setEditing({ ...item });
                     }}
-                    className="p-2 rounded-lg text-[#929DB8] hover:text-white hover:bg-white/[0.06] cursor-pointer"
+                    className="p-2 rounded-lg text-[#526078] hover:text-[#0E1320] hover:bg-[#EEF1F7] cursor-pointer"
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
@@ -212,7 +240,7 @@ function ServicesEditor() {
                     onClick={() =>
                       requestConfirm({
                         title: "Delete Service",
-                        description: `Remove "${item.title}" from this session's service catalog?`,
+                        description: `Remove "${item.title}" from Firestore?`,
                         onConfirm: () => {
                           setServices((prev) => prev.filter((s) => s.id !== item.id));
                           logActivity(`Deleted service "${item.title}"`, "Services");
@@ -220,7 +248,7 @@ function ServicesEditor() {
                         },
                       })
                     }
-                    className="p-2 rounded-lg text-[#929DB8] hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+                    className="p-2 rounded-lg text-[#526078] hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -234,7 +262,7 @@ function ServicesEditor() {
       <AdminModal
         isOpen={Boolean(editing)}
         title={isNew ? "Add New Service" : "Edit Service"}
-        subtitle="Session prototype — changes do not modify the live public site yet."
+        subtitle="Published services update live on your Homepage and /services page."
         onClose={() => setEditing(null)}
       >
         {editing && (
@@ -322,56 +350,65 @@ function PortfolioEditor() {
   const [editing, setEditing] = useState<PortfolioItem | null>(null);
   const [isNew, setIsNew] = useState(false);
 
-  const filtered = portfolio.filter((p) =>
+  const mergedPortfolio = mergeById(DEFAULT_CMS_PORTFOLIO, portfolio);
+  const filtered = mergedPortfolio.filter((p) =>
     `${p.title} ${p.client} ${p.category}`.toLowerCase().includes(globalSearch.toLowerCase())
   );
 
   const handleSave = (e: FormEvent) => {
     e.preventDefault();
     if (!editing || !editing.title.trim()) return;
-    if (isNew) {
-      setPortfolio((prev) => [editing, ...prev]);
-      logActivity(`Added portfolio item "${editing.title}"`, "Portfolio");
-      notify("Portfolio item added (session only)");
-    } else {
-      setPortfolio((prev) => prev.map((item) => (item.id === editing.id ? editing : item)));
-      logActivity(`Updated portfolio item "${editing.title}"`, "Portfolio");
-      notify("Portfolio item updated");
-    }
+    setPortfolio((prev) => {
+      const exists = prev.some((item) => item.id === editing.id);
+      return exists
+        ? prev.map((item) => (item.id === editing.id ? editing : item))
+        : [editing, ...prev];
+    });
+    logActivity(`${isNew ? "Added" : "Updated"} portfolio item "${editing.title}"`, "Portfolio");
+    notify(
+      editing.status === "Published"
+        ? "Project saved & live on /work"
+        : "Project saved as Draft in Firestore"
+    );
     setEditing(null);
   };
 
   return (
     <>
       <PageHeader
-        title="Projects Portfolio"
-        subtitle="Curate public portfolio showcase items linked to verified client outcomes."
+        title="Projects Portfolio (Our Work)"
+        subtitle="Manage the live projects displayed on /work via Firestore."
         action={
-          <button
-            type="button"
-            onClick={() => {
-              setIsNew(true);
-              setEditing({
-                id: `pf-${Date.now()}`,
-                title: "",
-                client: "",
-                category: "Technical SEO",
-                url: "",
-                status: "Draft",
-                summary: "",
-              });
-            }}
-            className={BTN_PRIMARY}
-          >
-            <Plus className="w-4 h-4" /> Add Portfolio Item
-          </button>
+          <div className="flex items-center gap-2">
+            <a href="/work" target="_blank" rel="noreferrer" className={BTN_SECONDARY}>
+              <ExternalLink className="w-4 h-4" /> View Our Work
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                setIsNew(true);
+                setEditing({
+                  id: `pf-${Date.now()}`,
+                  title: "",
+                  client: "",
+                  category: "Case Study",
+                  url: "/case-studies",
+                  status: "Published",
+                  summary: "",
+                });
+              }}
+              className={BTN_PRIMARY}
+            >
+              <Plus className="w-4 h-4" /> Add Project
+            </button>
+          </div>
         }
       />
-      <div className="rounded-xl border border-white/[0.08] bg-[#0A0F1D] overflow-hidden">
+      <div className="rounded-xl border border-[#DCE2EE] bg-white overflow-hidden shadow-[0_6px_24px_-16px_rgba(14,19,32,0.12)]">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-white/[0.07] bg-[#080C17] text-[11px] uppercase tracking-[0.06em] text-[#7D8AA8]">
+              <tr className="border-b border-[#E6EAF2] bg-[#F8FAFD] text-[11px] uppercase tracking-[0.06em] text-[#64728A]">
                 <th className="py-3.5 px-5 font-medium">Project</th>
                 <th className="py-3.5 px-5 font-medium">Client</th>
                 <th className="py-3.5 px-5 font-medium">Category</th>
@@ -533,22 +570,26 @@ function CaseStudiesEditor() {
   const [editing, setEditing] = useState<CmsCaseStudy | null>(null);
   const [isNew, setIsNew] = useState(false);
 
-  const filtered = caseStudies.filter((c) =>
+  const mergedCaseStudies = mergeById(DEFAULT_CMS_CASE_STUDIES, caseStudies);
+  const filtered = mergedCaseStudies.filter((c) =>
     `${c.title} ${c.client} ${c.industry}`.toLowerCase().includes(globalSearch.toLowerCase())
   );
 
   const handleSave = (e: FormEvent) => {
     e.preventDefault();
     if (!editing || !editing.title.trim()) return;
-    if (isNew) {
-      setCaseStudies((prev) => [editing, ...prev]);
-      logActivity(`Created case study "${editing.title}"`, "Case Studies");
-      notify("Case study draft added");
-    } else {
-      setCaseStudies((prev) => prev.map((c) => (c.id === editing.id ? editing : c)));
-      logActivity(`Updated case study "${editing.title}"`, "Case Studies");
-      notify("Case study updated");
-    }
+    setCaseStudies((prev) => {
+      const exists = prev.some((c) => c.id === editing.id);
+      return exists
+        ? prev.map((c) => (c.id === editing.id ? editing : c))
+        : [editing, ...prev];
+    });
+    logActivity(`${isNew ? "Created" : "Updated"} case study "${editing.title}"`, "Case Studies");
+    notify(
+      editing.status === "Published"
+        ? "Case study saved & live on /case-studies"
+        : "Case study saved as Draft in Firestore"
+    );
     setEditing(null);
   };
 
@@ -556,32 +597,37 @@ function CaseStudiesEditor() {
     <>
       <PageHeader
         title="Case Studies"
-        subtitle="Structured SEO narratives with challenge, strategy, execution, and verified outcome notes."
+        subtitle="Manage documented SEO narratives synced live to /case-studies via Firestore."
         action={
-          <button
-            type="button"
-            onClick={() => {
-              setIsNew(true);
-              setEditing({
-                id: `cs-${Date.now()}`,
-                title: "",
-                client: "",
-                industry: "",
-                overview: "",
-                challenge: "",
-                strategy: "",
-                execution: "",
-                results: "",
-                screenshotLabel: "",
-                metaTitle: "",
-                metaDescription: "",
-                status: "Draft",
-              });
-            }}
-            className={BTN_PRIMARY}
-          >
-            <Plus className="w-4 h-4" /> New Case Study
-          </button>
+          <div className="flex items-center gap-2">
+            <a href="/case-studies" target="_blank" rel="noreferrer" className={BTN_SECONDARY}>
+              <ExternalLink className="w-4 h-4" /> View Live
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                setIsNew(true);
+                setEditing({
+                  id: `cs-${Date.now()}`,
+                  title: "",
+                  client: "",
+                  industry: "",
+                  overview: "",
+                  challenge: "",
+                  strategy: "",
+                  execution: "",
+                  results: "",
+                  screenshotLabel: "",
+                  metaTitle: "",
+                  metaDescription: "",
+                  status: "Published",
+                });
+              }}
+              className={BTN_PRIMARY}
+            >
+              <Plus className="w-4 h-4" /> New Case Study
+            </button>
+          </div>
         }
       />
 
@@ -1109,13 +1155,18 @@ function PagesManager() {
   const { pages, setPages, logActivity, notify } = useAdmin();
   const [editing, setEditing] = useState<SitePage | null>(null);
 
+  const mergedPages = mergeById(DEFAULT_SITE_PAGES, pages);
+
   const handleSave = (e: FormEvent) => {
     e.preventDefault();
     if (!editing) return;
     const updated: SitePage = { ...editing, updatedAt: new Date().toISOString().slice(0, 10) };
-    setPages((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
-    logActivity(`Updated page metadata for "${updated.name}"`, "Pages Manager");
-    notify(`Saved draft for ${updated.name}`);
+    setPages((prev) => {
+      const exists = prev.some((p) => p.id === updated.id);
+      return exists ? prev.map((p) => (p.id === updated.id ? updated : p)) : [updated, ...prev];
+    });
+    logActivity(`Updated live page content for "${updated.name}"`, "Pages Manager");
+    notify(`${updated.name} saved & live on ${updated.path}`);
     setEditing(null);
   };
 
@@ -1123,42 +1174,62 @@ function PagesManager() {
     <>
       <PageHeader
         title="Pages Manager"
-        subtitle="Edit hero messaging and SEO tags for core public website sections."
+        subtitle="Edit hero headlines, subtitles, and SEO meta tags for any public website page — synced live via Firestore."
       />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {pages.map((page) => (
+        {mergedPages.map((page) => (
           <div
             key={page.id}
-            className="rounded-xl border border-white/[0.08] bg-[#0A0F1D] p-5 flex flex-col justify-between gap-4"
+            className="rounded-xl border border-[#DCE2EE] bg-white p-5 flex flex-col justify-between gap-4 shadow-[0_6px_24px_-16px_rgba(14,19,32,0.1)]"
           >
             <div className="space-y-2">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="font-display font-semibold text-base text-[#F5F7FF] flex items-center gap-2">
-                    <Globe className="w-4 h-4 text-[#6B95FF]" />
+                  <h3 className="font-display font-semibold text-base text-[#0E1320] flex items-center gap-2">
+                    <Globe className="w-4 h-4 text-[#2F5BFF]" />
                     {page.name}
                   </h3>
-                  <p className="text-xs font-mono text-[#7D8AA8] mt-0.5">{page.path}</p>
+                  <a
+                    href={page.path}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-mono text-[#2F5BFF] hover:underline mt-0.5"
+                  >
+                    {page.path}
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
                 </div>
                 <StatusDotLabel
                   label={page.status}
                   tone={page.status === "Published" ? "green" : "amber"}
                 />
               </div>
-              <p className="text-sm text-[#D7DFEF] pt-1">{page.heroTitle}</p>
-              <p className="text-xs text-[#929DB8] line-clamp-2">{page.heroSubtitle}</p>
+              <p className="text-sm font-semibold text-[#0E1320] pt-1 whitespace-pre-line leading-snug">
+                {page.heroTitle}
+              </p>
+              <p className="text-xs text-[#526078] line-clamp-2">{page.heroSubtitle}</p>
             </div>
-            <div className="flex items-center justify-between pt-3 border-t border-white/[0.06]">
-              <span className="text-[11px] font-mono text-[#7D8AA8] tabular-nums">
+            <div className="flex items-center justify-between pt-3 border-t border-[#EEF1F7]">
+              <span className="text-[11px] font-mono text-[#7A87A0] tabular-nums">
                 Updated {page.updatedAt}
               </span>
-              <button
-                type="button"
-                onClick={() => setEditing({ ...page })}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7AA2FF] hover:text-white cursor-pointer"
-              >
-                <Pencil className="w-3.5 h-3.5" /> Edit Page
-              </button>
+              <div className="flex items-center gap-3">
+                <a
+                  href={page.path}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#526078] hover:text-[#0E1320]"
+                >
+                  Open Live
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setEditing({ ...page })}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F5BFF] hover:text-[#1F44D6] cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" /> Edit Content
+                </button>
+              </div>
             </div>
           </div>
         ))}
@@ -1167,7 +1238,7 @@ function PagesManager() {
       <AdminModal
         isOpen={Boolean(editing)}
         title={editing ? `Edit ${editing.name}` : "Edit Page"}
-        subtitle="Session preview only — publishing requires backend CMS connection."
+        subtitle="Changes set to Published update live on your public website immediately."
         onClose={() => setEditing(null)}
       >
         {editing && (
@@ -1190,14 +1261,16 @@ function PagesManager() {
                   }
                   className={INPUT_CLS}
                 >
-                  <option value="Published">Published</option>
-                  <option value="Draft">Draft</option>
+                  <option value="Published">Published (Live on Website)</option>
+                  <option value="Draft">Draft (Keep Live Default)</option>
                 </select>
               </div>
             </div>
             <div>
-              <label className={LABEL_CLS}>Hero Headline</label>
-              <input
+              <label className={LABEL_CLS}>Hero Headline (press Enter for a 2-line heading)</label>
+              <textarea
+                rows={2}
+                required
                 value={editing.heroTitle}
                 onChange={(e) => setEditing({ ...editing, heroTitle: e.target.value })}
                 className={INPUT_CLS}
@@ -1206,29 +1279,35 @@ function PagesManager() {
             <div>
               <label className={LABEL_CLS}>Hero Subtitle</label>
               <textarea
-                rows={2}
+                rows={3}
                 value={editing.heroSubtitle}
                 onChange={(e) => setEditing({ ...editing, heroSubtitle: e.target.value })}
                 className={INPUT_CLS}
               />
             </div>
-            <div className="pt-2 border-t border-white/[0.06] space-y-3">
+            <div className="pt-2 border-t border-[#E6EAF2] space-y-3">
               <div>
-                <label className={LABEL_CLS}>Meta Title</label>
+                <label className={LABEL_CLS}>SEO Meta Title</label>
                 <input
                   value={editing.metaTitle}
                   onChange={(e) => setEditing({ ...editing, metaTitle: e.target.value })}
                   className={INPUT_CLS}
                 />
+                <p className="text-[11px] text-[#7A87A0] mt-1 tabular-nums">
+                  {editing.metaTitle.length} / 60 recommended characters
+                </p>
               </div>
               <div>
-                <label className={LABEL_CLS}>Meta Description</label>
+                <label className={LABEL_CLS}>SEO Meta Description</label>
                 <textarea
                   rows={2}
                   value={editing.metaDescription}
                   onChange={(e) => setEditing({ ...editing, metaDescription: e.target.value })}
                   className={INPUT_CLS}
                 />
+                <p className="text-[11px] text-[#7A87A0] mt-1 tabular-nums">
+                  {editing.metaDescription.length} / 160 recommended characters
+                </p>
               </div>
             </div>
             <div className="flex justify-end gap-2.5 pt-2">
@@ -1236,7 +1315,7 @@ function PagesManager() {
                 Cancel
               </button>
               <button type="submit" className={BTN_PRIMARY}>
-                Save Draft
+                Save &amp; Publish
               </button>
             </div>
           </form>

@@ -3,8 +3,16 @@ import { ShieldCheck, Lock, LogOut, Loader2, AlertTriangle } from "lucide-react"
 import { useAdmin } from "../AdminContext";
 
 export default function AdminAuthGate({ children }: { children: ReactNode }) {
-  const { authReady, user, isAuthorizedAdmin, dbLoading, dbError, signInWithGoogle, signOutAdmin } =
-    useAdmin();
+  const {
+    authReady,
+    user,
+    isAuthorizedAdmin,
+    dbLoading,
+    dbError,
+    authError,
+    signInWithGoogle,
+    signOutAdmin,
+  } = useAdmin();
 
   if (!authReady) {
     return (
@@ -37,6 +45,16 @@ export default function AdminAuthGate({ children }: { children: ReactNode }) {
               Sign in with your authorized Google account to write, manage, and publish blog articles live to the Insights page.
             </p>
           </div>
+
+          {authError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700 leading-relaxed flex items-start gap-2.5"
+            >
+              <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+              <span>{authError}</span>
+            </div>
+          )}
 
           <button
             type="button"

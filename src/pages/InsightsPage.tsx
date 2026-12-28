@@ -5,6 +5,7 @@ import { db, handleFirestoreError, OperationType } from "../lib/firebase";
 import type { BlogPost } from "../admin/types";
 import { BRAND } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
+import { usePageContent } from "../lib/publicCms";
 import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
 import { InsightsBannerVisual } from "../components/agency/BannerVisuals";
 import CtaSection from "../components/agency/CtaSection";
@@ -91,6 +92,9 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
   const [error, setError] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const pageContent = usePageContent("insights");
+  const heroLine1 = pageContent.heroLines[0] || "Ideas That Inspire.";
+  const heroLine2 = pageContent.heroLines[1] || "Insights That Drive Growth.";
 
   useEffect(() => {
     let active = true;
@@ -151,10 +155,11 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
   usePageSeo({
     title: currentPost
       ? currentPost.metaTitle || `${currentPost.title} | MohanInsights`
-      : "Insights & SEO Guides — MohanInsights Digital Growth Agency",
+      : pageContent.metaTitle || "Insights & SEO Guides — MohanInsights Digital Growth Agency",
     description: currentPost
       ? currentPost.metaDescription || currentPost.content.slice(0, 155)
-      : "Practical articles on technical SEO, keyword research, international search, and organic growth from MohanInsights.",
+      : pageContent.metaDescription ||
+        "Practical articles on technical SEO, keyword research, international search, and organic growth from MohanInsights.",
     path: currentPost ? `/insights/${currentPost.slug}` : "/insights",
     jsonLd,
   });
@@ -337,12 +342,13 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                 INSIGHTS &amp; KNOWLEDGE
               </p>
               <h1 className="font-display font-bold text-[2.1rem] sm:text-5xl tracking-[-0.025em] leading-[1.08] text-[#0E1320]">
-                Ideas That Inspire.
+                {heroLine1}
                 <br />
-                Insights That Drive Growth.
+                {heroLine2}
               </h1>
               <p className="font-sans text-[15px] sm:text-base text-[#4D5A72] leading-[1.6] max-w-md">
-                Practical guides and perspectives on SEO, content strategy and digital growth.
+                {pageContent.heroSubtitle ||
+                  "Practical guides and perspectives on SEO, content strategy and digital growth."}
               </p>
               <div className="pt-2">
                 <a

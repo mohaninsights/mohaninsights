@@ -24,6 +24,7 @@ import {
 } from "../data/agencyData";
 import { db } from "../lib/firebase";
 import { usePageSeo } from "../lib/seo";
+import { usePageContent, usePublicCms } from "../lib/publicCms";
 import type { BlogPost } from "../admin/types";
 import { ProjectFrame, Reveal } from "../components/agency/AgencyUI";
 import {
@@ -70,10 +71,17 @@ interface HomePageProps {
 export default function HomePage({ onNavigate }: HomePageProps) {
   const [insights, setInsights] = useState<BlogPost[]>([]);
   const [insightsLoaded, setInsightsLoaded] = useState(false);
+  const { services: liveServices } = usePublicCms();
+  const homeContent = usePageContent("home");
+  const heroLine1 = homeContent.heroLines[0] || "Grow Your Brand.";
+  const heroLine2 = homeContent.heroLines[1] || "Own Your Digital Future.";
 
   usePageSeo({
-    title: "MohanInsights — Digital Growth Agency | SEO, Content & Web Solutions",
+    title:
+      homeContent.metaTitle ||
+      "MohanInsights — Digital Growth Agency | SEO, Content & Web Solutions",
     description:
+      homeContent.metaDescription ||
       "MohanInsights is a digital growth agency combining strategic thinking, SEO execution, content marketing, and clean web solutions for businesses in India, UK, UAE, and USA.",
     path: "/",
     jsonLd: {
@@ -152,12 +160,27 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 transition={{ duration: 0.55, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
                 className="font-display font-bold text-[clamp(2.25rem,4.7vw,4.1rem)] leading-[1.07] tracking-[-0.025em] text-white"
               >
-                Grow Your Brand.
+                {heroLine1}
                 <br />
-                Own Your Digital{" "}
-                <span className="bg-gradient-to-r from-[#8BA6FF] to-[#B494FF] bg-clip-text text-transparent">
-                  Future.
-                </span>
+                {(() => {
+                  const words = heroLine2.split(" ");
+                  if (words.length <= 1) {
+                    return (
+                      <span className="bg-gradient-to-r from-[#8BA6FF] to-[#B494FF] bg-clip-text text-transparent">
+                        {heroLine2}
+                      </span>
+                    );
+                  }
+                  const lastWord = words.pop();
+                  return (
+                    <>
+                      {words.join(" ")}{" "}
+                      <span className="bg-gradient-to-r from-[#8BA6FF] to-[#B494FF] bg-clip-text text-transparent">
+                        {lastWord}
+                      </span>
+                    </>
+                  );
+                })()}
               </motion.h1>
 
               <motion.p
@@ -166,7 +189,8 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 transition={{ duration: 0.55, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
                 className="font-sans text-[15px] sm:text-lg text-[#C1CBE0] leading-[1.6] max-w-md"
               >
-                Strategic SEO, content marketing and modern web solutions for growing businesses.
+                {homeContent.heroSubtitle ||
+                  "Strategic SEO, content marketing and modern web solutions for growing businesses."}
               </motion.p>
 
               <motion.div
@@ -370,7 +394,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 
           {/* 3x2 Desktop / Stacked Horizontal Rows Mobile Glass Service Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
-            {SERVICES.map((srv, idx) => {
+            {liveServices.map((srv, idx) => {
               const Icon = SERVICE_ICON_MAP[srv.id] ?? Search;
               return (
                 <Reveal key={srv.id} delay={idx * 0.035}>

@@ -349,32 +349,32 @@ service cloud.firestore {
     }
 
     match /services/{serviceId} {
-      allow get: if isValidId(serviceId) && isAdmin();
-      allow list: if isAdmin();
+      allow get: if isValidId(serviceId) && (existing().status == 'Published' || isAdmin());
+      allow list: if existing().status == 'Published' || isAdmin();
       allow create: if isValidId(serviceId) && isAdmin() && isValidCmsService(incoming()) && incoming().id == serviceId;
       allow update: if isValidId(serviceId) && isValidCmsService(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'featuredImage', 'metaTitle', 'metaDescription', 'status']);
       allow delete: if isValidId(serviceId) && isAdmin();
     }
 
     match /portfolio/{itemId} {
-      allow get: if isValidId(itemId) && isAdmin();
-      allow list: if isAdmin();
+      allow get: if isValidId(itemId) && (existing().status == 'Published' || isAdmin());
+      allow list: if existing().status == 'Published' || isAdmin();
       allow create: if isValidId(itemId) && isAdmin() && isValidPortfolioItem(incoming()) && incoming().id == itemId;
       allow update: if isValidId(itemId) && isValidPortfolioItem(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'client', 'category', 'url', 'status', 'summary']);
       allow delete: if isValidId(itemId) && isAdmin();
     }
 
     match /caseStudies/{caseStudyId} {
-      allow get: if isValidId(caseStudyId) && isAdmin();
-      allow list: if isAdmin();
+      allow get: if isValidId(caseStudyId) && (existing().status == 'Published' || isAdmin());
+      allow list: if existing().status == 'Published' || isAdmin();
       allow create: if isValidId(caseStudyId) && isAdmin() && isValidCaseStudy(incoming()) && incoming().id == caseStudyId;
       allow update: if isValidId(caseStudyId) && isValidCaseStudy(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'client', 'industry', 'overview', 'challenge', 'strategy', 'execution', 'results', 'screenshotLabel', 'metaTitle', 'metaDescription', 'status']);
       allow delete: if isValidId(caseStudyId) && isAdmin();
     }
 
     match /pages/{pageId} {
-      allow get: if isValidId(pageId) && isAdmin();
-      allow list: if isAdmin();
+      allow get: if isValidId(pageId) && (existing().status == 'Published' || isAdmin());
+      allow list: if existing().status == 'Published' || isAdmin();
       allow create: if isValidId(pageId) && isAdmin() && isValidSitePage(incoming()) && incoming().id == pageId;
       allow update: if isValidId(pageId) && isValidSitePage(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'path', 'heroTitle', 'heroSubtitle', 'metaTitle', 'metaDescription', 'status', 'updatedAt']);
       allow delete: if isValidId(pageId) && isAdmin();

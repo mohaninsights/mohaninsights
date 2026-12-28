@@ -20,6 +20,11 @@ import {
   Calendar,
   Database,
   Loader2,
+  FileEdit,
+  FileText,
+  Layers,
+  Grid2x2,
+  BookOpen,
 } from "lucide-react";
 import { useAdmin } from "../AdminContext";
 import { LEAD_ACQUISITION_SERIES } from "../mockData";
@@ -109,17 +114,62 @@ export default function DashboardOverview() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <button type="button" onClick={() => navigate("leads")} className={BTN_PRIMARY}>
+          <button type="button" onClick={() => navigate("blog")} className={BTN_PRIMARY}>
             <Plus className="w-4 h-4" />
+            New Blog Post
+          </button>
+          <button type="button" onClick={() => navigate("pages")} className={BTN_SECONDARY}>
+            <FileText className="w-4 h-4" />
+            Edit Pages
+          </button>
+          <button type="button" onClick={() => navigate("leads")} className={BTN_SECONDARY}>
             Add Lead
           </button>
-          <button type="button" onClick={() => navigate("projects")} className={BTN_SECONDARY}>
-            <Plus className="w-4 h-4" />
-            New Project
-          </button>
-          <button type="button" onClick={() => navigate("invoices")} className={BTN_SECONDARY}>
-            Create Invoice
-          </button>
+        </div>
+      </div>
+
+      {/* Live Website CMS Quick Hub */}
+      <div className="rounded-2xl border border-[#D4DFFF] bg-gradient-to-r from-[#F4F7FF] via-white to-[#EEF2FF] p-5 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display font-bold text-base text-[#0E1320]">
+              Live Website Control Center
+            </h2>
+            <p className="text-xs text-[#526078]">
+              Any edit saved as Published syncs straight to your public website via Firestore.
+            </p>
+          </div>
+          <a
+            href="/"
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs font-semibold text-[#2F5BFF] hover:underline whitespace-nowrap"
+          >
+            Open Live Site ↗
+          </a>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          {[
+            { label: "Insights Blog", desc: `${blogPosts.filter((b) => b.status === "Published").length} published`, route: "blog" as const, icon: FileEdit },
+            { label: "Pages Content", desc: "All 8 live pages", route: "pages" as const, icon: FileText },
+            { label: "Services", desc: "Home & /services", route: "services" as const, icon: Layers },
+            { label: "Our Work", desc: "Portfolio grid", route: "portfolio" as const, icon: Grid2x2 },
+            { label: "Case Studies", desc: "Detailed stories", route: "case-studies" as const, icon: BookOpen },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.route}
+                type="button"
+                onClick={() => navigate(item.route)}
+                className="text-left rounded-xl border border-[#DCE2EE] bg-white hover:border-[#2F5BFF]/60 p-3.5 transition-colors cursor-pointer space-y-1.5 shadow-[0_4px_14px_-10px_rgba(14,19,32,0.12)]"
+              >
+                <Icon className="w-4 h-4 text-[#2F5BFF]" aria-hidden="true" />
+                <p className="font-display font-semibold text-sm text-[#0E1320]">{item.label}</p>
+                <p className="text-[11px] text-[#64728A]">{item.desc}</p>
+              </button>
+            );
+          })}
         </div>
       </div>
 

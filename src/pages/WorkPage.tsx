@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { WORK_ITEMS, type WorkItem } from "../data/agencyData";
+import type { WorkItem } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
+import { usePageContent, usePublicCms } from "../lib/publicCms";
 import { Breadcrumbs, ProjectFrame, Reveal } from "../components/agency/AgencyUI";
 import { WorkCollageVisual } from "../components/agency/BannerVisuals";
 import CtaSection from "../components/agency/CtaSection";
@@ -10,23 +11,31 @@ interface WorkPageProps {
   onNavigate: (href: string) => void;
 }
 
-const AVAILABLE_CATEGORIES = Array.from(new Set(WORK_ITEMS.map((item) => item.category)));
-const FILTERS: Array<"All" | WorkItem["category"]> = ["All", ...AVAILABLE_CATEGORIES];
-
 export default function WorkPage({ onNavigate }: WorkPageProps) {
   const [activeFilter, setActiveFilter] = useState<"All" | WorkItem["category"]>("All");
+  const { workItems } = usePublicCms();
+  const pageContent = usePageContent("work");
+  const heroLine1 = pageContent.heroLines[0] || "Creative Thinking.";
+  const heroLine2 = pageContent.heroLines[1] || "Digital Experiences That Matter.";
+
+  const availableCategories = useMemo(
+    () => Array.from(new Set(workItems.map((item) => item.category))),
+    [workItems]
+  );
+  const filters: Array<"All" | WorkItem["category"]> = ["All", ...availableCategories];
 
   usePageSeo({
-    title: "Our Work — MohanInsights Digital Growth Agency",
+    title: pageContent.metaTitle || "Our Work — MohanInsights Digital Growth Agency",
     description:
+      pageContent.metaDescription ||
       "Selected SEO projects, Search Console case studies, audit methodologies, and search-ready web systems delivered by MohanInsights.",
     path: "/work",
   });
 
   const filtered =
     activeFilter === "All"
-      ? WORK_ITEMS
-      : WORK_ITEMS.filter((item) => item.category === activeFilter);
+      ? workItems
+      : workItems.filter((item) => item.category === activeFilter);
 
   return (
     <div className="bg-[#F6F8FC]">
@@ -46,12 +55,13 @@ export default function WorkPage({ onNavigate }: WorkPageProps) {
               />
               <p className="text-xs sm:text-sm font-medium text-[#2F5BFF] pt-1">Our Work</p>
               <h1 className="font-display font-bold text-[2.1rem] sm:text-5xl tracking-[-0.025em] leading-[1.08] text-[#0E1320]">
-                Creative Thinking.
+                {heroLine1}
                 <br />
-                Digital Experiences That Matter.
+                {heroLine2}
               </h1>
               <p className="font-sans text-[15px] sm:text-base text-[#4D5A72] leading-[1.6] max-w-md">
-                A curated collection of digital projects, websites and creative solutions.
+                {pageContent.heroSubtitle ||
+                  "A curated collection of digital projects, websites and creative solutions."}
               </p>
               <div className="pt-2">
                 <a
@@ -82,9 +92,9 @@ export default function WorkPage({ onNavigate }: WorkPageProps) {
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           {/* Interactive Filter Controls — shown automatically once multiple categories exist */}
-          {AVAILABLE_CATEGORIES.length > 1 && (
+          {availableCategories.length > 1 && (
             <div className="flex flex-wrap items-center gap-2 mb-12" role="tablist" aria-label="Filter work by category">
-              {FILTERS.map((filter) => {
+              {filters.map((filter) => {
                 const isActive = activeFilter === filter;
                 return (
                   <button

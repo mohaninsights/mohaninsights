@@ -89,6 +89,7 @@ interface AdminContextValue {
   isAuthorizedAdmin: boolean;
   dbLoading: boolean;
   dbError: string | null;
+  authError: string | null;
   isSeeded: boolean;
   isSeeding: boolean;
   signInWithGoogle: () => Promise<void>;
@@ -414,6 +415,7 @@ export function AdminProvider({
   const [isAuthorizedAdmin, setIsAuthorizedAdmin] = useState(false);
   const [dbLoading, setDbLoading] = useState(false);
   const [dbError, setDbError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [isSeeded, setIsSeeded] = useState(true);
   const [isSeeding, setIsSeeding] = useState(false);
 
@@ -805,13 +807,30 @@ export function AdminProvider({
   }, [loadWorkspace]);
 
   const signInWithGoogle = useCallback(async () => {
+    setAuthError(null);
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
       const code = (err as { code?: string })?.code;
-      if (code !== "auth/popup-closed-by-user") {
-        notify("Google sign-in failed. Please try again.", "error");
+      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+        return;
       }
+      if (code === "auth/unauthorized-domain") {
+        const host = typeof window !== "undefined" ? window.location.hostname : "this domain";
+        const msg = `Domain "${host}" is not authorized in Firebase Authentication. Add it under Firebase Console → Authentication → Settings → Authorized domains.`;
+        setAuthError(msg);
+        notify(msg, "error");
+        return;
+      }
+      if (code === "auth/popup-blocked") {
+        const msg = "Your browser blocked the Google sign-in popup. Please allow popups for this site and try again.";
+        setAuthError(msg);
+        notify(msg, "error");
+        return;
+      }
+      const msg = "Google sign-in failed. Please try again.";
+      setAuthError(msg);
+      notify(msg, "error");
     }
   }, [notify]);
 
@@ -936,6 +955,7 @@ export function AdminProvider({
         isAuthorizedAdmin,
         dbLoading,
         dbError,
+        authError,
         isSeeded,
         isSeeding,
         signInWithGoogle,

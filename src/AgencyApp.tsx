@@ -11,6 +11,7 @@ import InsightsPage from "./pages/InsightsPage";
 import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
 import FounderPage, { type FounderSection } from "./pages/FounderPage";
+import { PublicCmsProvider } from "./lib/publicCms";
 
 function normalizePath(path: string): string {
   const cleaned = path.replace(/\/+$/, "");
@@ -116,27 +117,29 @@ export default function AgencyApp() {
     pathname === "/founder/resume";
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="agency-root min-h-screen flex flex-col bg-[#05070D] text-[#F5F7FF] selection:bg-[#2F5BFF] selection:text-white">
-        <ScrollProgressBar />
-        <AgencyHeader currentPath={navActivePath} onNavigate={navigate} lightTone={isLightHeader} />
+    <PublicCmsProvider>
+      <MotionConfig reducedMotion="user">
+        <div className="agency-root min-h-screen flex flex-col bg-[#05070D] text-[#F5F7FF] selection:bg-[#2F5BFF] selection:text-white">
+          <ScrollProgressBar />
+          <AgencyHeader currentPath={navActivePath} onNavigate={navigate} lightTone={isLightHeader} />
 
-        <main className="flex-1">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={pathname}
-              initial={{ opacity: 0.01 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0.01 }}
-              transition={{ duration: 0.18, ease: "easeOut" }}
-            >
-              {renderRoute()}
-            </motion.div>
-          </AnimatePresence>
-        </main>
+          <main className="flex-1">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={pathname}
+                initial={{ opacity: 0.01 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0.01 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
+              >
+                {renderRoute()}
+              </motion.div>
+            </AnimatePresence>
+          </main>
 
-        <AgencyFooter onNavigate={navigate} />
-      </div>
-    </MotionConfig>
+          <AgencyFooter onNavigate={navigate} />
+        </div>
+      </MotionConfig>
+    </PublicCmsProvider>
   );
 }
