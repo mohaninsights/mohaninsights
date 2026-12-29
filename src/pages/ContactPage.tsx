@@ -1,6 +1,21 @@
 import { type FormEvent, useState } from "react";
-import { ArrowRight, ArrowUpRight, Check, Copy, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { doc, setDoc } from "firebase/firestore/lite";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  Loader2,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Send,
+} from "lucide-react";
 import { BRAND } from "../data/agencyData";
+import { publicDb } from "../lib/firebase";
+import type { Lead } from "../admin/types";
 import { usePageSeo } from "../lib/seo";
 import { usePageContent, usePublicCms } from "../lib/publicCms";
 import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
@@ -23,7 +38,8 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
   const [market, setMarket] = useState("United Kingdom");
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [prepared, setPrepared] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedLead, setSubmittedLead] = useState<Lead | null>(null);
   const [copied, setCopied] = useState(false);
 
   usePageSeo({
@@ -34,36 +50,88 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
     path: "/contact",
   });
 
+  const activeName = submittedLead ? submittedLead.name : name.trim();
+  const activeEmail = submittedLead ? submittedLead.email : email.trim();
+  const activeWebsite = submittedLead ? submittedLead.company : website.trim();
+  const activeService = submittedLead ? submittedLead.service : service;
+  const activeMarket = submittedLead ? submittedLead.country : market;
+  const activeMessage = submittedLead ? submittedLead.notes : message.trim();
+
   const summaryText = [
-    `Name: ${name.trim()}`,
-    `Email: ${email.trim()}`,
-    website.trim() ? `Website: ${website.trim()}` : null,
-    `Service Focus: ${service}`,
-    `Target Market: ${market}`,
+    `Name: ${activeName}`,
+    `Email: ${activeEmail}`,
+    activeWebsite ? `Website: ${activeWebsite}` : null,
+    `Service Focus: ${activeService}`,
+    `Target Market: ${activeMarket}`,
     "",
     "Project Details:",
-    message.trim(),
+    activeMessage,
   ]
     .filter((line): line is string => line !== null)
     .join("\n");
 
   const mailtoHref = `mailto:${BRAND.email}?subject=${encodeURIComponent(
-    `Project Enquiry — ${service} (${name.trim() || "New Enquiry"})`
+    `Project Enquiry — ${activeService} (${activeName || "New Enquiry"})`
   )}&body=${encodeURIComponent(summaryText)}`;
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) {
+    if (submitting) return;
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedWebsite = website.trim();
+    const trimmedMessage = message.trim();
+
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
       setError("Please fill in your name, email address, and a brief project message.");
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setError("Please enter a valid email address.");
       return;
     }
+
     setError(null);
-    setPrepared(true);
-    window.location.href = mailtoHref;
+    setSubmitting(true);
+
+    const nowIso = new Date().toISOString();
+    const leadId = `lead-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const newLead: Lead = {
+      id: leadId,
+      name: trimmedName.slice(0, 140),
+      company: trimmedWebsite.slice(0, 160),
+      email: trimmedEmail.slice(0, 160),
+      country: market.slice(0, 100),
+      service: (service || "General Enquiry / Audit").slice(0, 140),
+      source: "Website Form",
+      status: "New",
+      followUpDate: nowIso.slice(0, 10),
+      assignedTo: "Mohan Kumar",
+      estimatedValue: 0,
+      notes: trimmedMessage.slice(0, 3000),
+      createdAt: nowIso,
+    };
+
+    try {
+      await setDoc(doc(publicDb, "leads", leadId), newLead);
+      setSubmittedLead(newLead);
+    } catch {
+      setError(
+        `We couldn't submit your enquiry right now. Please try again, or use Copy Summary / Send via Email to reach ${BRAND.email}.`
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleReset = () => {
+    setSubmittedLead(null);
+    setName("");
+    setEmail("");
+    setWebsite("");
+    setMessage("");
+    setError(null);
+    setCopied(false);
   };
 
   const handleCopy = async () => {
@@ -141,6 +209,89 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
           {/* Form */}
           <Reveal className="lg:col-span-7">
+            {submittedLead ? (
+              <div className="rounded-3xl border border-emerald-200 bg-white p-7 sm:p-10 space-y-6 shadow-[0_20px_50px_-34px_rgba(14,19,32,0.18)]">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-6 h-6 text-emerald-600" aria-hidden="true" />
+                  </div>
+                  <div className="space-y-1">
+                    <h2 className="font-display font-bold text-2xl text-[#0E1320]">
+                      Enquiry Received!
+                    </h2>
+                    <p className="text-sm text-[#4D5A72] leading-relaxed">
+                      Thank you, <span className="font-semibold text-[#0E1320]">{submittedLead.name}</span>. Your
+                      project details have been sent directly to our dashboard — you don&apos;t need to
+                      open an email app. We&apos;ll reply to{" "}
+                      <span className="font-medium text-[#0E1320]">{submittedLead.email}</span> shortly.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-[#E6EAF2] bg-[#F8FAFD] p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#64728A] mb-0.5">
+                      Name
+                    </span>
+                    <span className="text-[#0E1320] font-medium">{submittedLead.name}</span>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#64728A] mb-0.5">
+                      Email
+                    </span>
+                    <span className="text-[#0E1320] font-medium break-all">{submittedLead.email}</span>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#64728A] mb-0.5">
+                      Service
+                    </span>
+                    <span className="text-[#0E1320] font-medium">{submittedLead.service}</span>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#64728A] mb-0.5">
+                      Target Market
+                    </span>
+                    <span className="text-[#0E1320] font-medium">{submittedLead.country}</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#1F44D6] text-white font-display font-semibold text-sm transition-colors cursor-pointer"
+                  >
+                    Send Another Enquiry
+                  </button>
+
+                  <a
+                    href={mailtoHref}
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-[#DCE2EE] bg-white hover:border-[#2F5BFF]/50 text-[#0E1320] font-display font-semibold text-sm transition-colors"
+                  >
+                    <Mail className="w-4 h-4" aria-hidden="true" />
+                    Also Email Directly
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-[#DCE2EE] bg-white hover:border-[#2F5BFF]/50 text-[#0E1320] font-display font-semibold text-sm transition-colors cursor-pointer"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4" aria-hidden="true" />
+                        Copy Summary
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            ) : (
             <form
               onSubmit={handleSubmit}
               noValidate
@@ -151,8 +302,8 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                   Project Enquiry
                 </h2>
                 <p className="text-sm text-[#5A6780]">
-                  Submitting opens your email app with a pre-filled enquiry summary — or copy the
-                  summary below to send manually.
+                  Submit your project details below — your enquiry goes straight to our team
+                  dashboard without needing to open an email app.
                 </p>
               </div>
 
@@ -257,30 +408,35 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
               </div>
 
               {error && (
-                <p role="alert" className="text-sm text-rose-600 font-medium">
-                  {error}
-                </p>
-              )}
-
-              {prepared && (
-                <div className="rounded-xl border border-[#C9D8FF] bg-[#EEF3FF] p-4 space-y-2 text-sm text-[#1E3369]">
-                  <p className="font-semibold">
-                    Email draft prepared for {BRAND.email}.
-                  </p>
-                  <p className="text-xs leading-relaxed text-[#384C82]">
-                    If your email app didn&apos;t open automatically, click Copy Summary and send it
-                    directly to {BRAND.email} or via WhatsApp.
-                  </p>
+                <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-700 space-y-2">
+                  <p className="font-medium">{error}</p>
+                  <a
+                    href={mailtoHref}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-800 underline"
+                  >
+                    <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                    Send via Email App instead
+                  </a>
                 </div>
               )}
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#1F44D6] text-white font-display font-semibold text-sm transition-colors cursor-pointer"
+                  disabled={submitting}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#1F44D6] disabled:opacity-65 text-white font-display font-semibold text-sm transition-colors cursor-pointer"
                 >
-                  <Mail className="w-4 h-4" aria-hidden="true" />
-                  Prepare Email Enquiry
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                      Sending Enquiry...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" aria-hidden="true" />
+                      Send Enquiry
+                    </>
+                  )}
                 </button>
 
                 <button
@@ -302,6 +458,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                 </button>
               </div>
             </form>
+            )}
           </Reveal>
 
           {/* Direct Channels */}

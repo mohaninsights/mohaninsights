@@ -57,11 +57,19 @@ export default function DashboardOverview() {
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
     .slice(0, 4);
 
+  const newLeadsCount = leads.filter((l) => l.status === "New").length;
+  const recentLeads = [...leads]
+    .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))
+    .slice(0, 5);
+
   const summaryCards = [
     {
       label: "Total Leads",
       value: leads.length,
-      note: `${leads.filter((l) => l.status === "Qualified" || l.status === "Proposal Sent").length} active in pipeline`,
+      note:
+        newLeadsCount > 0
+          ? `${newLeadsCount} new ${newLeadsCount === 1 ? "enquiry" : "enquiries"} awaiting review`
+          : `${leads.filter((l) => l.status === "Qualified" || l.status === "Proposal Sent").length} active in pipeline`,
       icon: Users,
       route: "leads" as const,
       accent: "text-[#6E96FF]",
@@ -358,17 +366,30 @@ export default function DashboardOverview() {
             </button>
           </div>
           <div className="divide-y divide-white/[0.06]">
-            {leads.slice(0, 4).map((lead) => (
-              <div key={lead.id} className="px-5 py-3.5 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-[#F5F7FF] truncate">{lead.name}</p>
-                  <p className="text-xs text-[#7A87A4] truncate">
-                    {lead.company} · {lead.country}
-                  </p>
-                </div>
-                <StatusDotLabel label={lead.status} tone={leadTone(lead.status)} />
+            {recentLeads.length === 0 ? (
+              <div className="px-5 py-8 text-center text-xs text-[#7A87A4]">
+                No enquiries yet. Submissions from /contact appear here automatically.
               </div>
-            ))}
+            ) : (
+              recentLeads.map((lead) => (
+                <button
+                  key={lead.id}
+                  type="button"
+                  onClick={() => navigate("leads")}
+                  className="w-full text-left px-5 py-3.5 hover:bg-white/[0.03] transition-colors flex items-start justify-between gap-3 cursor-pointer"
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="text-sm font-medium text-[#F5F7FF] truncate">{lead.name}</p>
+                    <p className="text-xs text-[#929DB8] truncate">{lead.email}</p>
+                    <p className="text-[11px] text-[#7AA2FF] truncate">
+                      {lead.service}
+                      {lead.createdAt ? ` · ${lead.createdAt.slice(0, 10)}` : ""}
+                    </p>
+                  </div>
+                  <StatusDotLabel label={lead.status} tone={leadTone(lead.status)} />
+                </button>
+              ))
+            )}
           </div>
         </div>
 

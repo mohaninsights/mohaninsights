@@ -67,15 +67,67 @@ const INSIGHT_CATEGORY_PRESETS = [
   "Web & Technology",
 ];
 
+function renderInlinePreview(text: string) {
+  const tokenRegex = /(\*\*[^*]+\*\*|\*[^*\n]+\*|\[[^\]]+\]\([^)]+\))/g;
+  return text.split(tokenRegex).map((part, idx) => {
+    if (!part) return null;
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-[#0E1320]">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return (
+        <em key={idx} className="italic">
+          {part.slice(1, -1)}
+        </em>
+      );
+    }
+    const linkMatch = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+    if (linkMatch) {
+      const [, label, rawUrl] = linkMatch;
+      const url = rawUrl.trim();
+      const safe =
+        (url.startsWith("/") && !url.startsWith("//")) ||
+        url.startsWith("https://") ||
+        url.startsWith("http://") ||
+        url.startsWith("mailto:");
+      return safe ? (
+        <a
+          key={idx}
+          href={url}
+          target={url.startsWith("http") ? "_blank" : undefined}
+          rel={url.startsWith("http") ? "noopener noreferrer" : undefined}
+          className="text-[#2F5BFF] underline underline-offset-2"
+        >
+          {label}
+        </a>
+      ) : (
+        <span key={idx}>{label}</span>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
 function renderSafeMarkdownPreview(text: string) {
   const lines = text.split("\n");
   return lines.map((line, idx) => {
     const trimmed = line.trim();
     if (!trimmed) return <div key={idx} className="h-3" />;
+    if (trimmed.startsWith("### ")) {
+      return (
+        <h4 key={idx} className="font-display font-semibold text-base text-[#0E1320] mt-3 mb-1">
+          {renderInlinePreview(trimmed.slice(4))}
+        </h4>
+      );
+    }
     if (trimmed.startsWith("## ")) {
       return (
         <h3 key={idx} className="font-display font-semibold text-lg text-[#0E1320] mt-4 mb-1.5">
-          {trimmed.slice(3)}
+          {renderInlinePreview(trimmed.slice(3))}
         </h3>
       );
     }
@@ -85,20 +137,20 @@ function renderSafeMarkdownPreview(text: string) {
           key={idx}
           className="border-l-2 border-[#2F5BFF] pl-3.5 py-1 italic text-[#364359] bg-[#F4F7FC] rounded-r my-2"
         >
-          {trimmed.slice(2)}
+          {renderInlinePreview(trimmed.slice(2))}
         </blockquote>
       );
     }
     if (trimmed.startsWith("- ")) {
       return (
         <li key={idx} className="ml-5 list-disc text-sm text-[#364359] leading-relaxed">
-          {trimmed.slice(2)}
+          {renderInlinePreview(trimmed.slice(2))}
         </li>
       );
     }
     return (
       <p key={idx} className="text-sm text-[#364359] leading-relaxed">
-        {trimmed}
+        {renderInlinePreview(trimmed)}
       </p>
     );
   });
@@ -1617,10 +1669,10 @@ function BlogManager() {
                       )}
                     </td>
                     <td className="py-3.5 px-5 text-[#4D5A72]">{post.category}</td>
-                    <td className="py-3.5 px-5 font-mono text-xs text-[#64728A] tabular-nums">
+                    <td className="py-3.5 px-5 font-mono text-xs text-[#64728A] tabular-nums whitespace-nowrap">
                       {post.updatedAt}
                     </td>
-                    <td className="py-3.5 px-5">
+                    <td className="py-3.5 px-5 whitespace-nowrap">
                       <StatusDotLabel
                         label={post.status}
                         tone={post.status === "Published" ? "green" : "amber"}

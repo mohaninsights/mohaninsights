@@ -8,9 +8,12 @@ interface TopbarProps {
 }
 
 export default function Topbar({ onOpenMobile }: TopbarProps) {
-  const { route, globalSearch, setGlobalSearch, activities, navigate, user, signOutAdmin } = useAdmin();
+  const { route, globalSearch, setGlobalSearch, activities, leads, navigate, user, signOutAdmin } = useAdmin();
   const [notifOpen, setNotifOpen] = useState(false);
 
+  const newLeads = [...leads]
+    .filter((l) => l.status === "New")
+    .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
   const activeItem = SIDEBAR_GROUPS.flatMap((g) => g.items).find((i) => i.id === route);
   const activeGroup = SIDEBAR_GROUPS.find((g) => g.items.some((i) => i.id === route));
 
@@ -68,10 +71,15 @@ export default function Topbar({ onOpenMobile }: TopbarProps) {
           <button
             type="button"
             onClick={() => setNotifOpen((prev) => !prev)}
-            aria-label="Recent activity notifications"
-            className="w-9 h-9 rounded-lg border border-[#DCE2EE] bg-white hover:bg-[#F4F6FB] text-[#4D5A72] flex items-center justify-center cursor-pointer transition-colors"
+            aria-label={`Notifications${newLeads.length > 0 ? ` (${newLeads.length} new leads)` : ""}`}
+            className="relative w-9 h-9 rounded-lg border border-[#DCE2EE] bg-white hover:bg-[#F4F6FB] text-[#4D5A72] flex items-center justify-center cursor-pointer transition-colors"
           >
             <Bell className="w-4 h-4" />
+            {newLeads.length > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#2F5BFF] text-white text-[10px] font-mono font-semibold flex items-center justify-center leading-none tabular-nums shadow-xs">
+                {newLeads.length > 9 ? "9+" : newLeads.length}
+              </span>
+            )}
           </button>
 
           {notifOpen && (
@@ -82,9 +90,51 @@ export default function Topbar({ onOpenMobile }: TopbarProps) {
                 aria-hidden="true"
               />
               <div className="absolute right-0 mt-2 w-80 max-w-[85vw] rounded-xl border border-[#DCE2EE] bg-white shadow-[0_18px_45px_-16px_rgba(14,19,32,0.18)] z-20 overflow-hidden">
+                {newLeads.length > 0 && (
+                  <div className="border-b border-[#E6EAF2]">
+                    <div className="px-4 py-2.5 bg-[#F4F7FF] border-b border-[#E6EAF2] flex items-center justify-between">
+                      <span className="font-display font-semibold text-xs text-[#1D3FD1]">
+                        New Enquiries ({newLeads.length})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotifOpen(false);
+                          navigate("leads");
+                        }}
+                        className="text-[11px] font-medium text-[#2F5BFF] hover:underline cursor-pointer"
+                      >
+                        Open CRM
+                      </button>
+                    </div>
+                    <div className="divide-y divide-[#EEF1F7] max-h-44 overflow-y-auto">
+                      {newLeads.slice(0, 4).map((lead) => (
+                        <button
+                          key={lead.id}
+                          type="button"
+                          onClick={() => {
+                            setNotifOpen(false);
+                            navigate("leads");
+                          }}
+                          className="w-full text-left px-4 py-2.5 hover:bg-[#F8FAFD] transition-colors cursor-pointer space-y-0.5"
+                        >
+                          <p className="text-xs font-semibold text-[#0E1320] truncate">
+                            {lead.name}
+                          </p>
+                          <p className="text-[11px] text-[#4D5A72] truncate">
+                            {lead.email}
+                          </p>
+                          <p className="text-[10px] font-medium text-[#2F5BFF] truncate">
+                            {lead.service}
+                          </p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <div className="px-4 py-3 border-b border-[#E6EAF2] flex items-center justify-between">
                   <span className="font-display font-semibold text-xs text-[#0E1320]">
-                    Session Activity
+                    Recent Activity
                   </span>
                   <button
                     type="button"
@@ -97,15 +147,19 @@ export default function Topbar({ onOpenMobile }: TopbarProps) {
                     View all
                   </button>
                 </div>
-                <div className="divide-y divide-[#EEF1F7] max-h-64 overflow-y-auto">
-                  {activities.slice(0, 5).map((item) => (
-                    <div key={item.id} className="px-4 py-3 space-y-0.5">
-                      <p className="text-xs text-[#2C364B] leading-snug">{item.action}</p>
-                      <p className="text-[10px] font-mono text-[#7A87A0]">
-                        {item.module} · {item.timestamp}
-                      </p>
-                    </div>
-                  ))}
+                <div className="divide-y divide-[#EEF1F7] max-h-52 overflow-y-auto">
+                  {activities.length === 0 ? (
+                    <p className="px-4 py-4 text-xs text-[#64728A]">No activity logged yet.</p>
+                  ) : (
+                    activities.slice(0, 5).map((item) => (
+                      <div key={item.id} className="px-4 py-3 space-y-0.5">
+                        <p className="text-xs text-[#2C364B] leading-snug">{item.action}</p>
+                        <p className="text-[10px] font-mono text-[#7A87A0]">
+                          {item.module} · {item.timestamp}
+                        </p>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
             </>

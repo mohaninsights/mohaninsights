@@ -17,6 +17,7 @@ import {
   getDoc,
   getDocs,
   limit,
+  onSnapshot,
   query,
   serverTimestamp,
   setDoc,
@@ -926,6 +927,43 @@ export function AdminProvider({
     });
     return unsub;
   }, [loadWorkspace]);
+
+  // Real-time listener for incoming website leads while admin is signed in
+  useEffect(() => {
+    if (!authReady || !isAuthorizedAdmin || !user) return;
+    let initialSnapshot = true;
+    const knownIds = new Set<string>();
+    const q = query(collection(db, "leads"), limit(100));
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        const rows = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Lead) }));
+        rows.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        if (initialSnapshot) {
+          rows.forEach((r) => knownIds.add(r.id));
+          initialSnapshot = false;
+        } else {
+          rows.forEach((r) => {
+            if (!knownIds.has(r.id)) {
+              knownIds.add(r.id);
+              if (r.source === "Website Form" && r.status === "New") {
+                notify(`New lead: ${r.name} (${r.service})`, "info");
+              }
+            }
+          });
+        }
+        setLeadsState(rows);
+      },
+      (err) => {
+        try {
+          handleFirestoreError(err, OperationType.LIST, "leads");
+        } catch {
+          // Keep existing in-memory leads if real-time listener is interrupted
+        }
+      }
+    );
+    return () => unsub();
+  }, [authReady, isAuthorizedAdmin, user, notify]);
 
   const signInWithGoogle = useCallback(async () => {
     setAuthError(null);

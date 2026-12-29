@@ -310,7 +310,7 @@
   },
   "firestore": {
     "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminUser" }, "description": "Admin allowlist records" },
-    "/leads/{leadId}": { "schema": { "$ref": "#/entities/Lead" }, "description": "CRM leads" },
+    "/leads/{leadId}": { "schema": { "$ref": "#/entities/Lead" }, "description": "CRM leads (public create allowed strictly as status New / source Website Form / estimatedValue 0; admin-only read/update/delete)" },
     "/clients/{clientId}": { "schema": { "$ref": "#/entities/Client" }, "description": "Agency clients" },
     "/projects/{projectId}": { "schema": { "$ref": "#/entities/AgencyProject" }, "description": "Agency projects" },
     "/tasks/{taskId}": { "schema": { "$ref": "#/entities/AgencyTask" }, "description": "Agency tasks" },

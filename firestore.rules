@@ -74,6 +74,17 @@ service cloud.firestore {
         && isStr(data.createdAt, 40);
     }
 
+    function isValidPublicLead(data) {
+      return isValidLead(data)
+        && data.status == 'New'
+        && data.source == 'Website Form'
+        && data.assignedTo == 'Mohan Kumar'
+        && data.estimatedValue == 0
+        && data.email.size() >= 5
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.notes.size() >= 1;
+    }
+
     function isValidClient(data) {
       return data.keys().hasAll(['id', 'name', 'company', 'country', 'email', 'phone', 'website', 'status', 'joinedDate', 'notes', 'documents'])
         && data.keys().hasOnly(['id', 'name', 'company', 'country', 'email', 'phone', 'website', 'status', 'joinedDate', 'notes', 'documents'])
@@ -311,7 +322,9 @@ service cloud.firestore {
     match /leads/{leadId} {
       allow get: if isValidId(leadId) && isAdmin();
       allow list: if isAdmin();
-      allow create: if isValidId(leadId) && isAdmin() && isValidLead(incoming()) && incoming().id == leadId;
+      allow create: if isValidId(leadId) && incoming().id == leadId && (
+        (isAdmin() && isValidLead(incoming())) || isValidPublicLead(incoming())
+      );
       allow update: if isValidId(leadId) && isValidLead(incoming()) && isAdmin() && incoming().id == existing().id && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'company', 'email', 'country', 'service', 'source', 'status', 'followUpDate', 'assignedTo', 'estimatedValue', 'notes']);
       allow delete: if isValidId(leadId) && isAdmin();
     }

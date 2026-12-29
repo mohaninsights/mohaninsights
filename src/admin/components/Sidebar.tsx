@@ -89,7 +89,8 @@ export default function Sidebar({
   mobileOpen,
   onCloseMobile,
 }: SidebarProps) {
-  const { route, navigate } = useAdmin();
+  const { route, navigate, leads } = useAdmin();
+  const newLeadsCount = leads.filter((l) => l.status === "New").length;
 
   const renderContent = (isMobile: boolean) => {
     const isNarrow = !isMobile && collapsed;
@@ -191,7 +192,12 @@ export default function Sidebar({
                       }`}
                       aria-hidden="true"
                     />
-                    {!isNarrow && <span className="truncate">{item.name}</span>}
+                    {!isNarrow && <span className="truncate flex-1">{item.name}</span>}
+                    {!isNarrow && item.id === "leads" && newLeadsCount > 0 && (
+                      <span className="ml-auto px-1.5 py-0.5 rounded-full bg-[#2F5BFF] text-white text-[10px] font-mono font-semibold leading-none tabular-nums">
+                        {newLeadsCount}
+                      </span>
+                    )}
                   </a>
                 );
               })}

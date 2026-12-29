@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { collection, getDocs, limit, query, where } from "firebase/firestore/lite";
 import { ArrowLeft, ArrowRight, BookOpen, Calendar, Search, Tag } from "lucide-react";
 import { publicDb, handleFirestoreError, OperationType } from "../lib/firebase";
@@ -24,6 +24,59 @@ const INSIGHT_CATEGORIES = [
   "Web & Technology",
 ];
 
+function isSafeHref(rawUrl: string): boolean {
+  const url = rawUrl.trim();
+  if (url.startsWith("/") && !url.startsWith("//")) return true;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" || parsed.protocol === "mailto:";
+  } catch {
+    return false;
+  }
+}
+
+function renderInlineMarkdown(text: string): ReactNode[] {
+  const tokenRegex = /(\*\*[^*]+\*\*|\*[^*\n]+\*|\[[^\]]+\]\([^)]+\))/g;
+  const parts = text.split(tokenRegex);
+  return parts.map((part, idx) => {
+    if (!part) return null;
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-[#0E1320]">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return (
+        <em key={idx} className="italic">
+          {part.slice(1, -1)}
+        </em>
+      );
+    }
+    const linkMatch = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+    if (linkMatch) {
+      const [, label, href] = linkMatch;
+      if (isSafeHref(href)) {
+        const isExternal = href.startsWith("http://") || href.startsWith("https://");
+        return (
+          <a
+            key={idx}
+            href={href.trim()}
+            target={isExternal ? "_blank" : undefined}
+            rel={isExternal ? "noopener noreferrer" : undefined}
+            className="text-[#2F5BFF] underline underline-offset-2 hover:text-[#1F44D6]"
+          >
+            {label}
+          </a>
+        );
+      }
+      return <Fragment key={idx}>{label}</Fragment>;
+    }
+    return <Fragment key={idx}>{part}</Fragment>;
+  });
+}
+
 function renderSafeMarkdown(content: string) {
   return content.split("\n").map((line, idx) => {
     const trimmed = line.trim();
@@ -34,7 +87,7 @@ function renderSafeMarkdown(content: string) {
           key={idx}
           className="font-display font-semibold text-lg sm:text-xl text-[#0E1320] mt-7 mb-2"
         >
-          {trimmed.slice(4)}
+          {renderInlineMarkdown(trimmed.slice(4))}
         </h3>
       );
     }
@@ -44,7 +97,7 @@ function renderSafeMarkdown(content: string) {
           key={idx}
           className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.02em] text-[#0E1320] mt-10 mb-3"
         >
-          {trimmed.slice(3)}
+          {renderInlineMarkdown(trimmed.slice(3))}
         </h2>
       );
     }
@@ -54,7 +107,7 @@ function renderSafeMarkdown(content: string) {
           key={idx}
           className="rounded-xl border border-[#DCE2EE] bg-[#F4F7FC] px-5 py-4 text-[15px] sm:text-base italic text-[#2D384D] my-5"
         >
-          {trimmed.slice(2)}
+          {renderInlineMarkdown(trimmed.slice(2))}
         </blockquote>
       );
     }
@@ -64,7 +117,7 @@ function renderSafeMarkdown(content: string) {
           key={idx}
           className="ml-5 list-disc text-[15px] sm:text-base text-[#364359] leading-relaxed my-1"
         >
-          {trimmed.slice(2)}
+          {renderInlineMarkdown(trimmed.slice(2))}
         </li>
       );
     }
@@ -74,13 +127,13 @@ function renderSafeMarkdown(content: string) {
           key={idx}
           className="text-[15px] sm:text-base text-[#364359] leading-relaxed pl-2 my-1.5"
         >
-          {trimmed}
+          {renderInlineMarkdown(trimmed)}
         </p>
       );
     }
     return (
       <p key={idx} className="text-[15px] sm:text-[17px] text-[#364359] leading-[1.8]">
-        {trimmed}
+        {renderInlineMarkdown(trimmed)}
       </p>
     );
   });
