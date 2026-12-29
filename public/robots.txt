@@ -5,4 +5,4 @@ Allow: /
 Disallow: /test_jspdf.pdf
 Disallow: /test_uncompressed.pdf
 
-Sitemap: https://mohaninsights.vercel.app/sitemap.xml
+Sitemap: https://mohaninsights.com/sitemap.xml

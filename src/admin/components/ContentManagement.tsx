@@ -1499,7 +1499,7 @@ function BlogManager() {
                   <p className="mt-1 text-xs text-rose-600">{fieldErrors.slug}</p>
                 ) : (
                   <p className="mt-1 text-[11px] font-mono text-[#64728A] truncate">
-                    Live URL: https://mohaninsights.vercel.app/blogs/{normalizeBlogSlugInput(editing.slug || editing.title) || "your-slug"}
+                    Live URL: https://mohaninsights.com/blogs/{normalizeBlogSlugInput(editing.slug || editing.title) || "your-slug"}
                   </p>
                 )}
               </div>

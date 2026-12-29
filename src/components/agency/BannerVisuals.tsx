@@ -1,8 +1,8 @@
 import { motion } from "motion/react";
 import {
   ArrowDownToLine,
+  ArrowRight,
   Code2,
-  FileText,
   Globe,
   Mail,
   PenTool,
@@ -287,44 +287,163 @@ export function WorkCollageVisual({ onNavigate }: { onNavigate: (href: string) =
   );
 }
 
-/* 5. Insights Hero (Light) — Minimalist Floating Article Preview */
-export function InsightsBannerVisual() {
+/* 5. Blogs Hero (Light) — Tilted Interactive Editorial Collage (Our Work + Services feel) */
+export function InsightsBannerVisual({
+  onSelectCategory,
+  articleCount,
+}: {
+  onSelectCategory?: (category: string) => void;
+  articleCount?: number;
+}) {
+  const triggerFilter = (category: string) => {
+    onSelectCategory?.(category);
+    document.getElementById("articles-list")?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
-    <div className="relative w-full max-w-[460px] ml-auto py-4 flex items-center justify-center">
+    <div className="relative w-full max-w-[590px] ml-auto py-3 [perspective:1200px]">
+      {/* Ambient radial glow */}
       <div
         aria-hidden="true"
-        className="absolute right-0 bottom-0 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(59,92,255,0.22),rgba(130,112,255,0.12)_55%,transparent_75%)] blur-xl pointer-events-none"
+        className="absolute inset-4 rounded-full bg-[radial-gradient(circle_at_58%_50%,rgba(47,91,255,0.22),rgba(108,78,255,0.12)_52%,transparent_75%)] blur-2xl pointer-events-none"
       />
-      <div className="relative w-full max-w-[360px]">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55 }}
-          className="rounded-2xl border border-[#D4DDF2] bg-white p-6 shadow-[0_26px_60px_-28px_rgba(32,58,148,0.28)] space-y-4 -rotate-1"
-        >
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F5BFF]">
-              <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-              Editorial Guide
-            </span>
-            <span className="w-10 h-2 rounded-full bg-[#E6ECF8]" />
-          </div>
-          <div className="space-y-2.5 pt-1">
-            <div className="h-3 w-4/5 rounded-full bg-[#1C2A4D]/85" />
-            <div className="h-2 w-full rounded-full bg-[#DCE3F2]" />
-            <div className="h-2 w-11/12 rounded-full bg-[#DCE3F2]" />
-            <div className="h-2 w-3/4 rounded-full bg-[#DCE3F2]" />
-          </div>
-          <div className="pt-3 border-t border-[#EDF1F8] grid grid-cols-3 gap-2">
-            <div className="h-10 rounded-lg bg-[#EFF3FF]" />
-            <div className="h-10 rounded-lg bg-[#EFF3FF]" />
-            <div className="h-10 rounded-lg bg-[#E4ECFF]" />
-          </div>
-        </motion.div>
 
-        <div className="hidden sm:flex absolute -bottom-4 -left-6 w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2F5BFF] to-[#745BFF] text-white items-center justify-center shadow-[0_14px_30px_-10px_rgba(47,91,255,0.65)] rotate-6">
-          <PenTool className="w-6 h-6" aria-hidden="true" />
-        </div>
+      <div className="relative grid grid-cols-12 gap-3.5 items-end lg:[transform:rotateY(-7deg)_rotateX(3deg)] transition-transform duration-500">
+        {/* Card 1: Technical SEO (Primary large photo card) */}
+        <motion.button
+          type="button"
+          onClick={() => triggerFilter("Technical SEO")}
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+          className="group col-span-7 text-left rounded-2xl border border-[#D4DDF2] bg-white p-1.5 shadow-[0_22px_48px_-24px_rgba(18,36,92,0.34)] hover:border-[#2F5BFF]/70 hover:-translate-y-1 transition-all cursor-pointer"
+        >
+          <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#0E1530]">
+            <img
+              src={AGENCY_MEDIA.blogBanner}
+              alt="Technical SEO guides"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover object-center group-hover:scale-[1.04] transition-transform duration-500"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#081028]/85 via-[#081028]/25 to-transparent"
+            />
+            <div className="absolute inset-x-0 bottom-0 p-3.5 flex items-end justify-between gap-2 text-white">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#BFD0FF]">
+                  <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+                  Core Audits
+                </span>
+                <p className="font-display font-bold text-sm sm:text-[15px] leading-tight mt-0.5">
+                  Technical SEO
+                </p>
+              </div>
+              <span className="w-7 h-7 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center group-hover:bg-[#2F5BFF] group-hover:border-[#2F5BFF] transition-colors shrink-0">
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </span>
+            </div>
+          </div>
+        </motion.button>
+
+        {/* Card 2: Search Strategy / International */}
+        <motion.button
+          type="button"
+          onClick={() => triggerFilter("Search Engine Optimisation")}
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+          className="group col-span-5 text-left rounded-2xl border border-[#D4DDF2] bg-white p-1.5 shadow-[0_20px_44px_-24px_rgba(18,36,92,0.3)] translate-y-4 hover:border-[#2F5BFF]/70 hover:translate-y-3 transition-all cursor-pointer"
+        >
+          <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#14203E]">
+            <img
+              src={AGENCY_MEDIA.serviceKeyword}
+              alt="SEO strategy and global rankings"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover object-center group-hover:scale-[1.04] transition-transform duration-500"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#081028]/82 via-[#081028]/20 to-transparent"
+            />
+            <div className="absolute inset-x-0 bottom-0 p-3 text-white">
+              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#BFD0FF]">
+                <Globe className="w-3 h-3" aria-hidden="true" />
+                Rankings
+              </span>
+              <p className="font-display font-bold text-xs sm:text-sm leading-tight mt-0.5">
+                SEO Guides
+              </p>
+            </div>
+          </div>
+        </motion.button>
+
+        {/* Card 3: Content Marketing */}
+        <motion.button
+          type="button"
+          onClick={() => triggerFilter("Content Marketing")}
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.19, ease: [0.16, 1, 0.3, 1] }}
+          className="group col-span-5 text-left rounded-2xl border border-[#D4DDF2] bg-white p-1.5 shadow-[0_20px_44px_-24px_rgba(18,36,92,0.3)] -translate-y-1 hover:border-[#2F5BFF]/70 hover:-translate-y-2 transition-all cursor-pointer"
+        >
+          <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#14203E]">
+            <img
+              src={AGENCY_MEDIA.serviceOnpage}
+              alt="Content marketing and strategy"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover object-center group-hover:scale-[1.04] transition-transform duration-500"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#081028]/82 via-[#081028]/20 to-transparent"
+            />
+            <div className="absolute inset-x-0 bottom-0 p-3 text-white">
+              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#BFD0FF]">
+                <PenTool className="w-3 h-3" aria-hidden="true" />
+                Editorial
+              </span>
+              <p className="font-display font-bold text-xs sm:text-sm leading-tight mt-0.5">
+                Content Strategy
+              </p>
+            </div>
+          </div>
+        </motion.button>
+
+        {/* Card 4: Dark Interactive Accent Tile (Services + Case Studies feel) */}
+        <motion.button
+          type="button"
+          onClick={() => triggerFilter("All")}
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.26, ease: [0.16, 1, 0.3, 1] }}
+          className="group col-span-7 text-left rounded-2xl border border-[#84A4FF]/35 bg-gradient-to-br from-[#0E1530] via-[#152452] to-[#2F5BFF] text-white p-4 sm:p-5 shadow-[0_24px_52px_-20px_rgba(32,62,170,0.52)] hover:-translate-y-1 transition-all cursor-pointer flex flex-col justify-between min-h-[126px] sm:min-h-[146px]"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <span className="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-[#D6E2FF] group-hover:bg-white group-hover:text-[#2F5BFF] transition-colors shrink-0">
+              <TrendingUp className="w-4 h-4" aria-hidden="true" />
+            </span>
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#D6E2FF] group-hover:text-white transition-colors">
+              View All
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+            </span>
+          </div>
+          <div className="pt-3">
+            <p className="font-display font-bold text-base sm:text-lg leading-snug text-white">
+              {typeof articleCount === "number" && articleCount > 0 ? (
+                <>
+                  <span className="tabular-nums">{articleCount}</span>{" "}
+                  {articleCount === 1 ? "Published Guide" : "Published Guides"}
+                </>
+              ) : (
+                "SEO & Growth Library"
+              )}
+            </p>
+            <p className="text-[11px] sm:text-xs text-[#C6D5FF] mt-0.5">
+              Actionable checklists, technical audits &amp; playbooks
+            </p>
+          </div>
+        </motion.button>
       </div>
     </div>
   );

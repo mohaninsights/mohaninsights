@@ -14,10 +14,12 @@ import hanishGscImg from "../assets/images/regenerated_image_1783322894982.png";
 import hanishLogoImg from "../assets/images/regenerated_image_1783337685641.png";
 import thinkbizWebImg from "../assets/images/regenerated_image_1798280366029.png";
 import mohanPortraitImg from "../assets/images/mohan_portrait_1782472920337_1782473530886.jpg";
+import blogHeroEditorialImg from "../assets/images/blog_hero_editorial_1798539585814.jpg";
 
 export const AGENCY_MEDIA = {
   hero3d: heroStudioImg,
   cta3d: ctaStudioImg,
+  blogBanner: blogHeroEditorialImg,
   workSeo: photoSeoStrategyImg,
   workWeb: photoWebDeskImg,
   mohanPortrait: mohanPortraitImg,
@@ -40,7 +42,7 @@ export const BRAND = {
   name: "MohanInsights",
   tagline: "Digital Growth Agency",
   founder: "Mohan Kumar",
-  siteUrl: "https://mohaninsights.vercel.app",
+  siteUrl: "https://mohaninsights.com",
   email: "mohankaka172004@gmail.com",
   phone: "+91 8585974338",
   phoneHref: "tel:+918585974338",

@@ -1198,7 +1198,10 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
             </div>
 
             <div className="lg:col-span-6">
-              <InsightsBannerVisual />
+              <InsightsBannerVisual
+                onSelectCategory={(cat) => setActiveCategory(cat)}
+                articleCount={posts.length}
+              />
             </div>
           </div>
         </div>

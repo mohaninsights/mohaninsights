@@ -412,7 +412,7 @@ export const INITIAL_PORTFOLIO: PortfolioItem[] = [
     title: "Sample SMB Audit Walkthrough",
     client: "Illustrative Demo",
     category: "SEO Audit",
-    url: "https://mohaninsights.vercel.app/#case-study",
+    url: "https://mohaninsights.com/#case-study",
     status: "Draft",
     summary: "Public walkthrough showing onboarding audit deliverables without client data.",
   },
@@ -670,7 +670,7 @@ export const INITIAL_SETTINGS: AgencySettings = {
   defaultMetaTitle: "MohanInsights — Mohan Kumar | SEO Executive & Freelancer",
   defaultMetaDescription:
     "Helping businesses in the UK, USA, UAE, Canada, and worldwide improve organic visibility through practical SEO.",
-  canonicalBase: "https://mohaninsights.vercel.app/",
+  canonicalBase: "https://mohaninsights.com/",
   robotsIndex: true,
   sitemapEnabled: true,
   notifyNewLeads: true,
