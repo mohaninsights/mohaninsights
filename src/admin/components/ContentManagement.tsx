@@ -7,6 +7,7 @@ import {
   Bold,
   Italic,
   Heading2,
+  Heading3,
   List,
   Link2,
   Quote,
@@ -14,6 +15,8 @@ import {
   AlertCircle,
   ExternalLink,
   ArrowLeft,
+  ImagePlus,
+  X,
 } from "lucide-react";
 import { useAdmin } from "../AdminContext";
 import {
@@ -117,6 +120,28 @@ function renderSafeMarkdownPreview(text: string) {
   return lines.map((line, idx) => {
     const trimmed = line.trim();
     if (!trimmed) return <div key={idx} className="h-3" />;
+    const imgMatch = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(trimmed);
+    if (imgMatch) {
+      const [, alt, rawUrl] = imgMatch;
+      const url = rawUrl.trim();
+      const safe =
+        (url.startsWith("/") && !url.startsWith("//")) ||
+        url.startsWith("https://") ||
+        url.startsWith("http://");
+      if (!safe) return null;
+      return (
+        <figure key={idx} className="my-4 space-y-1.5">
+          <img
+            src={url}
+            alt={alt.trim() || "Blog image preview"}
+            className="w-full max-h-80 object-cover rounded-xl border border-[#DCE2EE]"
+          />
+          {alt.trim() && (
+            <figcaption className="text-center text-xs text-[#64728A]">{alt.trim()}</figcaption>
+          )}
+        </figure>
+      );
+    }
     if (trimmed.startsWith("### ")) {
       return (
         <h4 key={idx} className="font-display font-semibold text-base text-[#0E1320] mt-3 mb-1">
@@ -916,10 +941,10 @@ function validateBlogPost(
   }
 
   const trimmedImg = post.featuredImage.trim();
-  if (trimmedImg.length > 300) {
-    errors.featuredImage = "Featured image URL must be 300 characters or fewer.";
+  if (trimmedImg.length > 1000) {
+    errors.featuredImage = "Featured image URL must be 1,000 characters or fewer.";
   } else if (trimmedImg && /^(javascript|data|vbscript):/i.test(trimmedImg)) {
-    errors.featuredImage = "Please enter a valid http(s) URL, relative path, or filename.";
+    errors.featuredImage = "Please enter a valid http(s) URL or relative image path.";
   }
 
   const trimmedContent = post.content.trim();
@@ -978,6 +1003,12 @@ function BlogManager() {
   const [savedDraftPrompt, setSavedDraftPrompt] = useState<StoredBlogDraft | null>(() =>
     readLocalBlogDraft()
   );
+  const [featuredImgError, setFeaturedImgError] = useState(false);
+  const [activeToolPanel, setActiveToolPanel] = useState<"image" | "link" | null>(null);
+  const [insertImgUrl, setInsertImgUrl] = useState("");
+  const [insertImgAlt, setInsertImgAlt] = useState("");
+  const [insertLinkText, setInsertLinkText] = useState("");
+  const [insertLinkUrl, setInsertLinkUrl] = useState("https://");
   const editorRef = useRef<HTMLTextAreaElement | null>(null);
   const latestDraftRef = useRef<{ editing: BlogPost | null; isDirty: boolean; isNew: boolean }>({
     editing: null,
@@ -1103,13 +1134,14 @@ function BlogManager() {
     const start = el.selectionStart;
     const end = el.selectionEnd;
     const selected = editing.content.slice(start, end) || placeholder;
-    const nextContent =
-      editing.content.slice(0, start) +
-      prefix +
-      selected +
-      suffix +
-      editing.content.slice(end);
-    setEditing({ ...editing, content: nextContent });
+    const insert = prefix + selected + suffix;
+    setEditing((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        content: prev.content.slice(0, start) + insert + prev.content.slice(end),
+      };
+    });
     if (fieldErrors.content) {
       setFieldErrors((prev) => ({ ...prev, content: undefined }));
     }
@@ -1117,6 +1149,62 @@ function BlogManager() {
       el.focus();
       el.setSelectionRange(start + prefix.length, start + prefix.length + selected.length);
     });
+  };
+
+  const insertSnippetAtCursor = (snippet: string) => {
+    if (!editing) return;
+    const el = editorRef.current;
+    const start = el ? el.selectionStart : editing.content.length;
+    const end = el ? el.selectionEnd : editing.content.length;
+    setEditing((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        content: prev.content.slice(0, start) + snippet + prev.content.slice(end),
+      };
+    });
+    if (fieldErrors.content) {
+      setFieldErrors((prev) => ({ ...prev, content: undefined }));
+    }
+    window.requestAnimationFrame(() => {
+      if (!el) return;
+      el.focus();
+      const caret = start + snippet.length;
+      el.setSelectionRange(caret, caret);
+    });
+  };
+
+  const openLinkTool = () => {
+    if (activeToolPanel === "link") {
+      setActiveToolPanel(null);
+      return;
+    }
+    const el = editorRef.current;
+    const selected =
+      editing && el ? editing.content.slice(el.selectionStart, el.selectionEnd).trim() : "";
+    setInsertLinkText(selected);
+    setInsertLinkUrl("https://");
+    setActiveToolPanel("link");
+  };
+
+  const handleConfirmInsertLink = () => {
+    const url = insertLinkUrl.trim();
+    if (!url || /^(javascript|data|vbscript):/i.test(url)) return;
+    const text = insertLinkText.trim() || url;
+    insertSnippetAtCursor(`[${text}](${url})`);
+    setInsertLinkText("");
+    setInsertLinkUrl("https://");
+    setActiveToolPanel(null);
+  };
+
+  const handleConfirmInsertImage = () => {
+    const url = insertImgUrl.trim();
+    if (!url || /^(javascript|data|vbscript):/i.test(url)) return;
+    const alt = insertImgAlt.trim() || "Article visual";
+    insertSnippetAtCursor(`\n\n![${alt}](${url})\n\n`);
+    setInsertImgUrl("");
+    setInsertImgAlt("");
+    setActiveToolPanel(null);
   };
 
   const persistPost = async (overrideStatus?: BlogPost["status"]) => {
@@ -1312,7 +1400,7 @@ function BlogManager() {
                   <p className="mt-1 text-xs text-rose-600">{fieldErrors.slug}</p>
                 ) : (
                   <p className="mt-1 text-[11px] font-mono text-[#64728A] truncate">
-                    Live URL: /blogs/{normalizeBlogSlugInput(editing.slug || editing.title) || "your-slug"}
+                    Live URL: https://mohaninsights.vercel.app/blogs/{normalizeBlogSlugInput(editing.slug || editing.title) || "your-slug"}
                   </p>
                 )}
               </div>
@@ -1388,42 +1476,85 @@ function BlogManager() {
                 )}
               </div>
               <div>
-                <label className={LABEL_CLS} htmlFor="blog-image">
-                  Featured Image URL (optional)
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-medium text-[#364359]" htmlFor="blog-image">
+                    Featured Image URL (optional)
+                  </label>
+                  <span className="text-[11px] font-mono text-[#7A87A0]">
+                    {editing.featuredImage.length}/1000
+                  </span>
+                </div>
                 <input
                   id="blog-image"
                   value={editing.featuredImage}
                   onKeyDown={handleInputKeyDown}
                   onChange={(e) => {
                     const featuredImage = e.target.value;
+                    setFeaturedImgError(false);
                     setEditing((prev) => (prev ? { ...prev, featuredImage } : prev));
                     if (fieldErrors.featuredImage) {
                       setFieldErrors((prev) => ({ ...prev, featuredImage: undefined }));
                     }
                   }}
-                  className={INPUT_CLS}
-                  placeholder="https://... or cover-image.jpg"
+                  className={`${INPUT_CLS} ${fieldErrors.featuredImage ? "border-rose-400 focus:border-rose-500" : ""}`}
+                  placeholder="https://images.unsplash.com/... or /assets/cover.jpg"
                 />
-                {fieldErrors.featuredImage && (
+                {fieldErrors.featuredImage ? (
                   <p className="mt-1 text-xs text-rose-600">{fieldErrors.featuredImage}</p>
+                ) : (
+                  <p className="mt-1 text-[11px] text-[#64728A]">
+                    Shown as the split hero cover image on /blogs and /blogs/slug (16:10 recommended).
+                  </p>
                 )}
               </div>
             </div>
+
+            {editing.featuredImage.trim() && (
+              <div className="rounded-xl border border-[#DCE2EE] bg-[#F8FAFD] p-3 flex flex-col sm:flex-row sm:items-center gap-4">
+                {featuredImgError ? (
+                  <div className="w-full sm:w-44 aspect-[16/10] rounded-lg border border-dashed border-amber-300 bg-amber-50 flex items-center justify-center text-[11px] text-amber-800 px-3 text-center">
+                    Could not preview image URL. Check that it is publicly accessible.
+                  </div>
+                ) : (
+                  <img
+                    src={editing.featuredImage.trim()}
+                    alt="Featured cover preview"
+                    onError={() => setFeaturedImgError(true)}
+                    className="w-full sm:w-44 aspect-[16/10] object-cover rounded-lg border border-[#DCE2EE] bg-white shrink-0"
+                  />
+                )}
+                <div className="space-y-1 text-xs text-[#4D5A72] min-w-0">
+                  <p className="font-semibold text-[#0E1320]">Featured Image Preview</p>
+                  <p className="truncate font-mono text-[11px] text-[#64728A]">
+                    {editing.featuredImage.trim()}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFeaturedImgError(false);
+                      setEditing((prev) => (prev ? { ...prev, featuredImage: "" } : prev));
+                    }}
+                    className="text-rose-600 hover:underline font-medium cursor-pointer"
+                  >
+                    Remove image
+                  </button>
+                </div>
+              </div>
+            )}
 
             <div>
               <div
                 className={`rounded-xl border bg-white overflow-hidden ${fieldErrors.content ? "border-rose-400" : "border-[#D4DCEE]"}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[#E6EAF2] bg-[#F8FAFD]">
-                  <div className="flex items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-1">
                     {[
-                      { icon: Heading2, label: "Heading", fn: () => applyFormat("## ", "", "Section Heading") },
+                      { icon: Heading2, label: "Heading (H2)", fn: () => applyFormat("## ", "", "Section Heading") },
+                      { icon: Heading3, label: "Subheading (H3)", fn: () => applyFormat("### ", "", "Subheading") },
                       { icon: Bold, label: "Bold", fn: () => applyFormat("**", "**", "bold text") },
                       { icon: Italic, label: "Italic", fn: () => applyFormat("*", "*", "italic text") },
                       { icon: List, label: "Bullet list", fn: () => applyFormat("- ", "", "List item") },
-                      { icon: Quote, label: "Quote", fn: () => applyFormat("> ", "", "Key insight") },
-                      { icon: Link2, label: "Link", fn: () => applyFormat("[", "](https://)", "Anchor text") },
+                      { icon: Quote, label: "Quote / Callout", fn: () => applyFormat("> ", "", "Key insight") },
                     ].map((tool) => (
                       <button
                         key={tool.label}
@@ -1437,19 +1568,157 @@ function BlogManager() {
                         <tool.icon className="w-4 h-4" />
                       </button>
                     ))}
+                    <span className="h-4 w-px bg-[#DCE2EE] mx-1" aria-hidden="true" />
+                    <button
+                      type="button"
+                      disabled={previewMode}
+                      onClick={() =>
+                        setActiveToolPanel((cur) => (cur === "image" ? null : "image"))
+                      }
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors disabled:opacity-40 cursor-pointer ${
+                        activeToolPanel === "image"
+                          ? "bg-[#2F5BFF] text-white"
+                          : "bg-white border border-[#D4DCEE] text-[#0E1320] hover:border-[#2F5BFF]/60"
+                      }`}
+                    >
+                      <ImagePlus className="w-3.5 h-3.5" />
+                      Add Image
+                    </button>
+                    <button
+                      type="button"
+                      disabled={previewMode}
+                      onClick={openLinkTool}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors disabled:opacity-40 cursor-pointer ${
+                        activeToolPanel === "link"
+                          ? "bg-[#2F5BFF] text-white"
+                          : "bg-white border border-[#D4DCEE] text-[#0E1320] hover:border-[#2F5BFF]/60"
+                      }`}
+                    >
+                      <Link2 className="w-3.5 h-3.5" />
+                      Add URL / Link
+                    </button>
                   </div>
                   <button
                     type="button"
-                    onClick={() => setPreviewMode((v) => !v)}
+                    onClick={() => {
+                      setActiveToolPanel(null);
+                      setPreviewMode((v) => !v);
+                    }}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F5BFF] hover:text-[#1F44D6] px-2 py-1 rounded cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     {previewMode ? "Edit Markdown" : "Preview"}
                   </button>
                 </div>
+
+                {!previewMode && activeToolPanel === "image" && (
+                  <div className="px-4 py-3.5 border-b border-[#DCE2EE] bg-[#F4F7FF] space-y-3">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold text-[#1D3FD1]">
+                        Insert Inline Image into Article
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setActiveToolPanel(null)}
+                        aria-label="Close image panel"
+                        className="text-[#526078] hover:text-[#0E1320] cursor-pointer"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        type="url"
+                        value={insertImgUrl}
+                        onKeyDown={handleInputKeyDown}
+                        onChange={(e) => setInsertImgUrl(e.target.value)}
+                        placeholder="Image URL (https://... or /assets/...)"
+                        className={INPUT_CLS}
+                      />
+                      <input
+                        type="text"
+                        value={insertImgAlt}
+                        onKeyDown={handleInputKeyDown}
+                        onChange={(e) => setInsertImgAlt(e.target.value)}
+                        placeholder="Alt text / Caption (good for SEO)"
+                        className={INPUT_CLS}
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] text-[#526078]">
+                        Inserts <code className="font-mono">![Alt text](url)</code> at your cursor position.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleConfirmInsertImage}
+                        disabled={!insertImgUrl.trim()}
+                        className={`${BTN_PRIMARY} disabled:opacity-50 py-1.5 px-3 text-xs`}
+                      >
+                        Insert Image
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {!previewMode && activeToolPanel === "link" && (
+                  <div className="px-4 py-3.5 border-b border-[#DCE2EE] bg-[#F4F7FF] space-y-3">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold text-[#1D3FD1]">
+                        Insert Link / URL into Article
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setActiveToolPanel(null)}
+                        aria-label="Close link panel"
+                        className="text-[#526078] hover:text-[#0E1320] cursor-pointer"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        type="text"
+                        value={insertLinkText}
+                        onKeyDown={handleInputKeyDown}
+                        onChange={(e) => setInsertLinkText(e.target.value)}
+                        placeholder="Anchor text (e.g. Technical SEO Audit)"
+                        className={INPUT_CLS}
+                      />
+                      <input
+                        type="url"
+                        value={insertLinkUrl}
+                        onKeyDown={handleInputKeyDown}
+                        onChange={(e) => setInsertLinkUrl(e.target.value)}
+                        placeholder="https://example.com or /services"
+                        className={INPUT_CLS}
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] text-[#526078]">
+                        Inserts <code className="font-mono">[Anchor text](url)</code> at your cursor position.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleConfirmInsertLink}
+                        disabled={!insertLinkUrl.trim()}
+                        className={`${BTN_PRIMARY} disabled:opacity-50 py-1.5 px-3 text-xs`}
+                      >
+                        Insert Link
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {previewMode ? (
-                  <div className="p-5 min-h-[280px] overflow-y-auto bg-white">
-                    {renderSafeMarkdownPreview(editing.content)}
+                  <div className="p-5 min-h-[280px] overflow-y-auto bg-white space-y-4">
+                    {editing.featuredImage.trim() && !featuredImgError && (
+                      <img
+                        src={editing.featuredImage.trim()}
+                        alt={editing.title || "Featured cover preview"}
+                        className="w-full max-h-72 object-cover rounded-xl border border-[#DCE2EE]"
+                      />
+                    )}
+                    <div>{renderSafeMarkdownPreview(editing.content)}</div>
                   </div>
                 ) : (
                   <textarea

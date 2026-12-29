@@ -170,7 +170,7 @@
         "slug": { "type": "string", "minLength": 1, "maxLength": 180, "pattern": "^[a-z0-9\\-]+$" },
         "category": { "type": "string", "maxLength": 100 },
         "tags": { "type": "string", "maxLength": 300 },
-        "featuredImage": { "type": "string", "maxLength": 300 },
+        "featuredImage": { "type": "string", "maxLength": 1000 },
         "content": { "type": "string", "maxLength": 50000 },
         "metaTitle": { "type": "string", "maxLength": 180 },
         "metaDescription": { "type": "string", "maxLength": 400 },

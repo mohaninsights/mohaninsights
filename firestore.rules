@@ -196,7 +196,7 @@ service cloud.firestore {
         && isNonEmptyStr(data.slug, 180) && data.slug.matches('^[a-z0-9\\-]+$')
         && isStr(data.category, 100)
         && isStr(data.tags, 300)
-        && isStr(data.featuredImage, 300)
+        && isStr(data.featuredImage, 1000)
         && isStr(data.content, 50000)
         && isStr(data.metaTitle, 180)
         && isStr(data.metaDescription, 400)

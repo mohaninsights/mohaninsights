@@ -324,7 +324,7 @@ function sanitizeBlogPost(item: BlogPost): BlogPost {
     slug: safeSlug,
     category: clampStr(item.category, 100),
     tags: clampStr(item.tags, 300),
-    featuredImage: clampStr(item.featuredImage, 300),
+    featuredImage: clampStr(item.featuredImage, 1000),
     content: clampStr(item.content, 50000),
     metaTitle: clampStr(item.metaTitle, 180),
     metaDescription: clampStr(item.metaDescription, 400),
