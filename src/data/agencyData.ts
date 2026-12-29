@@ -57,7 +57,7 @@ export const NAV_LINKS = [
   { label: "Services", href: "/services" },
   { label: "Case Studies", href: "/case-studies" },
   { label: "Our Work", href: "/work" },
-  { label: "Insights", href: "/insights" },
+  { label: "Blogs", href: "/blogs" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];

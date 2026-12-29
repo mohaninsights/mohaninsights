@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { collection, getDocs, limit, query, where } from "firebase/firestore";
-import { db } from "./firebase";
+import { collection, getDocs, limit, query, where } from "firebase/firestore/lite";
+import { publicDb } from "./firebase";
 import {
   CASE_STUDIES,
   SERVICES,
@@ -63,11 +63,11 @@ export function PublicCmsProvider({ children }: { children: ReactNode }) {
     async function loadPublicCms() {
       try {
         const [pagesRes, servicesRes, portfolioRes, caseStudiesRes] = await Promise.allSettled([
-          getDocs(query(collection(db, "pages"), where("status", "==", "Published"), limit(25))),
-          getDocs(query(collection(db, "services"), where("status", "==", "Published"), limit(30))),
-          getDocs(query(collection(db, "portfolio"), where("status", "==", "Published"), limit(30))),
+          getDocs(query(collection(publicDb, "pages"), where("status", "==", "Published"), limit(25))),
+          getDocs(query(collection(publicDb, "services"), where("status", "==", "Published"), limit(30))),
+          getDocs(query(collection(publicDb, "portfolio"), where("status", "==", "Published"), limit(30))),
           getDocs(
-            query(collection(db, "caseStudies"), where("status", "==", "Published"), limit(30))
+            query(collection(publicDb, "caseStudies"), where("status", "==", "Published"), limit(30))
           ),
         ]);
         if (!active) return;

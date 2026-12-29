@@ -42,7 +42,7 @@ export default function AdminAuthGate({ children }: { children: ReactNode }) {
               <ShieldCheck className="w-4 h-4" /> Protected by Firebase Auth &amp; Firestore Rules
             </div>
             <p className="text-sm text-[#4D5A72] leading-relaxed">
-              Sign in with your authorized Google account to write, manage, and publish blog articles live to the Insights page.
+              Sign in with your authorized Google account to write, manage, and publish blog articles live to the Blogs page.
             </p>
           </div>
 

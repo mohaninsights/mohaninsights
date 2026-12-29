@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { collection, getDocs, limit, query, where } from "firebase/firestore";
+import { collection, getDocs, limit, query, where } from "firebase/firestore/lite";
 import { ArrowLeft, ArrowRight, BookOpen, Calendar, Search, Tag } from "lucide-react";
-import { db, handleFirestoreError, OperationType } from "../lib/firebase";
+import { publicDb, handleFirestoreError, OperationType } from "../lib/firebase";
 import type { BlogPost } from "../admin/types";
 import { BRAND } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
@@ -93,8 +93,8 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const pageContent = usePageContent("insights");
-  const heroLine1 = pageContent.heroLines[0] || "Ideas That Inspire.";
-  const heroLine2 = pageContent.heroLines[1] || "Insights That Drive Growth.";
+  const heroLine1 = pageContent.heroLines[0] || "Practical Blogs.";
+  const heroLine2 = pageContent.heroLines[1] || "Ideas That Drive Growth.";
 
   useEffect(() => {
     let active = true;
@@ -103,7 +103,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
       setError(null);
       try {
         const q = query(
-          collection(db, "blogPosts"),
+          collection(publicDb, "blogPosts"),
           where("status", "==", "Published"),
           limit(50)
         );
@@ -148,19 +148,19 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
         name: BRAND.name,
         url: BRAND.siteUrl,
       },
-      mainEntityOfPage: `${BRAND.siteUrl}/insights/${currentPost.slug}`,
+      mainEntityOfPage: `${BRAND.siteUrl}/blogs/${currentPost.slug}`,
     };
   }, [currentPost]);
 
   usePageSeo({
     title: currentPost
       ? currentPost.metaTitle || `${currentPost.title} | MohanInsights`
-      : pageContent.metaTitle || "Insights & SEO Guides — MohanInsights Digital Growth Agency",
+      : pageContent.metaTitle || "Blogs — MohanInsights Digital Growth Agency",
     description: currentPost
       ? currentPost.metaDescription || currentPost.content.slice(0, 155)
       : pageContent.metaDescription ||
         "Practical articles on technical SEO, keyword research, international search, and organic growth from MohanInsights.",
-    path: currentPost ? `/insights/${currentPost.slug}` : "/insights",
+    path: currentPost ? `/blogs/${currentPost.slug}` : "/blogs",
     jsonLd,
   });
 
@@ -202,7 +202,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
               onNavigate={onNavigate}
               items={[
                 { label: "Home", href: "/" },
-                { label: "Insights", href: "/insights" },
+                { label: "Blogs", href: "/blogs" },
                 { label: currentPost?.title ?? "Article" },
               ]}
             />
@@ -254,15 +254,15 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
             ) : currentPost ? (
               <article className="space-y-4">
                 <a
-                  href="/insights"
+                  href="/blogs"
                   onClick={(e) => {
                     e.preventDefault();
-                    onNavigate("/insights");
+                    onNavigate("/blogs");
                   }}
                   className="inline-flex items-center gap-2 text-sm text-[#5A6780] hover:text-[#2F5BFF] mb-4 transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                  Back to all insights
+                  Back to all blogs
                 </a>
 
                 <div className="space-y-3">{renderSafeMarkdown(currentPost.content)}</div>
@@ -306,15 +306,15 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
               <div className="text-center py-8 space-y-4">
                 <BookOpen className="w-9 h-9 text-[#2F5BFF] mx-auto" aria-hidden="true" />
                 <a
-                  href="/insights"
+                  href="/blogs"
                   onClick={(e) => {
                     e.preventDefault();
-                    onNavigate("/insights");
+                    onNavigate("/blogs");
                   }}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0E1320] hover:bg-[#2F5BFF] text-white text-sm font-display font-semibold transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                  View Published Insights
+                  View Published Blogs
                 </a>
               </div>
             )}
@@ -336,10 +336,10 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
               <Breadcrumbs
                 tone="light"
                 onNavigate={onNavigate}
-                items={[{ label: "Home", href: "/" }, { label: "Insights" }]}
+                items={[{ label: "Home", href: "/" }, { label: "Blogs" }]}
               />
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#2F5BFF] pt-1">
-                INSIGHTS &amp; KNOWLEDGE
+                BLOGS &amp; SEO GUIDES
               </p>
               <h1 className="font-display font-bold text-[2.1rem] sm:text-5xl tracking-[-0.025em] leading-[1.08] text-[#0E1320]">
                 {heroLine1}
@@ -383,7 +383,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
           {/* Featured Section Heading */}
           <div className="max-w-2xl space-y-2">
             <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.02em] leading-[1.15] text-[#0E1320]">
-              Explore Our Latest Insights.
+              Explore Our Latest Blogs.
             </h2>
             <p className="font-sans text-[15px] sm:text-base text-[#4D5A72] leading-[1.6]">
               Fresh ideas and actionable strategies to stay ahead.
@@ -402,7 +402,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search articles, topics, or tags..."
-                aria-label="Search insights"
+                aria-label="Search blogs"
                 className="w-full pl-11 pr-4 py-2.5 rounded-full bg-white border border-[#DCE2EE] text-sm text-[#0E1320] placeholder:text-[#7D8AA3] focus:outline-none focus:border-[#2F5BFF]"
               />
             </div>
@@ -438,7 +438,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
           ) : error ? (
             <div className="rounded-2xl border border-rose-200 bg-rose-50 p-10 text-center space-y-2">
               <h2 className="font-display font-semibold text-lg text-[#0E1320]">
-                Couldn&apos;t load insights
+                Couldn&apos;t load blogs
               </h2>
               <p className="text-sm text-[#4D5A72]">{error}</p>
             </div>
@@ -471,10 +471,10 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
               {filteredPosts.map((post, idx) => (
                 <Reveal key={post.id} delay={idx * 0.04}>
                   <a
-                    href={`/insights/${post.slug}`}
+                    href={`/blogs/${post.slug}`}
                     onClick={(e) => {
                       e.preventDefault();
-                      onNavigate(`/insights/${post.slug}`);
+                      onNavigate(`/blogs/${post.slug}`);
                     }}
                     className="group h-full rounded-2xl border border-[#DCE2EE] bg-white hover:border-[#2F5BFF]/50 p-7 flex flex-col justify-between gap-6 transition-colors shadow-[0_14px_34px_-28px_rgba(14,19,32,0.2)]"
                   >

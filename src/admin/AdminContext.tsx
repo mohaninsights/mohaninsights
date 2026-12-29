@@ -114,6 +114,13 @@ interface AdminContextValue {
   setCaseStudies: Dispatch<SetStateAction<CmsCaseStudy[]>>;
   blogPosts: BlogPost[];
   setBlogPosts: Dispatch<SetStateAction<BlogPost[]>>;
+  saveBlogPost: (
+    post: BlogPost,
+    isNew: boolean
+  ) => Promise<{ ok: boolean; error?: string; post?: BlogPost }>;
+  deleteBlogPost: (id: string) => Promise<{ ok: boolean; error?: string }>;
+  hasUnsavedChanges: boolean;
+  setHasUnsavedChanges: (dirty: boolean) => void;
   pages: SitePage[];
   setPages: Dispatch<SetStateAction<SitePage[]>>;
   testimonials: TestimonialItem[];
@@ -439,9 +446,18 @@ export function AdminProvider({
   >(INITIAL_ROLE_PERMISSIONS);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
+  const [hasUnsavedChanges, setHasUnsavedChangesState] = useState(false);
 
   const isAuthorizedRef = useRef(false);
   isAuthorizedRef.current = isAuthorizedAdmin;
+  const loadedForUidRef = useRef<string | null>(null);
+  const loadingWorkspaceRef = useRef(false);
+  const unsavedRef = useRef(false);
+
+  const setHasUnsavedChanges = useCallback((dirty: boolean) => {
+    unsavedRef.current = dirty;
+    setHasUnsavedChangesState(dirty);
+  }, []);
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -462,6 +478,28 @@ export function AdminProvider({
   const closeConfirm = useCallback(() => {
     setConfirmState(null);
   }, []);
+
+  const guardedNavigate = useCallback(
+    (next: AdminRoute) => {
+      if (next === route) return;
+      if (unsavedRef.current) {
+        setConfirmState({
+          title: "Unsaved Changes",
+          description:
+            "You have unsaved blog edits. Leaving this page will close the editor (your latest auto-saved browser draft will still be available when you return).",
+          confirmLabel: "Leave Page",
+          onConfirm: () => {
+            unsavedRef.current = false;
+            setHasUnsavedChangesState(false);
+            navigate(next);
+          },
+        });
+        return;
+      }
+      navigate(next);
+    },
+    [navigate, route]
+  );
 
   // Test Firestore connectivity once on mount
   useEffect(() => {
@@ -578,6 +616,72 @@ export function AdminProvider({
       makeSyncedSetter<BlogPost>("blogPosts", setBlogPostsState, sanitizeBlogPost)(u),
     [makeSyncedSetter]
   );
+
+  const saveBlogPost = useCallback(
+    async (
+      post: BlogPost,
+      isNew: boolean
+    ): Promise<{ ok: boolean; error?: string; post?: BlogPost }> => {
+      if (!isAuthorizedRef.current) {
+        return {
+          ok: false,
+          error: "Your admin session is no longer active. Please sign in again.",
+        };
+      }
+      const payload = sanitizeBlogPost(post);
+      try {
+        await setDoc(doc(db, "blogPosts", payload.id), payload);
+        setBlogPostsState((prev) =>
+          isNew || !prev.some((b) => b.id === payload.id)
+            ? [payload, ...prev.filter((b) => b.id !== payload.id)]
+            : prev.map((b) => (b.id === payload.id ? payload : b))
+        );
+        return { ok: true, post: payload };
+      } catch (err) {
+        const message =
+          err instanceof Error && err.message
+            ? err.message
+            : "Could not save blog post to Firestore.";
+        try {
+          handleFirestoreError(
+            err,
+            isNew ? OperationType.CREATE : OperationType.UPDATE,
+            `blogPosts/${payload.id}`
+          );
+        } catch {
+          // Error logged via structured handler; return clean error to keep form open
+        }
+        return { ok: false, error: message };
+      }
+    },
+    []
+  );
+
+  const deleteBlogPost = useCallback(
+    async (id: string): Promise<{ ok: boolean; error?: string }> => {
+      if (!isAuthorizedRef.current) {
+        return { ok: false, error: "Your admin session is no longer active." };
+      }
+      const docId = sanitizeDocId(id);
+      try {
+        await deleteDoc(doc(db, "blogPosts", docId));
+        setBlogPostsState((prev) => prev.filter((b) => b.id !== docId));
+        return { ok: true };
+      } catch (err) {
+        const message =
+          err instanceof Error && err.message
+            ? err.message
+            : "Could not delete blog post from Firestore.";
+        try {
+          handleFirestoreError(err, OperationType.DELETE, `blogPosts/${docId}`);
+        } catch {
+          // Keep UI consistent with database on failure
+        }
+        return { ok: false, error: message };
+      }
+    },
+    []
+  );
   const setPages = useCallback(
     (u: SetStateAction<SitePage[]>) =>
       makeSyncedSetter<SitePage>("pages", setPagesState, sanitizePage)(u),
@@ -677,14 +781,16 @@ export function AdminProvider({
   );
 
   // Load all admin collections once upon verified admin auth
-  const loadWorkspace = useCallback(async () => {
+  const loadWorkspace = useCallback(async (uid?: string) => {
+    if (loadingWorkspaceRef.current) return;
+    loadingWorkspaceRef.current = true;
     setDbLoading(true);
     setDbError(null);
     try {
       const fetchCol = async <T,>(colName: string): Promise<T[]> => {
         try {
           const snap = await getDocs(query(collection(db, colName), limit(100)));
-          return snap.docs.map((d) => d.data() as T);
+          return snap.docs.map((d) => ({ ...d.data(), id: d.id }) as T);
         } catch (err) {
           handleFirestoreError(err, OperationType.LIST, colName);
         }
@@ -761,27 +867,42 @@ export function AdminProvider({
         setRolePermissionsState(merged);
       }
       setIsSeeded(seedSnap.exists());
+      if (uid) {
+        loadedForUidRef.current = uid;
+      }
     } catch (err) {
+      loadedForUidRef.current = null;
       setDbError(
         err instanceof Error ? "Could not load workspace data from Firestore." : "Database error."
       );
     } finally {
+      loadingWorkspaceRef.current = false;
       setDbLoading(false);
     }
   }, []);
 
-  // Auth listener + admin verification gate
+  // Auth listener + admin verification gate (never unmounts open forms on token refresh)
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       if (!nextUser) {
+        loadedForUidRef.current = null;
         setIsAuthorizedAdmin(false);
+        setDbLoading(false);
         setAuthReady(true);
         return;
       }
 
       if (!nextUser.emailVerified) {
+        loadedForUidRef.current = null;
         setIsAuthorizedAdmin(false);
+        setDbLoading(false);
+        setAuthReady(true);
+        return;
+      }
+
+      // If this exact authorized admin session is already loaded, keep UI mounted seamlessly
+      if (loadedForUidRef.current === nextUser.uid && isAuthorizedRef.current) {
         setAuthReady(true);
         return;
       }
@@ -799,8 +920,8 @@ export function AdminProvider({
       setIsAuthorizedAdmin(allowed);
       setAuthReady(true);
 
-      if (allowed) {
-        await loadWorkspace();
+      if (allowed && loadedForUidRef.current !== nextUser.uid) {
+        await loadWorkspace(nextUser.uid);
       }
     });
     return unsub;
@@ -835,6 +956,9 @@ export function AdminProvider({
   }, [notify]);
 
   const signOutAdmin = useCallback(async () => {
+    loadedForUidRef.current = null;
+    unsavedRef.current = false;
+    setHasUnsavedChangesState(false);
     await signOut(auth);
     setLeadsState([]);
     setClientsState([]);
@@ -947,7 +1071,7 @@ export function AdminProvider({
     <AdminContext.Provider
       value={{
         route,
-        navigate,
+        navigate: guardedNavigate,
         globalSearch,
         setGlobalSearch,
         authReady,
@@ -979,6 +1103,10 @@ export function AdminProvider({
         setCaseStudies,
         blogPosts,
         setBlogPosts,
+        saveBlogPost,
+        deleteBlogPost,
+        hasUnsavedChanges,
+        setHasUnsavedChanges,
         pages,
         setPages,
         testimonials,

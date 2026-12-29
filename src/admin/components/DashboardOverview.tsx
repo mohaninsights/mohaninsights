@@ -150,7 +150,7 @@ export default function DashboardOverview() {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
           {[
-            { label: "Insights Blog", desc: `${blogPosts.filter((b) => b.status === "Published").length} published`, route: "blog" as const, icon: FileEdit },
+            { label: "Blogs", desc: `${blogPosts.filter((b) => b.status === "Published").length} published`, route: "blog" as const, icon: FileEdit },
             { label: "Pages Content", desc: "All 8 live pages", route: "pages" as const, icon: FileText },
             { label: "Services", desc: "Home & /services", route: "services" as const, icon: Layers },
             { label: "Our Work", desc: "Portfolio grid", route: "portfolio" as const, icon: Grid2x2 },

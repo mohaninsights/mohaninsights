@@ -1,4 +1,4 @@
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useEffect, useRef } from "react";
 import { X, CheckCircle2, AlertTriangle, Info } from "lucide-react";
 import { useAdmin } from "../AdminContext";
 
@@ -30,6 +30,8 @@ export function AdminModal({
   subtitle,
   onClose,
   maxWidth = "max-w-2xl",
+  closeOnBackdrop = true,
+  closeOnEscape = true,
   children,
 }: {
   isOpen: boolean;
@@ -37,16 +39,20 @@ export function AdminModal({
   subtitle?: string;
   onClose: () => void;
   maxWidth?: string;
+  closeOnBackdrop?: boolean;
+  closeOnEscape?: boolean;
   children: ReactNode;
 }) {
+  const backdropMouseDownRef = useRef(false);
+
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !closeOnEscape) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [isOpen, onClose]);
+  }, [isOpen, closeOnEscape, onClose]);
 
   if (!isOpen) return null;
 
@@ -55,7 +61,15 @@ export function AdminModal({
       role="dialog"
       aria-modal="true"
       className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/45 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto"
-      onClick={onClose}
+      onMouseDown={(e) => {
+        backdropMouseDownRef.current = e.target === e.currentTarget;
+      }}
+      onClick={(e) => {
+        if (closeOnBackdrop && backdropMouseDownRef.current && e.target === e.currentTarget) {
+          onClose();
+        }
+        backdropMouseDownRef.current = false;
+      }}
     >
       <div
         onClick={(e) => e.stopPropagation()}

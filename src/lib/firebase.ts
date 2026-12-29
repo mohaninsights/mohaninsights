@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
+import { browserLocalPersistence, getAuth, GoogleAuthProvider, setPersistence } from "firebase/auth";
 import {
   getFirestore,
   initializeFirestore,
@@ -7,6 +7,7 @@ import {
   getDocFromServer,
   type Firestore,
 } from "firebase/firestore";
+import { getFirestore as getFirestoreLite } from "firebase/firestore/lite";
 import firebaseConfig from "../../firebase-applet-config.json";
 
 const app = initializeApp(firebaseConfig);
@@ -16,7 +17,10 @@ function createFirestoreClient(): Firestore {
     return initializeFirestore(
       app,
       {
-        experimentalForceLongPolling: true,
+        experimentalAutoDetectLongPolling: true,
+        experimentalLongPollingOptions: {
+          timeoutSeconds: 10,
+        },
         ignoreUndefinedProperties: true,
       },
       firebaseConfig.firestoreDatabaseId
@@ -27,7 +31,12 @@ function createFirestoreClient(): Firestore {
 }
 
 export const db = createFirestoreClient();
+// Lightweight REST-only Firestore client for public read-only pages (avoids WebChannel 10s offline timeouts)
+export const publicDb = getFirestoreLite(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
+void setPersistence(auth, browserLocalPersistence).catch(() => {
+  // Fallback silently if browser blocks local storage persistence
+});
 export const googleProvider = new GoogleAuthProvider();
 
 export const OWNER_ADMIN_EMAIL = "mohankaka172004@gmail.com";

@@ -162,7 +162,7 @@
     },
     "BlogPost": {
       "title": "BlogPost",
-      "description": "Blog article. Published articles are publicly readable at /blog and /blog/:slug.",
+      "description": "Blog article. Published articles are publicly readable at /blogs and /blogs/:slug.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -318,7 +318,7 @@
     "/services/{serviceId}": { "schema": { "$ref": "#/entities/CmsService" }, "description": "CMS services (Published readable publicly)" },
     "/portfolio/{itemId}": { "schema": { "$ref": "#/entities/PortfolioItem" }, "description": "CMS portfolio items (Published readable publicly)" },
     "/caseStudies/{caseStudyId}": { "schema": { "$ref": "#/entities/CmsCaseStudy" }, "description": "CMS case studies (Published readable publicly)" },
-    "/blogPosts/{postId}": { "schema": { "$ref": "#/entities/BlogPost" }, "description": "Blog posts (Published readable publicly at /insights and /insights/:slug)" },
+    "/blogPosts/{postId}": { "schema": { "$ref": "#/entities/BlogPost" }, "description": "Blog posts (Published readable publicly at /blogs and /blogs/:slug)" },
     "/pages/{pageId}": { "schema": { "$ref": "#/entities/SitePage" }, "description": "Site pages copy and SEO metadata (Published readable publicly)" },
     "/testimonials/{testimonialId}": { "schema": { "$ref": "#/entities/TestimonialItem" }, "description": "Testimonials" },
     "/media/{assetId}": { "schema": { "$ref": "#/entities/MediaAsset" }, "description": "Media metadata entries" },

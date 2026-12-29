@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { collection, getDocs, limit, query, where } from "firebase/firestore";
+import { collection, getDocs, limit, query, where } from "firebase/firestore/lite";
 import {
   ArrowRight,
   BookOpen,
@@ -22,7 +22,7 @@ import {
   SERVICES,
   WHY_PILLARS,
 } from "../data/agencyData";
-import { db } from "../lib/firebase";
+import { publicDb } from "../lib/firebase";
 import { usePageSeo } from "../lib/seo";
 import { usePageContent, usePublicCms } from "../lib/publicCms";
 import type { BlogPost } from "../admin/types";
@@ -108,7 +108,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
     async function loadLatest() {
       try {
         const q = query(
-          collection(db, "blogPosts"),
+          collection(publicDb, "blogPosts"),
           where("status", "==", "Published"),
           limit(6)
         );
@@ -680,19 +680,19 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
             <div className="lg:col-span-4 space-y-3">
-              <p className="text-xs sm:text-sm font-semibold text-[#2F5BFF]">Latest Insights</p>
+              <p className="text-xs sm:text-sm font-semibold text-[#2F5BFF]">Latest Blogs</p>
               <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.025em] leading-[1.15]">
                 Practical SEO guides and agency notes.
               </h2>
               <a
-                href="/insights"
+                href="/blogs"
                 onClick={(e) => {
                   e.preventDefault();
-                  onNavigate("/insights");
+                  onNavigate("/blogs");
                 }}
                 className="inline-flex items-center gap-1.5 pt-1 text-sm font-sans font-semibold text-[#2F5BFF] hover:text-[#1D40BD] transition-colors"
               >
-                Browse all insights
+                Browse all blogs
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
             </div>
@@ -715,10 +715,10 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                     {insights.map((post) => (
                       <a
                         key={post.id}
-                        href={`/insights/${post.slug}`}
+                        href={`/blogs/${post.slug}`}
                         onClick={(e) => {
                           e.preventDefault();
-                          onNavigate(`/insights/${post.slug}`);
+                          onNavigate(`/blogs/${post.slug}`);
                         }}
                         className="group flex flex-col justify-between gap-3"
                       >

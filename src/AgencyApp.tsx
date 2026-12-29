@@ -27,12 +27,44 @@ function getFounderSection(pathname: string): FounderSection {
   return "about";
 }
 
+function resolveLegacyBlogRedirect(pathname: string): string | null {
+  if (pathname === "/insights" || pathname === "/blog") return "/blogs";
+  if (pathname.startsWith("/insights/")) {
+    const slug = pathname.slice("/insights/".length);
+    return slug ? `/blogs/${slug}` : "/blogs";
+  }
+  if (pathname.startsWith("/blog/")) {
+    const slug = pathname.slice("/blog/".length);
+    return slug ? `/blogs/${slug}` : "/blogs";
+  }
+  return null;
+}
+
 export default function AgencyApp() {
-  const [pathname, setPathname] = useState(() => normalizePath(window.location.pathname));
+  const [pathname, setPathname] = useState(() => {
+    const initial = normalizePath(window.location.pathname);
+    return resolveLegacyBlogRedirect(initial) ?? initial;
+  });
+
+  useEffect(() => {
+    const current = normalizePath(window.location.pathname);
+    const redirect = resolveLegacyBlogRedirect(current);
+    if (redirect) {
+      window.history.replaceState({}, "", `${redirect}${window.location.search}${window.location.hash}`);
+      setPathname(redirect);
+    }
+  }, []);
 
   useEffect(() => {
     const onPop = () => {
-      setPathname(normalizePath(window.location.pathname));
+      const next = normalizePath(window.location.pathname);
+      const redirect = resolveLegacyBlogRedirect(next);
+      if (redirect) {
+        window.history.replaceState({}, "", `${redirect}${window.location.search}${window.location.hash}`);
+        setPathname(redirect);
+      } else {
+        setPathname(next);
+      }
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -45,7 +77,8 @@ export default function AgencyApp() {
     }
 
     const [rawPath, hash] = href.split("#");
-    const targetPath = normalizePath(rawPath || "/");
+    const normalized = normalizePath(rawPath || "/");
+    const targetPath = resolveLegacyBlogRedirect(normalized) ?? normalized;
     const nextUrl = hash ? `${targetPath}#${hash}` : targetPath;
 
     if (window.location.pathname + window.location.hash !== nextUrl) {
@@ -83,15 +116,11 @@ export default function AgencyApp() {
     if (pathname === "/work") {
       return <WorkPage onNavigate={navigate} />;
     }
-    if (pathname === "/insights" || pathname === "/blog") {
+    if (pathname === "/blogs") {
       return <InsightsPage onNavigate={navigate} />;
     }
-    if (pathname.startsWith("/insights/")) {
-      const slug = pathname.slice("/insights/".length);
-      return <InsightsPage slug={slug} onNavigate={navigate} />;
-    }
-    if (pathname.startsWith("/blog/")) {
-      const slug = pathname.slice("/blog/".length);
+    if (pathname.startsWith("/blogs/")) {
+      const slug = pathname.slice("/blogs/".length);
       return <InsightsPage slug={slug} onNavigate={navigate} />;
     }
     if (pathname === "/about") {
@@ -107,12 +136,11 @@ export default function AgencyApp() {
   };
 
   const navActivePath =
-    pathname.startsWith("/blog") ? "/insights" : pathname;
+    pathname.startsWith("/insights") || pathname.startsWith("/blog/") ? "/blogs" : pathname;
 
   const isLightHeader =
     pathname === "/work" ||
-    pathname === "/insights" ||
-    pathname === "/blog" ||
+    pathname === "/blogs" ||
     pathname === "/about" ||
     pathname === "/founder/resume";
 

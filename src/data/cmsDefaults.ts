@@ -56,16 +56,16 @@ export const DEFAULT_SITE_PAGES: SitePage[] = [
   },
   {
     id: "insights",
-    name: "Insights (Blog) Page",
-    path: "/insights",
-    heroTitle: "Ideas That Inspire.\nInsights That Drive Growth.",
+    name: "Blogs Page",
+    path: "/blogs",
+    heroTitle: "Practical Blogs.\nIdeas That Drive Growth.",
     heroSubtitle:
       "Practical guides and perspectives on SEO, content strategy and digital growth.",
-    metaTitle: "Insights & SEO Guides — MohanInsights Digital Growth Agency",
+    metaTitle: "Blogs — MohanInsights Digital Growth Agency",
     metaDescription:
       "Practical articles on technical SEO, keyword research, international search, and organic growth from MohanInsights.",
     status: "Published",
-    updatedAt: "2026-12-27",
+    updatedAt: "2026-12-28",
   },
   {
     id: "about",

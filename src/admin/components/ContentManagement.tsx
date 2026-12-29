@@ -1,4 +1,4 @@
-import { useState, useRef, type FormEvent } from "react";
+import { useState, useRef, useEffect, useMemo, type FormEvent, type KeyboardEvent } from "react";
 import {
   Plus,
   Pencil,
@@ -13,6 +13,7 @@ import {
   Globe,
   AlertCircle,
   ExternalLink,
+  ArrowLeft,
 } from "lucide-react";
 import { useAdmin } from "../AdminContext";
 import {
@@ -779,16 +780,270 @@ function CaseStudiesEditor() {
   );
 }
 
+const BLOG_DRAFT_STORAGE_KEY = "mohaninsights_blog_editor_draft_v1";
+
+interface StoredBlogDraft {
+  isNew: boolean;
+  post: BlogPost;
+  savedAt: string;
+}
+
+type BlogFieldErrors = Partial<
+  Record<
+    "title" | "slug" | "category" | "tags" | "featuredImage" | "content" | "metaTitle" | "metaDescription",
+    string
+  >
+>;
+
+function readLocalBlogDraft(): StoredBlogDraft | null {
+  try {
+    const raw = window.localStorage.getItem(BLOG_DRAFT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredBlogDraft;
+    if (!parsed || !parsed.post || typeof parsed.post.id !== "string") return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalBlogDraft(draft: StoredBlogDraft) {
+  try {
+    window.localStorage.setItem(BLOG_DRAFT_STORAGE_KEY, JSON.stringify(draft));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function clearLocalBlogDraft() {
+  try {
+    window.localStorage.removeItem(BLOG_DRAFT_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function normalizeBlogSlugInput(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function validateBlogPost(
+  post: BlogPost,
+  existingPosts: BlogPost[],
+  currentSlug: string
+): BlogFieldErrors {
+  const errors: BlogFieldErrors = {};
+  const trimmedTitle = post.title.trim();
+  if (!trimmedTitle) {
+    errors.title = "Please enter an article title.";
+  } else if (trimmedTitle.length > 220) {
+    errors.title = "Title must be 220 characters or fewer.";
+  }
+
+  if (!currentSlug) {
+    errors.slug = "Please enter a URL slug (letters, numbers, and hyphens only).";
+  } else if (currentSlug.length > 180) {
+    errors.slug = "Slug must be 180 characters or fewer.";
+  } else if (!/^[a-z0-9-]+$/.test(currentSlug)) {
+    errors.slug = "Slug may only contain lowercase letters, numbers, and hyphens.";
+  } else if (existingPosts.some((b) => b.id !== post.id && b.slug === currentSlug)) {
+    errors.slug = `The URL "/blogs/${currentSlug}" is already used by another post.`;
+  }
+
+  if (post.category.length > 100) {
+    errors.category = "Category must be 100 characters or fewer.";
+  }
+  if (post.tags.length > 300) {
+    errors.tags = "Tags must be 300 characters or fewer.";
+  }
+
+  const trimmedImg = post.featuredImage.trim();
+  if (trimmedImg.length > 300) {
+    errors.featuredImage = "Featured image URL must be 300 characters or fewer.";
+  } else if (trimmedImg && /^(javascript|data|vbscript):/i.test(trimmedImg)) {
+    errors.featuredImage = "Please enter a valid http(s) URL, relative path, or filename.";
+  }
+
+  const trimmedContent = post.content.trim();
+  if (!trimmedContent) {
+    errors.content = "Please write article content before saving.";
+  } else if (post.content.length > 50000) {
+    errors.content = "Article content must be 50,000 characters or fewer.";
+  }
+
+  if (post.metaTitle.length > 180) {
+    errors.metaTitle = "SEO Meta Title must be 180 characters or fewer.";
+  }
+  if (post.metaDescription.length > 400) {
+    errors.metaDescription = "SEO Meta Description must be 400 characters or fewer.";
+  }
+
+  return errors;
+}
+
+function serializeBlogDraft(post: BlogPost | null): string {
+  if (!post) return "";
+  return JSON.stringify({
+    title: post.title,
+    slug: post.slug,
+    category: post.category,
+    tags: post.tags,
+    featuredImage: post.featuredImage,
+    content: post.content,
+    metaTitle: post.metaTitle,
+    metaDescription: post.metaDescription,
+    status: post.status,
+  });
+}
+
 function BlogManager() {
-  const { blogPosts, setBlogPosts, globalSearch, logActivity, notify, requestConfirm } = useAdmin();
+  const {
+    blogPosts,
+    saveBlogPost,
+    deleteBlogPost,
+    setHasUnsavedChanges,
+    globalSearch,
+    logActivity,
+    notify,
+    requestConfirm,
+  } = useAdmin();
   const [editing, setEditing] = useState<BlogPost | null>(null);
+  const [initialSnapshot, setInitialSnapshot] = useState("");
   const [isNew, setIsNew] = useState(false);
+  const [slugTouched, setSlugTouched] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<BlogFieldErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [autosaveLabel, setAutosaveLabel] = useState<string | null>(null);
+  const [savedDraftPrompt, setSavedDraftPrompt] = useState<StoredBlogDraft | null>(() =>
+    readLocalBlogDraft()
+  );
   const editorRef = useRef<HTMLTextAreaElement | null>(null);
+  const latestDraftRef = useRef<{ editing: BlogPost | null; isDirty: boolean; isNew: boolean }>({
+    editing: null,
+    isDirty: false,
+    isNew: false,
+  });
+
+  const isDirty = useMemo(
+    () => Boolean(editing) && serializeBlogDraft(editing) !== initialSnapshot,
+    [editing, initialSnapshot]
+  );
+
+  latestDraftRef.current = { editing, isDirty, isNew };
+
+  // Inform AdminContext so switching sidebar sections warns before discarding unsaved edits
+  useEffect(() => {
+    setHasUnsavedChanges(isDirty);
+    return () => {
+      setHasUnsavedChanges(false);
+    };
+  }, [isDirty, setHasUnsavedChanges]);
+
+  // Warn before browser refresh / tab close when blog edits are unsaved
+  useEffect(() => {
+    if (!isDirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [isDirty]);
+
+  // Auto-save active blog edits locally (debounced) so work is never lost on refresh
+  useEffect(() => {
+    if (!editing || !isDirty) return;
+    const timer = window.setTimeout(() => {
+      const savedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      writeLocalBlogDraft({ isNew, post: editing, savedAt });
+      setAutosaveLabel(`Draft saved locally at ${savedAt}`);
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [editing, isDirty, isNew]);
+
+  // Flush the latest unsaved draft synchronously if component unmounts unexpectedly
+  useEffect(() => {
+    return () => {
+      const current = latestDraftRef.current;
+      if (current.editing && current.isDirty) {
+        const savedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        writeLocalBlogDraft({ isNew: current.isNew, post: current.editing, savedAt });
+      }
+    };
+  }, []);
 
   const filtered = blogPosts.filter((b) =>
-    `${b.title} ${b.category} ${b.tags}`.toLowerCase().includes(globalSearch.toLowerCase())
+    `${b.title} ${b.slug} ${b.category} ${b.tags}`.toLowerCase().includes(globalSearch.toLowerCase())
   );
+
+  const openEditor = (post: BlogPost, creating: boolean) => {
+    setIsNew(creating);
+    setSlugTouched(!creating && Boolean(post.slug));
+    setPreviewMode(false);
+    setFieldErrors({});
+    setSubmitError(null);
+    setConfirmDiscard(false);
+    setAutosaveLabel(null);
+    setEditing({ ...post });
+    setInitialSnapshot(serializeBlogDraft(post));
+  };
+
+  const closeEditorImmediately = () => {
+    setEditing(null);
+    setInitialSnapshot("");
+    setPreviewMode(false);
+    setFieldErrors({});
+    setSubmitError(null);
+    setConfirmDiscard(false);
+    setAutosaveLabel(null);
+    setHasUnsavedChanges(false);
+  };
+
+  const handleRequestClose = () => {
+    if (isSaving) return;
+    if (isDirty) {
+      setConfirmDiscard(true);
+      return;
+    }
+    closeEditorImmediately();
+  };
+
+  const handleDiscardChanges = () => {
+    clearLocalBlogDraft();
+    setSavedDraftPrompt(null);
+    closeEditorImmediately();
+  };
+
+  const handleRestoreDraft = () => {
+    if (!savedDraftPrompt) return;
+    const restored = savedDraftPrompt.post;
+    setIsNew(savedDraftPrompt.isNew);
+    setSlugTouched(Boolean(restored.slug));
+    setPreviewMode(false);
+    setFieldErrors({});
+    setSubmitError(null);
+    setConfirmDiscard(false);
+    setAutosaveLabel(`Restored draft from ${savedDraftPrompt.savedAt}`);
+    setEditing({ ...restored });
+    // Keep initialSnapshot empty so restored draft is recognized as unsaved until saved to Firestore
+    setInitialSnapshot("");
+    setSavedDraftPrompt(null);
+  };
+
+  const handleInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+    }
+  };
 
   const applyFormat = (prefix: string, suffix = "", placeholder = "text") => {
     if (!editing || !editorRef.current) return;
@@ -803,218 +1058,227 @@ function BlogManager() {
       suffix +
       editing.content.slice(end);
     setEditing({ ...editing, content: nextContent });
+    if (fieldErrors.content) {
+      setFieldErrors((prev) => ({ ...prev, content: undefined }));
+    }
     window.requestAnimationFrame(() => {
       el.focus();
       el.setSelectionRange(start + prefix.length, start + prefix.length + selected.length);
     });
   };
 
-  const handleSave = (e: FormEvent) => {
-    e.preventDefault();
-    if (!editing || !editing.title.trim()) return;
-    const normalized: BlogPost = {
+  const persistPost = async (overrideStatus?: BlogPost["status"]) => {
+    if (!editing || isSaving) return;
+
+    const candidateStatus = overrideStatus ?? editing.status;
+    const normalizedSlug = normalizeBlogSlugInput(editing.slug || editing.title);
+    const candidate: BlogPost = {
       ...editing,
-      slug: editing.slug.trim() || slugify(editing.title),
+      title: editing.title.trim(),
+      slug: normalizedSlug,
+      category: editing.category.trim(),
+      tags: editing.tags.trim(),
+      featuredImage: editing.featuredImage.trim(),
+      metaTitle: editing.metaTitle.trim(),
+      metaDescription: editing.metaDescription.trim(),
+      status: candidateStatus,
       updatedAt: new Date().toISOString().slice(0, 10),
     };
-    if (isNew) {
-      setBlogPosts((prev) => [normalized, ...prev]);
-      logActivity(`Created blog post "${normalized.title}"`, "Blog Manager");
-      notify(normalized.status === "Published" ? "Blog post published to /insights" : "Blog draft saved to Firestore");
-    } else {
-      setBlogPosts((prev) => prev.map((b) => (b.id === normalized.id ? normalized : b)));
-      logActivity(`Updated blog post "${normalized.title}"`, "Blog Manager");
-      notify(normalized.status === "Published" ? "Published post updated on /insights" : "Blog post saved to Firestore");
+
+    const errors = validateBlogPost(candidate, blogPosts, normalizedSlug);
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setSubmitError("Please fix the highlighted fields before saving. Your draft is still here.");
+      return;
     }
-    setEditing(null);
-    setPreviewMode(false);
+
+    setFieldErrors({});
+    setSubmitError(null);
+    setIsSaving(true);
+
+    const result = await saveBlogPost(candidate, isNew);
+    setIsSaving(false);
+
+    if (!result.ok || !result.post) {
+      setSubmitError(
+        result.error || "Could not save this blog post. Your content has been preserved — please try again."
+      );
+      notify("Save failed — your draft is still open", "error");
+      return;
+    }
+
+    const saved = result.post;
+    clearLocalBlogDraft();
+    setSavedDraftPrompt(null);
+    logActivity(
+      `${isNew ? "Created" : "Updated"} blog post "${saved.title}" (${saved.status})`,
+      "Blog Manager"
+    );
+
+    if (overrideStatus === "Draft") {
+      // Keep the user right inside the editor when clicking "Save Draft"
+      setIsNew(false);
+      setSlugTouched(true);
+      setEditing({ ...saved });
+      setInitialSnapshot(serializeBlogDraft(saved));
+      setHasUnsavedChanges(false);
+      setAutosaveLabel("Draft saved to Firestore");
+      notify("Draft saved to Firestore");
+      return;
+    }
+
+    notify(
+      saved.status === "Published"
+        ? `Blog post live at /blogs/${saved.slug}`
+        : "Blog draft saved to Firestore"
+    );
+    closeEditorImmediately();
   };
 
-  return (
-    <>
-      <PageHeader
-        title="Blog Manager"
-        subtitle="Write, save, and publish articles directly to the public Insights page via Firestore."
-        action={
-          <div className="flex items-center gap-2">
-            <a
-              href="/insights"
-              target="_blank"
-              rel="noreferrer"
-              className={BTN_SECONDARY}
-            >
-              <ExternalLink className="w-4 h-4" /> View Insights
-            </a>
+  const handleSave = (e: FormEvent) => {
+    e.preventDefault();
+    void persistPost();
+  };
+
+  if (editing) {
+    return (
+      <>
+        <PageHeader
+          title={isNew ? "Create Blog Post" : "Edit Blog Post"}
+          subtitle={
+            autosaveLabel
+              ? `Posts set to Published appear immediately on /blogs · ${autosaveLabel}`
+              : "Dedicated editor — your work stays open and auto-saves locally until you publish or leave."
+          }
+          action={
             <button
               type="button"
-              onClick={() => {
-                setIsNew(true);
-                setPreviewMode(false);
-                setEditing({
-                  id: `post-${Date.now()}`,
-                  title: "",
-                  slug: "",
-                  category: INSIGHT_CATEGORY_PRESETS[0],
-                  tags: "",
-                  featuredImage: "",
-                  content: "## Key Takeaways\n\nWrite your article content here...",
-                  metaTitle: "",
-                  metaDescription: "",
-                  status: "Published",
-                  updatedAt: new Date().toISOString().slice(0, 10),
-                });
-              }}
-              className={BTN_PRIMARY}
+              disabled={isSaving}
+              onClick={handleRequestClose}
+              className={BTN_SECONDARY}
             >
-              <Plus className="w-4 h-4" /> New Post
+              <ArrowLeft className="w-4 h-4" /> Back to Blogs
             </button>
-          </div>
-        }
-      />
-      <div className="rounded-xl border border-[#DCE2EE] bg-white overflow-hidden shadow-[0_6px_24px_-16px_rgba(14,19,32,0.12)]">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[#E6EAF2] bg-[#F8FAFD] text-[11px] uppercase tracking-[0.06em] text-[#64728A]">
-                <th className="py-3.5 px-5 font-semibold">Article Title</th>
-                <th className="py-3.5 px-5 font-semibold">Category</th>
-                <th className="py-3.5 px-5 font-semibold">Updated</th>
-                <th className="py-3.5 px-5 font-semibold">Status</th>
-                <th className="py-3.5 px-5 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EEF1F7] text-sm">
-              {filtered.map((post) => (
-                <tr key={post.id} className="hover:bg-[#F8FAFD] transition-colors">
-                  <td className="py-3.5 px-5">
-                    <p className="font-semibold text-[#0E1320]">{post.title}</p>
-                    {post.status === "Published" ? (
-                      <a
-                        href={`/insights/${post.slug}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-mono text-[#2F5BFF] hover:underline mt-0.5"
-                      >
-                        /insights/{post.slug}
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    ) : (
-                      <p className="text-xs font-mono text-[#7A87A0] mt-0.5">/insights/{post.slug}</p>
-                    )}
-                  </td>
-                  <td className="py-3.5 px-5 text-[#4D5A72]">{post.category}</td>
-                  <td className="py-3.5 px-5 font-mono text-xs text-[#64728A] tabular-nums">
-                    {post.updatedAt}
-                  </td>
-                  <td className="py-3.5 px-5">
-                    <StatusDotLabel
-                      label={post.status}
-                      tone={post.status === "Published" ? "green" : "amber"}
-                    />
-                  </td>
-                  <td className="py-3.5 px-5 text-right whitespace-nowrap">
-                    <div className="inline-flex items-center gap-1">
-                      {post.status === "Published" && (
-                        <a
-                          href={`/insights/${post.slug}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          title="Open live article"
-                          aria-label={`Open live ${post.title}`}
-                          className="p-2 rounded-lg text-[#2F5BFF] hover:bg-[#EEF2FF]"
-                        >
-                          <ExternalLink className="w-4 h-4" />
-                        </a>
-                      )}
-                      <button
-                        type="button"
-                        aria-label={`Edit ${post.title}`}
-                        onClick={() => {
-                          setIsNew(false);
-                          setPreviewMode(false);
-                          setEditing({ ...post });
-                        }}
-                        className="p-2 rounded-lg text-[#526078] hover:text-[#0E1320] hover:bg-[#EEF1F7] cursor-pointer"
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Delete ${post.title}`}
-                        onClick={() =>
-                          requestConfirm({
-                            title: "Delete Blog Post",
-                            description: `Permanently remove "${post.title}" from Firestore and the public Insights page?`,
-                            onConfirm: () => {
-                              setBlogPosts((prev) => prev.filter((b) => b.id !== post.id));
-                              logActivity(`Deleted blog post "${post.title}"`, "Blog Manager");
-                              notify("Post deleted", "warning");
-                            },
-                          })
-                        }
-                        className="p-2 rounded-lg text-[#526078] hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+          }
+        />
 
-      <AdminModal
-        isOpen={Boolean(editing)}
-        title={isNew ? "Create Blog Post" : "Edit Blog Post"}
-        subtitle="Posts set to Published appear immediately on /insights."
-        maxWidth="max-w-3xl"
-        onClose={() => {
-          setEditing(null);
-          setPreviewMode(false);
-        }}
-      >
-        {editing && (
-          <form onSubmit={handleSave} className="space-y-4">
+        <div className="rounded-2xl border border-[#DCE2EE] bg-white p-5 sm:p-7 shadow-[0_6px_24px_-16px_rgba(14,19,32,0.12)]">
+          <form onSubmit={handleSave} noValidate className="space-y-5">
+            {confirmDiscard && (
+              <div
+                role="alert"
+                className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <p className="text-xs sm:text-sm text-amber-900">
+                  You have unsaved changes. Discard them and return to the blog list?
+                </p>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDiscard(false)}
+                    className={BTN_SECONDARY}
+                  >
+                    Keep Editing
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDiscardChanges}
+                    className="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold cursor-pointer"
+                  >
+                    Discard &amp; Go Back
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {submitError && (
+              <div
+                role="alert"
+                className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm text-rose-800 flex items-start gap-2.5"
+              >
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <span>{submitError}</span>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className={LABEL_CLS}>Title</label>
+                <label className={LABEL_CLS} htmlFor="blog-title">
+                  Title *
+                </label>
                 <input
-                  required
+                  id="blog-title"
                   value={editing.title}
+                  onKeyDown={handleInputKeyDown}
                   onChange={(e) => {
                     const title = e.target.value;
-                    setEditing({
-                      ...editing,
-                      title,
-                      slug: isNew ? slugify(title) : editing.slug,
-                    });
+                    setEditing((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            title,
+                            slug: isNew && !slugTouched ? normalizeBlogSlugInput(title) : prev.slug,
+                          }
+                        : prev
+                    );
+                    if (fieldErrors.title) {
+                      setFieldErrors((prev) => ({ ...prev, title: undefined }));
+                    }
                   }}
-                  className={INPUT_CLS}
+                  className={`${INPUT_CLS} ${fieldErrors.title ? "border-rose-400 focus:border-rose-500" : ""}`}
                   placeholder="e.g. Practical Technical SEO Checklist"
                 />
+                {fieldErrors.title && (
+                  <p className="mt-1 text-xs text-rose-600">{fieldErrors.title}</p>
+                )}
               </div>
               <div>
-                <label className={LABEL_CLS}>URL Slug (/insights/...)</label>
+                <label className={LABEL_CLS} htmlFor="blog-slug">
+                  URL Slug (/blogs/...) *
+                </label>
                 <input
+                  id="blog-slug"
                   value={editing.slug}
-                  onChange={(e) => setEditing({ ...editing, slug: slugify(e.target.value) })}
-                  className={INPUT_CLS + " font-mono text-xs"}
+                  onKeyDown={handleInputKeyDown}
+                  onChange={(e) => {
+                    setSlugTouched(true);
+                    const raw = e.target.value.toLowerCase().replace(/\s+/g, "-");
+                    setEditing((prev) => (prev ? { ...prev, slug: raw } : prev));
+                    if (fieldErrors.slug) {
+                      setFieldErrors((prev) => ({ ...prev, slug: undefined }));
+                    }
+                  }}
+                  onBlur={() => {
+                    setEditing((prev) =>
+                      prev ? { ...prev, slug: normalizeBlogSlugInput(prev.slug || prev.title) } : prev
+                    );
+                  }}
+                  className={`${INPUT_CLS} font-mono text-xs ${fieldErrors.slug ? "border-rose-400 focus:border-rose-500" : ""}`}
                   placeholder="technical-seo-checklist"
                 />
+                {fieldErrors.slug ? (
+                  <p className="mt-1 text-xs text-rose-600">{fieldErrors.slug}</p>
+                ) : (
+                  <p className="mt-1 text-[11px] font-mono text-[#64728A] truncate">
+                    Live URL: /blogs/{normalizeBlogSlugInput(editing.slug || editing.title) || "your-slug"}
+                  </p>
+                )}
               </div>
               <div>
-                <label className={LABEL_CLS}>Category</label>
+                <label className={LABEL_CLS} htmlFor="blog-category">
+                  Category
+                </label>
                 <select
+                  id="blog-category"
                   value={
                     INSIGHT_CATEGORY_PRESETS.includes(editing.category)
                       ? editing.category
                       : "__custom"
                   }
                   onChange={(e) => {
-                    if (e.target.value !== "__custom") {
-                      setEditing({ ...editing, category: e.target.value });
+                    const nextCategory = e.target.value;
+                    if (nextCategory !== "__custom") {
+                      setEditing((prev) => (prev ? { ...prev, category: nextCategory } : prev));
                     }
                   }}
                   className={INPUT_CLS}
@@ -1028,125 +1292,395 @@ function BlogManager() {
                     <option value="__custom">{editing.category || "Custom"}</option>
                   )}
                 </select>
+                {fieldErrors.category && (
+                  <p className="mt-1 text-xs text-rose-600">{fieldErrors.category}</p>
+                )}
               </div>
               <div>
-                <label className={LABEL_CLS}>Status</label>
+                <label className={LABEL_CLS} htmlFor="blog-status">
+                  Status
+                </label>
                 <select
+                  id="blog-status"
                   value={editing.status}
-                  onChange={(e) =>
-                    setEditing({ ...editing, status: e.target.value as BlogPost["status"] })
-                  }
+                  onChange={(e) => {
+                    const nextStatus = e.target.value as BlogPost["status"];
+                    setEditing((prev) => (prev ? { ...prev, status: nextStatus } : prev));
+                  }}
                   className={INPUT_CLS}
                 >
                   <option value="Draft">Draft (Hidden)</option>
-                  <option value="Published">Published (Live on /insights)</option>
+                  <option value="Published">Published (Live on /blogs)</option>
                 </select>
               </div>
               <div>
-                <label className={LABEL_CLS}>Tags (comma separated)</label>
+                <label className={LABEL_CLS} htmlFor="blog-tags">
+                  Tags (comma separated)
+                </label>
                 <input
+                  id="blog-tags"
                   value={editing.tags}
-                  onChange={(e) => setEditing({ ...editing, tags: e.target.value })}
+                  onKeyDown={handleInputKeyDown}
+                  onChange={(e) => {
+                    const tags = e.target.value;
+                    setEditing((prev) => (prev ? { ...prev, tags } : prev));
+                    if (fieldErrors.tags) {
+                      setFieldErrors((prev) => ({ ...prev, tags: undefined }));
+                    }
+                  }}
                   className={INPUT_CLS}
                   placeholder="seo, checklist, indexing"
                 />
+                {fieldErrors.tags && (
+                  <p className="mt-1 text-xs text-rose-600">{fieldErrors.tags}</p>
+                )}
               </div>
               <div>
-                <label className={LABEL_CLS}>Featured Image URL (optional)</label>
+                <label className={LABEL_CLS} htmlFor="blog-image">
+                  Featured Image URL (optional)
+                </label>
                 <input
+                  id="blog-image"
                   value={editing.featuredImage}
-                  onChange={(e) => setEditing({ ...editing, featuredImage: e.target.value })}
+                  onKeyDown={handleInputKeyDown}
+                  onChange={(e) => {
+                    const featuredImage = e.target.value;
+                    setEditing((prev) => (prev ? { ...prev, featuredImage } : prev));
+                    if (fieldErrors.featuredImage) {
+                      setFieldErrors((prev) => ({ ...prev, featuredImage: undefined }));
+                    }
+                  }}
                   className={INPUT_CLS}
                   placeholder="https://... or cover-image.jpg"
                 />
+                {fieldErrors.featuredImage && (
+                  <p className="mt-1 text-xs text-rose-600">{fieldErrors.featuredImage}</p>
+                )}
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#D4DCEE] bg-white overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[#E6EAF2] bg-[#F8FAFD]">
-                <div className="flex items-center gap-1">
-                  {[
-                    { icon: Heading2, label: "Heading", fn: () => applyFormat("## ", "", "Section Heading") },
-                    { icon: Bold, label: "Bold", fn: () => applyFormat("**", "**", "bold text") },
-                    { icon: Italic, label: "Italic", fn: () => applyFormat("*", "*", "italic text") },
-                    { icon: List, label: "Bullet list", fn: () => applyFormat("- ", "", "List item") },
-                    { icon: Quote, label: "Quote", fn: () => applyFormat("> ", "", "Key insight") },
-                    { icon: Link2, label: "Link", fn: () => applyFormat("[", "](https://)", "Anchor text") },
-                  ].map((tool) => (
-                    <button
-                      key={tool.label}
-                      type="button"
-                      title={tool.label}
-                      aria-label={tool.label}
-                      onClick={tool.fn}
-                      disabled={previewMode}
-                      className="p-1.5 rounded-md text-[#526078] hover:text-[#0E1320] hover:bg-[#E6ECF5] disabled:opacity-40 cursor-pointer"
-                    >
-                      <tool.icon className="w-4 h-4" />
-                    </button>
-                  ))}
+            <div>
+              <div
+                className={`rounded-xl border bg-white overflow-hidden ${fieldErrors.content ? "border-rose-400" : "border-[#D4DCEE]"}`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[#E6EAF2] bg-[#F8FAFD]">
+                  <div className="flex items-center gap-1">
+                    {[
+                      { icon: Heading2, label: "Heading", fn: () => applyFormat("## ", "", "Section Heading") },
+                      { icon: Bold, label: "Bold", fn: () => applyFormat("**", "**", "bold text") },
+                      { icon: Italic, label: "Italic", fn: () => applyFormat("*", "*", "italic text") },
+                      { icon: List, label: "Bullet list", fn: () => applyFormat("- ", "", "List item") },
+                      { icon: Quote, label: "Quote", fn: () => applyFormat("> ", "", "Key insight") },
+                      { icon: Link2, label: "Link", fn: () => applyFormat("[", "](https://)", "Anchor text") },
+                    ].map((tool) => (
+                      <button
+                        key={tool.label}
+                        type="button"
+                        title={tool.label}
+                        aria-label={tool.label}
+                        onClick={tool.fn}
+                        disabled={previewMode}
+                        className="p-1.5 rounded-md text-[#526078] hover:text-[#0E1320] hover:bg-[#E6ECF5] disabled:opacity-40 cursor-pointer"
+                      >
+                        <tool.icon className="w-4 h-4" />
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMode((v) => !v)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F5BFF] hover:text-[#1F44D6] px-2 py-1 rounded cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    {previewMode ? "Edit Markdown" : "Preview"}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setPreviewMode((v) => !v)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F5BFF] hover:text-[#1F44D6] px-2 py-1 rounded cursor-pointer"
-                >
-                  <Eye className="w-3.5 h-3.5" />
-                  {previewMode ? "Edit Markdown" : "Preview"}
-                </button>
+                {previewMode ? (
+                  <div className="p-5 min-h-[280px] overflow-y-auto bg-white">
+                    {renderSafeMarkdownPreview(editing.content)}
+                  </div>
+                ) : (
+                  <textarea
+                    ref={editorRef}
+                    rows={12}
+                    value={editing.content}
+                    onChange={(e) => {
+                      const content = e.target.value;
+                      setEditing((prev) => (prev ? { ...prev, content } : prev));
+                      if (fieldErrors.content) {
+                        setFieldErrors((prev) => ({ ...prev, content: undefined }));
+                      }
+                    }}
+                    className="w-full bg-white px-4 py-3.5 text-sm text-[#0E1320] placeholder:text-[#8894AB] focus:outline-none resize-y leading-relaxed"
+                  />
+                )}
               </div>
-              {previewMode ? (
-                <div className="p-4 min-h-[200px] max-h-[300px] overflow-y-auto bg-white">
-                  {renderSafeMarkdownPreview(editing.content)}
-                </div>
-              ) : (
-                <textarea
-                  ref={editorRef}
-                  rows={8}
-                  value={editing.content}
-                  onChange={(e) => setEditing({ ...editing, content: e.target.value })}
-                  className="w-full bg-white px-4 py-3 text-sm text-[#0E1320] placeholder:text-[#8894AB] focus:outline-none resize-y leading-relaxed"
-                />
+              {fieldErrors.content && (
+                <p className="mt-1 text-xs text-rose-600">{fieldErrors.content}</p>
               )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E6EAF2]">
               <div>
-                <label className={LABEL_CLS}>SEO Meta Title</label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-medium text-[#364359]" htmlFor="blog-meta-title">
+                    SEO Meta Title
+                  </label>
+                  <span className="text-[11px] font-mono text-[#7A87A0]">
+                    {editing.metaTitle.length}/180
+                  </span>
+                </div>
                 <input
+                  id="blog-meta-title"
                   value={editing.metaTitle}
-                  onChange={(e) => setEditing({ ...editing, metaTitle: e.target.value })}
+                  onKeyDown={handleInputKeyDown}
+                  onChange={(e) => {
+                    const metaTitle = e.target.value;
+                    setEditing((prev) => (prev ? { ...prev, metaTitle } : prev));
+                    if (fieldErrors.metaTitle) {
+                      setFieldErrors((prev) => ({ ...prev, metaTitle: undefined }));
+                    }
+                  }}
                   className={INPUT_CLS}
                 />
+                {fieldErrors.metaTitle && (
+                  <p className="mt-1 text-xs text-rose-600">{fieldErrors.metaTitle}</p>
+                )}
               </div>
               <div>
-                <label className={LABEL_CLS}>SEO Meta Description</label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-medium text-[#364359]" htmlFor="blog-meta-desc">
+                    SEO Meta Description
+                  </label>
+                  <span className="text-[11px] font-mono text-[#7A87A0]">
+                    {editing.metaDescription.length}/400
+                  </span>
+                </div>
                 <input
+                  id="blog-meta-desc"
                   value={editing.metaDescription}
-                  onChange={(e) => setEditing({ ...editing, metaDescription: e.target.value })}
+                  onKeyDown={handleInputKeyDown}
+                  onChange={(e) => {
+                    const metaDescription = e.target.value;
+                    setEditing((prev) => (prev ? { ...prev, metaDescription } : prev));
+                    if (fieldErrors.metaDescription) {
+                      setFieldErrors((prev) => ({ ...prev, metaDescription: undefined }));
+                    }
+                  }}
                   className={INPUT_CLS}
                 />
+                {fieldErrors.metaDescription && (
+                  <p className="mt-1 text-xs text-rose-600">{fieldErrors.metaDescription}</p>
+                )}
               </div>
             </div>
 
-            <div className="flex justify-end gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setEditing(null);
-                  setPreviewMode(false);
-                }}
-                className={BTN_SECONDARY}
-              >
-                Cancel
-              </button>
-              <button type="submit" className={BTN_PRIMARY}>
-                Save Post
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E6EAF2]">
+              <span className="text-xs text-[#64728A]">
+                {isDirty ? "Unsaved changes (auto-saved locally)" : "All changes saved"}
+              </span>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  disabled={isSaving}
+                  onClick={handleRequestClose}
+                  className={BTN_SECONDARY}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isSaving}
+                  onClick={() => void persistPost("Draft")}
+                  className={BTN_SECONDARY}
+                >
+                  {isSaving ? "Saving..." : "Save Draft"}
+                </button>
+                <button type="submit" disabled={isSaving} className={BTN_PRIMARY}>
+                  {isSaving
+                    ? "Saving..."
+                    : editing.status === "Published"
+                      ? isNew
+                        ? "Publish Post"
+                        : "Save & Update"
+                      : "Save Post"}
+                </button>
+              </div>
             </div>
           </form>
-        )}
-      </AdminModal>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <PageHeader
+        title="Blog Manager"
+        subtitle="Write, save, and publish articles directly to the public Blogs page (/blogs) via Firestore."
+        action={
+          <div className="flex items-center gap-2">
+            <a href="/blogs" target="_blank" rel="noreferrer" className={BTN_SECONDARY}>
+              <ExternalLink className="w-4 h-4" /> View Blogs
+            </a>
+            <button
+              type="button"
+              onClick={() =>
+                openEditor(
+                  {
+                    id: `post-${Date.now()}`,
+                    title: "",
+                    slug: "",
+                    category: INSIGHT_CATEGORY_PRESETS[0],
+                    tags: "",
+                    featuredImage: "",
+                    content: "## Key Takeaways\n\nWrite your article content here...",
+                    metaTitle: "",
+                    metaDescription: "",
+                    status: "Draft",
+                    updatedAt: new Date().toISOString().slice(0, 10),
+                  },
+                  true
+                )
+              }
+              className={BTN_PRIMARY}
+            >
+              <Plus className="w-4 h-4" /> New Post
+            </button>
+          </div>
+        }
+      />
+
+      {savedDraftPrompt && (
+        <div className="mb-4 rounded-xl border border-[#C9D8FF] bg-[#EEF3FF] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="text-xs sm:text-sm text-[#1E3369]">
+            <span className="font-semibold">Unsaved local draft found:</span>{" "}
+            {savedDraftPrompt.post.title || "Untitled blog post"} (auto-saved at{" "}
+            {savedDraftPrompt.savedAt})
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button type="button" onClick={handleRestoreDraft} className={BTN_PRIMARY}>
+              Restore Draft
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                clearLocalBlogDraft();
+                setSavedDraftPrompt(null);
+              }}
+              className={BTN_SECONDARY}
+            >
+              Discard
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="rounded-xl border border-[#DCE2EE] bg-white overflow-hidden shadow-[0_6px_24px_-16px_rgba(14,19,32,0.12)]">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[#E6EAF2] bg-[#F8FAFD] text-[11px] uppercase tracking-[0.06em] text-[#64728A]">
+                <th className="py-3.5 px-5 font-semibold">Article Title</th>
+                <th className="py-3.5 px-5 font-semibold">Category</th>
+                <th className="py-3.5 px-5 font-semibold">Updated</th>
+                <th className="py-3.5 px-5 font-semibold">Status</th>
+                <th className="py-3.5 px-5 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EEF1F7] text-sm">
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-10 px-5 text-center text-sm text-[#64728A]">
+                    No blog posts match your filter yet. Click &ldquo;New Post&rdquo; to write one.
+                  </td>
+                </tr>
+              ) : (
+                filtered.map((post) => (
+                  <tr key={post.id} className="hover:bg-[#F8FAFD] transition-colors">
+                    <td className="py-3.5 px-5">
+                      <p className="font-semibold text-[#0E1320]">{post.title}</p>
+                      {post.status === "Published" ? (
+                        <a
+                          href={`/blogs/${post.slug}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-mono text-[#2F5BFF] hover:underline mt-0.5"
+                        >
+                          /blogs/{post.slug}
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      ) : (
+                        <p className="text-xs font-mono text-[#7A87A0] mt-0.5">
+                          /blogs/{post.slug}
+                        </p>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-5 text-[#4D5A72]">{post.category}</td>
+                    <td className="py-3.5 px-5 font-mono text-xs text-[#64728A] tabular-nums">
+                      {post.updatedAt}
+                    </td>
+                    <td className="py-3.5 px-5">
+                      <StatusDotLabel
+                        label={post.status}
+                        tone={post.status === "Published" ? "green" : "amber"}
+                      />
+                    </td>
+                    <td className="py-3.5 px-5 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1">
+                        {post.status === "Published" && (
+                          <a
+                            href={`/blogs/${post.slug}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            title="Open live article"
+                            aria-label={`Open live ${post.title}`}
+                            className="p-2 rounded-lg text-[#2F5BFF] hover:bg-[#EEF2FF]"
+                          >
+                            <ExternalLink className="w-4 h-4" />
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          aria-label={`Edit ${post.title}`}
+                          onClick={() => openEditor(post, false)}
+                          className="p-2 rounded-lg text-[#526078] hover:text-[#0E1320] hover:bg-[#EEF1F7] cursor-pointer"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Delete ${post.title}`}
+                          onClick={() =>
+                            requestConfirm({
+                              title: "Delete Blog Post",
+                              description: `Permanently remove "${post.title}" from Firestore and the public Blogs page?`,
+                              onConfirm: () => {
+                                void (async () => {
+                                  const res = await deleteBlogPost(post.id);
+                                  if (!res.ok) {
+                                    notify(res.error || "Failed to delete blog post", "error");
+                                    return;
+                                  }
+                                  logActivity(`Deleted blog post "${post.title}"`, "Blog Manager");
+                                  notify("Post deleted", "warning");
+                                })();
+                              },
+                            })
+                          }
+                          className="p-2 rounded-lg text-[#526078] hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </>
   );
 }
