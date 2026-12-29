@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo, type FormEvent, type KeyboardEvent } from "react";
+import { Fragment, useState, useRef, useEffect, useMemo, type FormEvent, type KeyboardEvent } from "react";
 import {
   Plus,
   Pencil,
@@ -16,9 +16,16 @@ import {
   ExternalLink,
   ArrowLeft,
   ImagePlus,
+  Loader2,
+  Upload,
   X,
 } from "lucide-react";
 import { useAdmin } from "../AdminContext";
+import {
+  isFirestoreImageRef,
+  uploadBlogImageFile,
+  useResolvedBlogImage,
+} from "../../lib/blogImages";
 import {
   DEFAULT_CMS_CASE_STUDIES,
   DEFAULT_CMS_PORTFOLIO,
@@ -115,6 +122,47 @@ function renderInlinePreview(text: string) {
   });
 }
 
+function ResolvedPreviewImage({
+  src,
+  alt,
+  className = "",
+  caption,
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  caption?: string;
+}) {
+  const { url, loading, failed } = useResolvedBlogImage(src);
+  const [imgError, setImgError] = useState(false);
+
+  if (loading) {
+    return (
+      <div className="my-3 h-44 w-full rounded-xl border border-[#DCE2EE] bg-[#F4F7FC] animate-pulse" />
+    );
+  }
+  if (!url || failed || imgError) {
+    return (
+      <div className="my-3 rounded-xl border border-dashed border-amber-300 bg-amber-50 px-4 py-6 text-center text-xs text-amber-800">
+        Could not load image preview.
+      </div>
+    );
+  }
+  return (
+    <figure className="my-4 space-y-1.5">
+      <img
+        src={url}
+        alt={alt || "Blog image preview"}
+        onError={() => setImgError(true)}
+        className={`w-full max-h-80 object-cover rounded-xl border border-[#DCE2EE] bg-white ${className}`}
+      />
+      {caption && (
+        <figcaption className="text-center text-xs text-[#64728A]">{caption}</figcaption>
+      )}
+    </figure>
+  );
+}
+
 function renderSafeMarkdownPreview(text: string) {
   const lines = text.split("\n");
   return lines.map((line, idx) => {
@@ -123,23 +171,21 @@ function renderSafeMarkdownPreview(text: string) {
     const imgMatch = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(trimmed);
     if (imgMatch) {
       const [, alt, rawUrl] = imgMatch;
-      const url = rawUrl.trim();
+      const refOrUrl = rawUrl.trim();
       const safe =
-        (url.startsWith("/") && !url.startsWith("//")) ||
-        url.startsWith("https://") ||
-        url.startsWith("http://");
+        isFirestoreImageRef(refOrUrl) ||
+        (refOrUrl.startsWith("/") && !refOrUrl.startsWith("//")) ||
+        refOrUrl.startsWith("https://") ||
+        refOrUrl.startsWith("http://");
       if (!safe) return null;
       return (
-        <figure key={idx} className="my-4 space-y-1.5">
-          <img
-            src={url}
+        <Fragment key={idx}>
+          <ResolvedPreviewImage
+            src={refOrUrl}
             alt={alt.trim() || "Blog image preview"}
-            className="w-full max-h-80 object-cover rounded-xl border border-[#DCE2EE]"
+            caption={alt.trim() || undefined}
           />
-          {alt.trim() && (
-            <figcaption className="text-center text-xs text-[#64728A]">{alt.trim()}</figcaption>
-          )}
-        </figure>
+        </Fragment>
       );
     }
     if (trimmed.startsWith("### ")) {
@@ -1004,12 +1050,65 @@ function BlogManager() {
     readLocalBlogDraft()
   );
   const [featuredImgError, setFeaturedImgError] = useState(false);
+  const [featuredUploading, setFeaturedUploading] = useState(false);
+  const [featuredUploadError, setFeaturedUploadError] = useState<string | null>(null);
+  const [showFeaturedUrlInput, setShowFeaturedUrlInput] = useState(false);
+  const featuredFileInputRef = useRef<HTMLInputElement | null>(null);
+
   const [activeToolPanel, setActiveToolPanel] = useState<"image" | "link" | null>(null);
   const [insertImgUrl, setInsertImgUrl] = useState("");
   const [insertImgAlt, setInsertImgAlt] = useState("");
+  const [inlineUploading, setInlineUploading] = useState(false);
+  const [inlineUploadError, setInlineUploadError] = useState<string | null>(null);
+  const [showInlineUrlInput, setShowInlineUrlInput] = useState(false);
+  const inlineFileInputRef = useRef<HTMLInputElement | null>(null);
+
   const [insertLinkText, setInsertLinkText] = useState("");
   const [insertLinkUrl, setInsertLinkUrl] = useState("https://");
   const editorRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const handleFeaturedFileSelected = async (file: File | undefined) => {
+    if (!file) return;
+    setFeaturedUploadError(null);
+    setFeaturedImgError(false);
+    setFeaturedUploading(true);
+    try {
+      const uploaded = await uploadBlogImageFile(file);
+      setEditing((prev) => (prev ? { ...prev, featuredImage: uploaded.ref } : prev));
+      if (fieldErrors.featuredImage) {
+        setFieldErrors((prev) => ({ ...prev, featuredImage: undefined }));
+      }
+      notify(`Featured image uploaded (${uploaded.approxKb} KB)`);
+    } catch (err) {
+      setFeaturedUploadError(
+        err instanceof Error ? err.message : "Could not upload image. Please try another file."
+      );
+    } finally {
+      setFeaturedUploading(false);
+      if (featuredFileInputRef.current) featuredFileInputRef.current.value = "";
+    }
+  };
+
+  const handleInlineFileSelected = async (file: File | undefined) => {
+    if (!file) return;
+    setInlineUploadError(null);
+    setInlineUploading(true);
+    try {
+      const uploaded = await uploadBlogImageFile(file);
+      setInsertImgUrl(uploaded.ref);
+      if (!insertImgAlt.trim()) {
+        setInsertImgAlt(file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "));
+      }
+      notify(`Image ready to insert (${uploaded.approxKb} KB)`);
+    } catch (err) {
+      setInlineUploadError(
+        err instanceof Error ? err.message : "Could not upload image. Please try another file."
+      );
+    } finally {
+      setInlineUploading(false);
+      if (inlineFileInputRef.current) inlineFileInputRef.current.value = "";
+    }
+  };
   const latestDraftRef = useRef<{ editing: BlogPost | null; isDirty: boolean; isNew: boolean }>({
     editing: null,
     isDirty: false,
@@ -1476,68 +1575,122 @@ function BlogManager() {
                 )}
               </div>
               <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-medium text-[#364359]" htmlFor="blog-image">
-                    Featured Image URL (optional)
-                  </label>
-                  <span className="text-[11px] font-mono text-[#7A87A0]">
-                    {editing.featuredImage.length}/1000
-                  </span>
-                </div>
+                <span className={LABEL_CLS}>Featured Image (optional)</span>
                 <input
-                  id="blog-image"
-                  value={editing.featuredImage}
-                  onKeyDown={handleInputKeyDown}
-                  onChange={(e) => {
-                    const featuredImage = e.target.value;
-                    setFeaturedImgError(false);
-                    setEditing((prev) => (prev ? { ...prev, featuredImage } : prev));
-                    if (fieldErrors.featuredImage) {
-                      setFieldErrors((prev) => ({ ...prev, featuredImage: undefined }));
-                    }
-                  }}
-                  className={`${INPUT_CLS} ${fieldErrors.featuredImage ? "border-rose-400 focus:border-rose-500" : ""}`}
-                  placeholder="https://images.unsplash.com/... or /assets/cover.jpg"
+                  ref={featuredFileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => void handleFeaturedFileSelected(e.target.files?.[0])}
                 />
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={featuredUploading}
+                    onClick={() => featuredFileInputRef.current?.click()}
+                    className={`${BTN_SECONDARY} ${featuredUploading ? "opacity-65" : ""}`}
+                  >
+                    {featuredUploading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin text-[#2F5BFF]" />
+                        Uploading...
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="w-4 h-4 text-[#2F5BFF]" />
+                        {editing.featuredImage.trim() ? "Replace Image" : "Add Featured Image"}
+                      </>
+                    )}
+                  </button>
+                  {editing.featuredImage.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFeaturedImgError(false);
+                        setFeaturedUploadError(null);
+                        setEditing((prev) => (prev ? { ...prev, featuredImage: "" } : prev));
+                      }}
+                      className="text-xs font-medium text-rose-600 hover:underline px-2 py-1 cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setShowFeaturedUrlInput((v) => !v)}
+                    className="text-xs text-[#64728A] hover:text-[#2F5BFF] underline underline-offset-2 ml-auto cursor-pointer"
+                  >
+                    {showFeaturedUrlInput ? "Hide URL input" : "Use URL instead"}
+                  </button>
+                </div>
+
+                {showFeaturedUrlInput && (
+                  <input
+                    id="blog-image"
+                    value={isFirestoreImageRef(editing.featuredImage) ? "" : editing.featuredImage}
+                    onKeyDown={handleInputKeyDown}
+                    onChange={(e) => {
+                      const featuredImage = e.target.value;
+                      setFeaturedImgError(false);
+                      setEditing((prev) => (prev ? { ...prev, featuredImage } : prev));
+                      if (fieldErrors.featuredImage) {
+                        setFieldErrors((prev) => ({ ...prev, featuredImage: undefined }));
+                      }
+                    }}
+                    className={`${INPUT_CLS} mt-2.5 ${fieldErrors.featuredImage ? "border-rose-400 focus:border-rose-500" : ""}`}
+                    placeholder="https://images.unsplash.com/... or /assets/cover.jpg"
+                  />
+                )}
+
+                {featuredUploadError && (
+                  <p className="mt-1.5 text-xs text-rose-600">{featuredUploadError}</p>
+                )}
                 {fieldErrors.featuredImage ? (
-                  <p className="mt-1 text-xs text-rose-600">{fieldErrors.featuredImage}</p>
+                  <p className="mt-1.5 text-xs text-rose-600">{fieldErrors.featuredImage}</p>
                 ) : (
-                  <p className="mt-1 text-[11px] text-[#64728A]">
-                    Shown as the split hero cover image on /blogs and /blogs/slug (16:10 recommended).
+                  <p className="mt-1.5 text-[11px] text-[#64728A]">
+                    Upload JPG, PNG, or WebP from your computer or phone — auto-optimised and shown on /blogs and the article header.
                   </p>
                 )}
               </div>
             </div>
 
             {editing.featuredImage.trim() && (
-              <div className="rounded-xl border border-[#DCE2EE] bg-[#F8FAFD] p-3 flex flex-col sm:flex-row sm:items-center gap-4">
-                {featuredImgError ? (
-                  <div className="w-full sm:w-44 aspect-[16/10] rounded-lg border border-dashed border-amber-300 bg-amber-50 flex items-center justify-center text-[11px] text-amber-800 px-3 text-center">
-                    Could not preview image URL. Check that it is publicly accessible.
-                  </div>
-                ) : (
-                  <img
+              <div className="rounded-xl border border-[#DCE2EE] bg-[#F8FAFD] p-3.5 flex flex-col sm:flex-row sm:items-center gap-4">
+                <div className="w-full sm:w-52 shrink-0">
+                  <ResolvedPreviewImage
                     src={editing.featuredImage.trim()}
                     alt="Featured cover preview"
-                    onError={() => setFeaturedImgError(true)}
-                    className="w-full sm:w-44 aspect-[16/10] object-cover rounded-lg border border-[#DCE2EE] bg-white shrink-0"
+                    className="my-0 aspect-[16/10] max-h-none"
                   />
-                )}
-                <div className="space-y-1 text-xs text-[#4D5A72] min-w-0">
-                  <p className="font-semibold text-[#0E1320]">Featured Image Preview</p>
-                  <p className="truncate font-mono text-[11px] text-[#64728A]">
-                    {editing.featuredImage.trim()}
+                </div>
+                <div className="space-y-1.5 text-xs text-[#4D5A72] min-w-0">
+                  <p className="font-semibold text-[#0E1320]">Featured Image Ready</p>
+                  <p className="text-[11px] text-[#64728A]">
+                    {isFirestoreImageRef(editing.featuredImage)
+                      ? "Uploaded directly from your device and saved safely for your live blog."
+                      : editing.featuredImage.trim()}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFeaturedImgError(false);
-                      setEditing((prev) => (prev ? { ...prev, featuredImage: "" } : prev));
-                    }}
-                    className="text-rose-600 hover:underline font-medium cursor-pointer"
-                  >
-                    Remove image
-                  </button>
+                  <div className="flex items-center gap-3 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => featuredFileInputRef.current?.click()}
+                      className="text-[#2F5BFF] hover:underline font-medium cursor-pointer"
+                    >
+                      Change image
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFeaturedImgError(false);
+                        setFeaturedUploadError(null);
+                        setEditing((prev) => (prev ? { ...prev, featuredImage: "" } : prev));
+                      }}
+                      className="text-rose-600 hover:underline font-medium cursor-pointer"
+                    >
+                      Remove image
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -1612,10 +1765,10 @@ function BlogManager() {
                 </div>
 
                 {!previewMode && activeToolPanel === "image" && (
-                  <div className="px-4 py-3.5 border-b border-[#DCE2EE] bg-[#F4F7FF] space-y-3">
+                  <div className="px-4 py-4 border-b border-[#DCE2EE] bg-[#F4F7FF] space-y-3">
                     <div className="flex items-center justify-between">
                       <p className="text-xs font-semibold text-[#1D3FD1]">
-                        Insert Inline Image into Article
+                        Add Image to Article
                       </p>
                       <button
                         type="button"
@@ -1626,32 +1779,88 @@ function BlogManager() {
                         <X className="w-4 h-4" />
                       </button>
                     </div>
+
+                    <input
+                      ref={inlineFileInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => void handleInlineFileSelected(e.target.files?.[0])}
+                    />
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        disabled={inlineUploading}
+                        onClick={() => inlineFileInputRef.current?.click()}
+                        className={`${BTN_SECONDARY} py-1.5 px-3 text-xs ${inlineUploading ? "opacity-65" : ""}`}
+                      >
+                        {inlineUploading ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2F5BFF]" />
+                            Uploading...
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="w-3.5 h-3.5 text-[#2F5BFF]" />
+                            {insertImgUrl ? "Choose Different File" : "Upload Image from File"}
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowInlineUrlInput((v) => !v)}
+                        className="text-[11px] text-[#526078] hover:text-[#2F5BFF] underline underline-offset-2 cursor-pointer"
+                      >
+                        {showInlineUrlInput ? "Hide URL option" : "or paste URL"}
+                      </button>
+                    </div>
+
+                    {inlineUploadError && (
+                      <p className="text-xs text-rose-600">{inlineUploadError}</p>
+                    )}
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <input
-                        type="url"
-                        value={insertImgUrl}
-                        onKeyDown={handleInputKeyDown}
-                        onChange={(e) => setInsertImgUrl(e.target.value)}
-                        placeholder="Image URL (https://... or /assets/...)"
-                        className={INPUT_CLS}
-                      />
+                      {showInlineUrlInput && (
+                        <input
+                          type="url"
+                          value={isFirestoreImageRef(insertImgUrl) ? "" : insertImgUrl}
+                          onKeyDown={handleInputKeyDown}
+                          onChange={(e) => setInsertImgUrl(e.target.value)}
+                          placeholder="Image URL (https://... or /assets/...)"
+                          className={INPUT_CLS}
+                        />
+                      )}
                       <input
                         type="text"
                         value={insertImgAlt}
                         onKeyDown={handleInputKeyDown}
                         onChange={(e) => setInsertImgAlt(e.target.value)}
-                        placeholder="Alt text / Caption (good for SEO)"
-                        className={INPUT_CLS}
+                        placeholder="Caption / Alt text (good for SEO)"
+                        className={`${INPUT_CLS} ${showInlineUrlInput ? "" : "sm:col-span-2"}`}
                       />
                     </div>
+
+                    {insertImgUrl.trim() && (
+                      <div className="max-w-xs">
+                        <ResolvedPreviewImage
+                          src={insertImgUrl.trim()}
+                          alt={insertImgAlt.trim() || "Preview"}
+                          className="my-0 max-h-40"
+                        />
+                      </div>
+                    )}
+
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[11px] text-[#526078]">
-                        Inserts <code className="font-mono">![Alt text](url)</code> at your cursor position.
+                        {insertImgUrl.trim()
+                          ? "Ready — click Insert Image to place it at your cursor."
+                          : "Select an image file first, then insert it into your article."}
                       </span>
                       <button
                         type="button"
                         onClick={handleConfirmInsertImage}
-                        disabled={!insertImgUrl.trim()}
+                        disabled={!insertImgUrl.trim() || inlineUploading}
                         className={`${BTN_PRIMARY} disabled:opacity-50 py-1.5 px-3 text-xs`}
                       >
                         Insert Image
@@ -1712,10 +1921,10 @@ function BlogManager() {
                 {previewMode ? (
                   <div className="p-5 min-h-[280px] overflow-y-auto bg-white space-y-4">
                     {editing.featuredImage.trim() && !featuredImgError && (
-                      <img
+                      <ResolvedPreviewImage
                         src={editing.featuredImage.trim()}
                         alt={editing.title || "Featured cover preview"}
-                        className="w-full max-h-72 object-cover rounded-xl border border-[#DCE2EE]"
+                        className="max-h-72 my-0"
                       />
                     )}
                     <div>{renderSafeMarkdownPreview(editing.content)}</div>

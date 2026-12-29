@@ -17,6 +17,7 @@ import {
   Tag,
 } from "lucide-react";
 import { publicDb, handleFirestoreError, OperationType } from "../lib/firebase";
+import { isFirestoreImageRef, useResolvedBlogImage } from "../lib/blogImages";
 import type { BlogPost, Lead } from "../admin/types";
 import { AGENCY_MEDIA, BRAND } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
@@ -117,16 +118,23 @@ function SafeBlogImage({
   caption?: string;
   className?: string;
 }) {
-  const [failed, setFailed] = useState(false);
-  if (!isSafeImageUrl(src) || failed) return null;
+  const { url, loading, failed } = useResolvedBlogImage(src);
+  const [imgError, setImgError] = useState(false);
+
+  if (failed || imgError) return null;
+  if (loading || !url) {
+    return (
+      <div className="my-7 aspect-[16/9] w-full rounded-2xl border border-[#DCE2EE] bg-[#F4F7FC] animate-pulse" />
+    );
+  }
   return (
     <figure className="my-7 space-y-2">
       <div className="overflow-hidden rounded-2xl border border-[#DCE2EE] bg-[#F4F7FC] shadow-[0_14px_34px_-24px_rgba(14,19,32,0.2)]">
         <img
-          src={src.trim()}
+          src={url}
           alt={alt || "Article visual"}
           loading="lazy"
-          onError={() => setFailed(true)}
+          onError={() => setImgError(true)}
           className={`w-full h-auto object-cover ${className}`}
         />
       </div>
@@ -150,17 +158,26 @@ function BlogCoverImage({
   category: string;
   className?: string;
 }) {
-  const [failed, setFailed] = useState(false);
-  if (src && isSafeImageUrl(src) && !failed) {
+  const { url, loading, failed } = useResolvedBlogImage(src);
+  const [imgError, setImgError] = useState(false);
+
+  if (src && loading && !failed) {
+    return (
+      <div
+        className={`relative w-full ${className} overflow-hidden rounded-2xl border border-[#DCE2EE] bg-[#EEF2FF] animate-pulse`}
+      />
+    );
+  }
+  if (url && !failed && !imgError) {
     return (
       <div
         className={`relative w-full ${className} overflow-hidden rounded-2xl border border-[#DCE2EE] bg-[#EEF2FF]`}
       >
         <img
-          src={src.trim()}
+          src={url}
           alt={alt}
           loading="lazy"
-          onError={() => setFailed(true)}
+          onError={() => setImgError(true)}
           className="h-full w-full object-cover"
         />
       </div>
@@ -631,7 +648,9 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
       "@type": "BlogPosting",
       headline: currentPost.title,
       description: currentPost.metaDescription || currentPost.content.slice(0, 155),
-      ...(currentPost.featuredImage && isSafeImageUrl(currentPost.featuredImage)
+      ...(currentPost.featuredImage &&
+      !isFirestoreImageRef(currentPost.featuredImage) &&
+      isSafeImageUrl(currentPost.featuredImage)
         ? { image: currentPost.featuredImage.trim() }
         : {}),
       dateModified: currentPost.updatedAt,

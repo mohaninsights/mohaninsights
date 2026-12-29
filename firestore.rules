@@ -204,6 +204,19 @@ service cloud.firestore {
         && isStr(data.updatedAt, 40);
     }
 
+    function isValidBlogImage(data) {
+      return data.keys().hasAll(['id', 'name', 'mimeType', 'dataUrl', 'uploadedAt'])
+        && data.keys().hasOnly(['id', 'name', 'mimeType', 'dataUrl', 'uploadedAt'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.name, 200)
+        && data.mimeType in ['image/jpeg', 'image/webp', 'image/png']
+        && data.dataUrl is string
+        && data.dataUrl.size() >= 20
+        && data.dataUrl.size() <= 350000
+        && data.dataUrl.matches('^data:image\\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$')
+        && isStr(data.uploadedAt, 40);
+    }
+
     function isValidSitePage(data) {
       return data.keys().hasAll(['id', 'name', 'path', 'heroTitle', 'heroSubtitle', 'metaTitle', 'metaDescription', 'status', 'updatedAt'])
         && data.keys().hasOnly(['id', 'name', 'path', 'heroTitle', 'heroSubtitle', 'metaTitle', 'metaDescription', 'status', 'updatedAt'])
@@ -317,6 +330,14 @@ service cloud.firestore {
       allow create: if isValidId(postId) && isAdmin() && isValidBlogPost(incoming()) && incoming().id == postId;
       allow update: if isValidId(postId) && isValidBlogPost(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'slug', 'category', 'tags', 'featuredImage', 'content', 'metaTitle', 'metaDescription', 'status', 'updatedAt']);
       allow delete: if isValidId(postId) && isAdmin();
+    }
+
+    match /blogImages/{imageId} {
+      allow get: if isValidId(imageId);
+      allow list: if isAdmin();
+      allow create: if isValidId(imageId) && isAdmin() && isValidBlogImage(incoming()) && incoming().id == imageId;
+      allow update: if isValidId(imageId) && isAdmin() && isValidBlogImage(incoming()) && incoming().id == existing().id;
+      allow delete: if isValidId(imageId) && isAdmin();
     }
 
     match /leads/{leadId} {

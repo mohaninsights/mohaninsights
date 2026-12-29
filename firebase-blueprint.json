@@ -179,6 +179,19 @@
       },
       "required": ["id", "title", "slug", "category", "tags", "featuredImage", "content", "metaTitle", "metaDescription", "status", "updatedAt"]
     },
+    "BlogImage": {
+      "title": "BlogImage",
+      "description": "Compressed blog cover or inline image stored separately from blogPosts so post list queries remain lightweight.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/webp", "image/png"] },
+        "dataUrl": { "type": "string", "minLength": 20, "maxLength": 350000 },
+        "uploadedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "name", "mimeType", "dataUrl", "uploadedAt"]
+    },
     "SitePage": {
       "title": "SitePage",
       "description": "Core website page copy and SEO metadata.",
@@ -319,6 +332,7 @@
     "/portfolio/{itemId}": { "schema": { "$ref": "#/entities/PortfolioItem" }, "description": "CMS portfolio items (Published readable publicly)" },
     "/caseStudies/{caseStudyId}": { "schema": { "$ref": "#/entities/CmsCaseStudy" }, "description": "CMS case studies (Published readable publicly)" },
     "/blogPosts/{postId}": { "schema": { "$ref": "#/entities/BlogPost" }, "description": "Blog posts (Published readable publicly at /blogs and /blogs/:slug)" },
+    "/blogImages/{imageId}": { "schema": { "$ref": "#/entities/BlogImage" }, "description": "Compressed uploaded blog images (public get by ID, admin-only list/write/delete)" },
     "/pages/{pageId}": { "schema": { "$ref": "#/entities/SitePage" }, "description": "Site pages copy and SEO metadata (Published readable publicly)" },
     "/testimonials/{testimonialId}": { "schema": { "$ref": "#/entities/TestimonialItem" }, "description": "Testimonials" },
     "/media/{assetId}": { "schema": { "$ref": "#/entities/MediaAsset" }, "description": "Media metadata entries" },
