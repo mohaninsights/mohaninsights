@@ -151,30 +151,32 @@ export function CaseStudiesBannerVisual({ onNavigate }: { onNavigate: (href: str
   const thinkbiz = CASE_STUDIES[2];
 
   return (
-    <div className="relative w-full max-w-[600px] ml-auto py-2">
-      <div className="relative grid grid-cols-12 gap-3.5 items-stretch">
+    <div className="relative w-full max-w-[650px] ml-auto">
+      <div className="relative grid grid-cols-12 gap-3 items-stretch">
         <motion.a
           href={`/case-studies/${acharya.slug}`}
           onClick={(e) => {
             e.preventDefault();
             onNavigate(`/case-studies/${acharya.slug}`);
           }}
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.06 }}
-          className="group col-span-7 flex flex-col justify-between rounded-none overflow-hidden border-[1.5px] border-[#040A1C] bg-white hover:border-[#0B28F5] transition-all shadow-[5px_5px_0_rgba(4,10,28,0.1)] hover:shadow-[6px_6px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
+          transition={{ duration: 0.42, delay: 0.05 }}
+          className="group col-span-12 sm:col-span-7 flex flex-col justify-between rounded-none overflow-hidden border-[1.5px] border-[#040A1C] bg-white hover:border-[#0B28F5] transition-all shadow-[4px_4px_0_rgba(4,10,28,0.1)] hover:shadow-[6px_6px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
         >
-          <div className="aspect-[3/2] w-full flex items-center justify-center bg-[#EFECE5] p-1.5 overflow-hidden">
+          <div className="h-[145px] sm:h-[148px] w-full flex items-center justify-center bg-[#EFECE5] p-1.5 overflow-hidden">
             <img
               src={AGENCY_MEDIA.acharyaWeb}
               alt={`${acharya.client} desktop and mobile preview`}
               referrerPolicy="no-referrer"
-              className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-500"
+              className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
             />
           </div>
-          <div className="p-3 border-t border-[#CFCAC0] flex items-center justify-between bg-white">
+          <div className="px-3 py-2 border-t border-[#CFCAC0] flex items-center justify-between bg-white">
             <span className="font-sans font-bold text-xs text-[#040A1C]">{acharya.client}</span>
-            <span className="font-editorial font-bold text-lg text-[#0B28F5] tabular-nums">180K</span>
+            <span className="font-editorial font-bold text-base leading-none text-[#0B28F5] tabular-nums">
+              180K
+            </span>
           </div>
         </motion.a>
 
@@ -184,22 +186,24 @@ export function CaseStudiesBannerVisual({ onNavigate }: { onNavigate: (href: str
             e.preventDefault();
             onNavigate(`/case-studies/${hanish.slug}`);
           }}
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.12 }}
-          className="group col-span-5 flex flex-col justify-between rounded-none overflow-hidden border-[1.5px] border-[#040A1C] bg-white hover:border-[#0B28F5] transition-all shadow-[5px_5px_0_rgba(4,10,28,0.08)] hover:shadow-[5px_5px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
+          transition={{ duration: 0.42, delay: 0.1 }}
+          className="group col-span-12 sm:col-span-5 flex flex-col justify-between rounded-none overflow-hidden border-[1.5px] border-[#040A1C] bg-white hover:border-[#0B28F5] transition-all shadow-[4px_4px_0_rgba(4,10,28,0.08)] hover:shadow-[5px_5px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
         >
-          <div className="flex-1 min-h-[120px] w-full bg-[#EFECE5] p-1.5 flex items-center justify-center overflow-hidden">
+          <div className="h-[135px] sm:h-[148px] w-full bg-[#EFECE5] p-1.5 flex items-center justify-center overflow-hidden">
             <img
               src={AGENCY_MEDIA.hanishWeb}
               alt={`${hanish.client} desktop and mobile preview`}
               referrerPolicy="no-referrer"
-              className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-500"
+              className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
             />
           </div>
-          <div className="p-3 border-t border-[#CFCAC0] flex items-center justify-between bg-white">
+          <div className="px-3 py-2 border-t border-[#CFCAC0] flex items-center justify-between bg-white">
             <span className="font-sans font-bold text-xs text-[#040A1C]">{hanish.client}</span>
-            <span className="font-editorial font-bold text-base text-[#0B28F5] tabular-nums">1.67K</span>
+            <span className="font-editorial font-bold text-base leading-none text-[#0B28F5] tabular-nums">
+              1.67K
+            </span>
           </div>
         </motion.a>
 
@@ -210,20 +214,20 @@ export function CaseStudiesBannerVisual({ onNavigate }: { onNavigate: (href: str
               e.preventDefault();
               onNavigate(`/case-studies/${thinkbiz.slug}`);
             }}
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.18 }}
-            className="group col-span-7 flex flex-col justify-between rounded-none overflow-hidden border-[1.5px] border-[#040A1C] bg-white hover:border-[#0B28F5] transition-all shadow-[5px_5px_0_rgba(4,10,28,0.08)] hover:shadow-[5px_5px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
+            transition={{ duration: 0.42, delay: 0.15 }}
+            className="group col-span-12 sm:col-span-7 flex flex-col justify-between rounded-none overflow-hidden border-[1.5px] border-[#040A1C] bg-white hover:border-[#0B28F5] transition-all shadow-[4px_4px_0_rgba(4,10,28,0.08)] hover:shadow-[5px_5px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
           >
-            <div className="aspect-[16/9] w-full bg-[#EFECE5] p-1.5 flex items-center justify-center overflow-hidden">
+            <div className="h-[132px] sm:h-[136px] w-full bg-[#EFECE5] p-1.5 flex items-center justify-center overflow-hidden">
               <img
                 src={AGENCY_MEDIA.thinkbizWeb}
                 alt={`${thinkbiz.client} website preview`}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-500"
+                className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
               />
             </div>
-            <div className="px-3 py-2.5 border-t border-[#CFCAC0] flex items-center justify-between bg-white">
+            <div className="px-3 py-2 border-t border-[#CFCAC0] flex items-center justify-between bg-white">
               <span className="font-sans font-bold text-xs text-[#040A1C]">{thinkbiz.client}</span>
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0B28F5]">
                 SEO + Web
@@ -235,20 +239,22 @@ export function CaseStudiesBannerVisual({ onNavigate }: { onNavigate: (href: str
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.24 }}
-          className={`${thinkbiz ? "col-span-5" : "col-span-12"} rounded-none bg-[#030818] text-white p-4 border border-[#030818] border-t-4 border-t-[#0B28F5] flex flex-col justify-between`}
+          transition={{ duration: 0.42, delay: 0.2 }}
+          className={`${thinkbiz ? "col-span-12 sm:col-span-5" : "col-span-12"} rounded-none bg-[#030818] text-white p-4 border-[1.5px] border-[#030818] border-t-4 border-t-[#0B28F5] flex flex-col justify-between min-h-[136px] shadow-[4px_4px_0_#0B28F5]`}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#B8C4DE]">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.15em] text-[#B8C4DE]">
               6-mo Impressions
             </span>
-            <TrendingUp className="w-3.5 h-3.5 text-[#5E7BFF]" aria-hidden="true" />
+            <TrendingUp className="w-3.5 h-3.5 text-[#5E7BFF] shrink-0" aria-hidden="true" />
           </div>
           <div className="pt-2">
-            <p className="font-editorial font-bold text-4xl text-white tabular-nums leading-none">
+            <p className="font-editorial font-bold text-4xl sm:text-[2.75rem] text-white tabular-nums leading-none">
               11.2M
             </p>
-            <p className="text-[11px] text-[#9AA6C2] tabular-nums mt-1">acharyaganesh.com</p>
+            <p className="font-mono text-[10px] text-[#9AA6C2] tabular-nums mt-1.5">
+              acharyaganesh.com
+            </p>
           </div>
         </motion.div>
       </div>
@@ -256,69 +262,100 @@ export function CaseStudiesBannerVisual({ onNavigate }: { onNavigate: (href: str
   );
 }
 
-/* 4. Our Work Hero (Light) — Tilted Multi-Card Portfolio Collage */
+/* 4. Our Work Hero (Light) — Balanced Viewport-Safe 3-Project Editorial Grid */
 export function WorkCollageVisual({ onNavigate }: { onNavigate: (href: string) => void }) {
   return (
-    <div className="relative w-full max-w-[580px] ml-auto py-3">
-      <div className="relative grid grid-cols-12 gap-3.5">
+    <div className="relative w-full max-w-[650px] ml-auto">
+      <div className="relative grid grid-cols-12 gap-3 items-stretch">
         <motion.a
           href="/case-studies/acharya-ganesh"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.06 }}
+          transition={{ duration: 0.42, delay: 0.05 }}
           onClick={(e) => {
             e.preventDefault();
             onNavigate("/case-studies/acharya-ganesh");
           }}
-          className="col-span-6 rounded-none border border-[#CFCAC0] bg-white p-1.5 hover:border-[#0B28F5] transition-all shadow-[5px_5px_0_rgba(4,10,28,0.08)] hover:shadow-[5px_5px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
+          className="group col-span-12 sm:col-span-6 flex flex-col justify-between rounded-none border-[1.5px] border-[#040A1C] bg-white hover:border-[#0B28F5] transition-all shadow-[4px_4px_0_rgba(4,10,28,0.08)] hover:shadow-[5px_5px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px] overflow-hidden"
         >
-          <div className="aspect-[3/2] bg-[#EFECE5] flex items-center justify-center overflow-hidden">
+          <div className="h-[142px] sm:h-[148px] bg-[#EFECE5] p-1.5 flex items-center justify-center overflow-hidden">
             <img
               src={AGENCY_MEDIA.acharyaWeb}
-              alt="Acharya Ganesh"
+              alt="Acharya Ganesh desktop and mobile preview"
               referrerPolicy="no-referrer"
-              className="w-full h-full object-contain"
+              className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
             />
           </div>
+          <div className="px-3 py-2 border-t border-[#CFCAC0] flex items-center justify-between gap-2 bg-white">
+            <span className="font-sans font-bold text-xs text-[#040A1C]">Acharya Ganesh</span>
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0B28F5]">
+              SEO
+            </span>
+          </div>
         </motion.a>
+
         <motion.a
           href="/case-studies/thinkbiz-hightech"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.12 }}
+          transition={{ duration: 0.42, delay: 0.1 }}
           onClick={(e) => {
             e.preventDefault();
             onNavigate("/case-studies/thinkbiz-hightech");
           }}
-          className="col-span-6 rounded-none border border-[#CFCAC0] bg-white p-1.5 translate-y-4 hover:border-[#0B28F5] transition-all shadow-[5px_5px_0_rgba(4,10,28,0.08)] hover:shadow-[5px_5px_0_#0B28F5] hover:-translate-x-[2px]"
+          className="group col-span-12 sm:col-span-6 flex flex-col justify-between rounded-none border-[1.5px] border-[#040A1C] bg-white hover:border-[#0B28F5] transition-all shadow-[4px_4px_0_rgba(4,10,28,0.08)] hover:shadow-[5px_5px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px] overflow-hidden"
         >
-          <div className="aspect-[3/2] bg-[#EFECE5] flex items-center justify-center overflow-hidden">
+          <div className="h-[142px] sm:h-[148px] bg-[#EFECE5] p-1.5 flex items-center justify-center overflow-hidden">
             <img
               src={AGENCY_MEDIA.thinkbizWeb}
-              alt="ThinkBiz HighTech"
+              alt="ThinkBiz HighTech website preview"
               referrerPolicy="no-referrer"
-              className="w-full h-full object-contain"
+              className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
             />
           </div>
+          <div className="px-3 py-2 border-t border-[#CFCAC0] flex items-center justify-between gap-2 bg-white">
+            <span className="font-sans font-bold text-xs text-[#040A1C]">ThinkBiz HighTech</span>
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0B28F5]">
+              Web + SEO
+            </span>
+          </div>
         </motion.a>
+
         <motion.a
           href="/case-studies/hanish-bagga"
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.18 }}
+          transition={{ duration: 0.42, delay: 0.16 }}
           onClick={(e) => {
             e.preventDefault();
             onNavigate("/case-studies/hanish-bagga");
           }}
-          className="col-span-8 col-start-3 rounded-none border border-[#CFCAC0] bg-white p-1.5 -translate-y-1 hover:border-[#0B28F5] transition-all shadow-[6px_6px_0_#030818] hover:shadow-[6px_6px_0_#0B28F5] hover:-translate-x-[2px]"
+          className="group col-span-12 grid grid-cols-1 sm:grid-cols-12 items-stretch rounded-none border-[1.5px] border-[#040A1C] bg-white hover:border-[#0B28F5] transition-all shadow-[5px_5px_0_#030818] hover:shadow-[6px_6px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px] overflow-hidden"
         >
-          <div className="aspect-[3/2] bg-[#EFECE5] flex items-center justify-center overflow-hidden">
+          <div className="sm:col-span-7 h-[142px] sm:h-[144px] bg-[#EFECE5] p-1.5 flex items-center justify-center overflow-hidden border-b sm:border-b-0 sm:border-r border-[#CFCAC0]">
             <img
               src={AGENCY_MEDIA.hanishWeb}
-              alt="Hanish Bagga"
+              alt="Hanish Bagga desktop and mobile preview"
               referrerPolicy="no-referrer"
-              className="w-full h-full object-contain"
+              className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
             />
+          </div>
+          <div className="sm:col-span-5 p-3.5 sm:p-4 bg-[#030818] text-white flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8DA9FF]">
+                Featured Build
+              </span>
+              <ArrowRight
+                className="w-3.5 h-3.5 text-[#0B28F5] group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0"
+                aria-hidden="true"
+              />
+            </div>
+            <div>
+              <p className="font-sans font-bold text-sm leading-tight text-white">Hanish Bagga</p>
+              <p className="font-editorial font-bold text-2xl leading-none text-[#7E98FF] tabular-nums mt-1">
+                1.67K Clicks
+              </p>
+            </div>
           </div>
         </motion.a>
       </div>
