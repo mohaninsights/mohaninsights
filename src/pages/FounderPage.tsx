@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Download, Mail, MessageCircle, Phone, Printer } from "lucide-react";
 import { BRAND, CASE_STUDIES, FOUNDER } from "../data/agencyData";
@@ -124,6 +125,16 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
   });
 
   const isResume = section === "resume";
+  const [cueIndex, setCueIndex] = useState<number>(0);
+  const [tabsPaused, setTabsPaused] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (tabsPaused) return;
+    const timer = window.setInterval(() => {
+      setCueIndex((prev) => (prev + 1) % FOUNDER_TABS.length);
+    }, 1850);
+    return () => window.clearInterval(timer);
+  }, [tabsPaused]);
 
   const primaryCta = isResume
     ? { label: "Download Resume", href: BRAND.resumePdfUrl, external: true }
@@ -133,27 +144,36 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
 
   return (
     <div className="bg-[#F7F5F0] text-[#040A1C]">
-      {/* Sharp Obsidian Sub-Navigation Bar — pinned right below fixed header so all tabs are in first view on mobile & desktop */}
+      {/* Sharp Obsidian Sub-Navigation Bar — all 6 tabs visible immediately (3x2 grid on mobile, single row on desktop) with subtle one-by-one glow cue */}
       <nav
         aria-label="Founder portfolio sections"
-        className="mt-[72px] sticky top-[72px] z-30 bg-[#030818] border-b border-white/10 print:hidden"
+        onMouseEnter={() => setTabsPaused(true)}
+        onMouseLeave={() => setTabsPaused(false)}
+        onTouchStart={() => setTabsPaused(true)}
+        className="mt-[72px] sticky top-[72px] z-30 bg-[#030818] border-b border-white/15 print:hidden"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-0.5 sm:gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {FOUNDER_TABS.map((tab) => {
+        <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
+          <div className="grid grid-cols-3 sm:flex sm:items-center sm:gap-1 border-t border-white/10 sm:border-t-0">
+            {FOUNDER_TABS.map((tab, idx) => {
               const isActive = section === tab.key;
+              const isCued = !isActive && !tabsPaused && cueIndex === idx;
               return (
                 <a
                   key={tab.key}
                   href={tab.href}
                   onClick={(e) => {
                     e.preventDefault();
+                    setTabsPaused(true);
                     onNavigate(tab.href);
                   }}
-                  className={`relative px-4 sm:px-5 py-3 text-xs sm:text-[13px] font-mono uppercase tracking-[0.12em] whitespace-nowrap shrink-0 transition-colors ${
+                  className={`relative px-2 py-2.5 sm:px-5 sm:py-3.5 text-center sm:text-left text-[10.5px] sm:text-[13px] font-mono uppercase tracking-[0.09em] sm:tracking-[0.12em] whitespace-nowrap transition-all duration-300 border-b border-r border-white/10 sm:border-0 last:border-r-0 ${
+                    idx % 3 === 2 ? "border-r-0" : ""
+                  } ${idx >= 3 ? "border-b-0" : ""} ${
                     isActive
-                      ? "text-white font-semibold bg-white/[0.08]"
-                      : "text-[#A7B5D1] hover:text-white hover:bg-white/[0.04]"
+                      ? "text-white font-semibold bg-[#0B28F5]/22"
+                      : isCued
+                      ? "mi-tab-cue font-medium"
+                      : "text-[#A7B5D1] hover:text-white hover:bg-white/[0.06]"
                   }`}
                 >
                   {tab.label}
@@ -199,15 +219,15 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
           <div className="mt-6 lg:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left Copy Column */}
             <div className="lg:col-span-7 space-y-5 sm:space-y-6">
-              {/* Mobile-only compact identity strip with sharp framed portrait */}
+              {/* Mobile-only prominent identity strip with larger sharp framed portrait */}
               {!isResume && (
-                <div className="flex lg:hidden items-center gap-4 pb-1">
+                <div className="flex lg:hidden items-center gap-5 pb-1">
                   <div className="relative shrink-0">
                     <span
                       aria-hidden="true"
-                      className="absolute -bottom-1 -right-1 w-full h-full bg-[#0B28F5]"
+                      className="absolute -bottom-1.5 -right-1.5 w-full h-full bg-[#0B28F5]"
                     />
-                    <div className="relative w-16 h-20 overflow-hidden border-[1.5px] border-[#040A1C] bg-[#EFECE5]">
+                    <div className="relative w-28 h-[142px] sm:w-32 sm:h-[160px] overflow-hidden border-[1.5px] border-[#040A1C] bg-[#EFECE5] shadow-[0_14px_30px_-18px_rgba(4,10,28,0.45)]">
                       <img
                         src={FOUNDER.portrait}
                         alt={FOUNDER.name}
@@ -216,14 +236,18 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                       />
                     </div>
                   </div>
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="font-sans font-bold text-base text-[#040A1C] leading-tight">
+                  <div className="min-w-0 space-y-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="inline-block w-7 h-[3px] bg-[#0B28F5]"
+                    />
+                    <p className="font-sans font-extrabold text-xl text-[#040A1C] leading-tight">
                       {FOUNDER.name}
                     </p>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#0B28F5]">
+                    <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#0B28F5]">
                       {FOUNDER.role}
                     </p>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#545D72]">
+                    <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#545D72]">
                       {FOUNDER.location}
                     </p>
                   </div>
@@ -234,7 +258,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                className="flex items-center gap-3"
+                className={`${isResume ? "flex" : "hidden lg:flex"} items-center gap-3`}
               >
                 <span
                   aria-hidden="true"
@@ -356,7 +380,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                   </div>
                 </div>
               ) : (
-                <div className="relative w-full max-w-[305px] xl:max-w-[330px]">
+                <div className="relative w-full max-w-[345px] xl:max-w-[385px]">
                   {/* Crisp electric cobalt offset plate */}
                   <div
                     aria-hidden="true"
