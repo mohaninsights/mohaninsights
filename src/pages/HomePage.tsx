@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { collection, getDocs, limit, query, where } from "firebase/firestore/lite";
 import {
@@ -30,6 +30,8 @@ export default function HomePage({ onNavigate }: HomePageProps) {
   const [insightsLoaded, setInsightsLoaded] = useState(false);
   const { services: liveServices } = usePublicCms();
   const [openServiceId, setOpenServiceId] = useState<string>(liveServices[0]?.id ?? "seo");
+  const [servicesPaused, setServicesPaused] = useState<boolean>(false);
+  const servicePreviewRef = useRef<HTMLDivElement | null>(null);
   const homeContent = usePageContent("home");
 
   const acharyaStudy = CASE_STUDIES.find((c) => c.slug === "acharya-ganesh") ?? CASE_STUDIES[0];
@@ -39,6 +41,52 @@ export default function HomePage({ onNavigate }: HomePageProps) {
   const acharyaClicks = acharyaStudy?.metrics?.[0]?.current ?? "180K";
   const acharyaImpressions = acharyaStudy?.metrics?.[1]?.current ?? "11.2M";
   const hanishClicks = hanishStudy?.metrics?.[0]?.current ?? "1.67K";
+  const hanishImpressions = hanishStudy?.metrics?.[1]?.current ?? "42.8K";
+
+  const proofSlides = [
+    {
+      slug: acharyaStudy.slug,
+      client: "Acharya Ganesh",
+      stat1Value: acharyaClicks,
+      stat1Label: "Clicks",
+      stat2Value: acharyaImpressions,
+      stat2Label: "Impressions",
+    },
+    {
+      slug: hanishStudy.slug,
+      client: "Hanish Bagga",
+      stat1Value: hanishClicks,
+      stat1Label: "Clicks",
+      stat2Value: hanishImpressions,
+      stat2Label: "Impressions",
+    },
+    ...(thinkbizStudy
+      ? [
+          {
+            slug: thinkbizStudy.slug,
+            client: "ThinkBiz HighTech",
+            stat1Value: "OFF-PAGE",
+            stat1Label: "SEO & Citations",
+            stat2Value: "ON-PAGE",
+            stat2Label: "Keyword Support",
+          },
+        ]
+      : []),
+  ];
+
+  const featuredServices = liveServices.slice(0, 6);
+
+  useEffect(() => {
+    if (servicesPaused || featuredServices.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setOpenServiceId((current) => {
+        const currentIdx = featuredServices.findIndex((s) => s.id === current);
+        const nextIdx = (currentIdx + 1) % featuredServices.length;
+        return featuredServices[nextIdx]?.id ?? featuredServices[0].id;
+      });
+    }, 3500);
+    return () => window.clearInterval(timer);
+  }, [servicesPaused, featuredServices]);
 
   usePageSeo({
     title:
@@ -278,58 +326,95 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* 2. MIDNIGHT PROOF STRIP (VERIFIED GSC SNAPSHOT) */}
-      <section className="relative bg-[#030818] text-white overflow-hidden">
+      {/* 2. MIDNIGHT PROOF STRIP — CONTINUOUS AUTO-SLIDING MARQUEE (ZERO CLICKS NEEDED) */}
+      <section
+        className="mi-marquee-wrap relative bg-[#030818] text-white overflow-hidden"
+        aria-label="Featured client results ticker"
+      >
         {/* Slanted electric cobalt bar on far left matching mockup */}
         <span
           aria-hidden="true"
-          className="hidden sm:block absolute left-0 top-0 bottom-0 w-8 bg-[#0B28F5] -skew-x-[16deg] -translate-x-3"
+          className="hidden sm:block absolute left-0 top-0 bottom-0 w-9 bg-[#0B28F5] -skew-x-[16deg] -translate-x-3 z-20"
+        />
+        {/* Subtle left/right edge fade masks */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-24 bg-gradient-to-r from-[#030818] to-transparent z-10"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-24 bg-gradient-to-l from-[#030818] to-transparent z-10"
         />
 
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-14 py-7 sm:py-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 items-center lg:divide-x lg:divide-white/25">
-            <a
-              href="/case-studies/acharya-ganesh"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate("/case-studies/acharya-ganesh");
-              }}
-              className="lg:pr-8 group block"
-            >
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#B8C4DE]">
-                Case Study
-              </p>
-              <p className="font-sans font-bold text-lg sm:text-xl text-white group-hover:text-[#7E98FF] transition-colors mt-1">
-                Acharya Ganesh
-              </p>
-            </a>
+        <div className="py-5 sm:py-6 overflow-hidden">
+          <div className="mi-marquee-track items-center">
+            {[0, 1].map((dup) => (
+              <div
+                key={dup}
+                aria-hidden={dup === 1 ? true : undefined}
+                className="flex items-center shrink-0"
+              >
+                {proofSlides.map((slide) => (
+                  <a
+                    key={`${dup}-${slide.slug}`}
+                    href={`/case-studies/${slide.slug}`}
+                    tabIndex={dup === 1 ? -1 : undefined}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(`/case-studies/${slide.slug}`);
+                    }}
+                    className="group flex items-center gap-7 sm:gap-9 px-8 sm:px-10 border-r border-white/20 shrink-0"
+                  >
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8CA8FF]">
+                        Case Study
+                      </p>
+                      <p className="font-sans font-bold text-base sm:text-lg text-white group-hover:text-[#7E98FF] transition-colors whitespace-nowrap mt-0.5">
+                        {slide.client}
+                      </p>
+                    </div>
 
-            <div className="lg:px-10">
-              <p className="font-editorial font-bold text-3xl sm:text-[2.6rem] leading-none text-white tabular-nums">
-                {acharyaClicks}
-              </p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#B8C4DE] mt-1.5">
-                Clicks
-              </p>
-            </div>
+                    <div>
+                      <p className="font-editorial font-bold text-2xl sm:text-[2.15rem] leading-none text-white tabular-nums whitespace-nowrap">
+                        {slide.stat1Value}
+                      </p>
+                      <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#B8C4DE] mt-1 whitespace-nowrap">
+                        {slide.stat1Label}
+                      </p>
+                    </div>
 
-            <div className="lg:px-10">
-              <p className="font-editorial font-bold text-3xl sm:text-[2.6rem] leading-none text-white tabular-nums">
-                {acharyaImpressions}
-              </p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#B8C4DE] mt-1.5">
-                Impressions
-              </p>
-            </div>
+                    <div>
+                      <p className="font-editorial font-bold text-2xl sm:text-[2.15rem] leading-none text-white tabular-nums whitespace-nowrap">
+                        {slide.stat2Value}
+                      </p>
+                      <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#B8C4DE] mt-1 whitespace-nowrap">
+                        {slide.stat2Label}
+                      </p>
+                    </div>
 
-            <div className="lg:pl-10">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#B8C4DE]">
-                Markets Served
-              </p>
-              <p className="font-sans font-bold text-sm sm:text-[17px] text-white mt-1.5">
-                India · UK · UAE · USA
-              </p>
-            </div>
+                    <ArrowUpRight
+                      className="w-4 h-4 text-[#0B28F5] group-hover:text-white transition-colors shrink-0"
+                      aria-hidden="true"
+                    />
+                  </a>
+                ))}
+
+                <div className="flex items-center gap-4 px-8 sm:px-10 border-r border-white/20 shrink-0">
+                  <span
+                    aria-hidden="true"
+                    className="inline-block w-2 h-4 bg-[#0B28F5] -skew-x-[16deg]"
+                  />
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#B8C4DE]">
+                      Markets Served
+                    </p>
+                    <p className="font-sans font-bold text-sm sm:text-base text-white whitespace-nowrap mt-0.5">
+                      India · UK · UAE · USA
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -442,8 +527,12 @@ export default function HomePage({ onNavigate }: HomePageProps) {
             </div>
           </Reveal>
 
-          {/* Right 2x3 Alternating Electric Cobalt / Warm Alabaster Matrix */}
-          <div className="lg:col-span-8 flex flex-col">
+          {/* Right 2x3 Alternating Electric Cobalt / Warm Alabaster Matrix (auto-cycles) */}
+          <div
+            className="lg:col-span-8 flex flex-col"
+            onMouseEnter={() => setServicesPaused(true)}
+            onMouseLeave={() => setServicesPaused(false)}
+          >
             <div className="grid grid-cols-1 sm:grid-cols-2 flex-1">
               {liveServices.slice(0, 6).map((srv, idx) => {
                 // Checkerboard cobalt pattern matching Theme 2:
@@ -458,7 +547,16 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                   <button
                     key={srv.id}
                     type="button"
-                    onClick={() => setOpenServiceId(srv.id)}
+                    onClick={() => {
+                      setOpenServiceId(srv.id);
+                      setServicesPaused(true);
+                      requestAnimationFrame(() => {
+                        servicePreviewRef.current?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "center",
+                        });
+                      });
+                    }}
                     aria-pressed={isSelected}
                     className={`group relative text-left px-6 sm:px-8 py-9 sm:py-11 flex flex-col justify-between gap-6 border-b-[1.5px] border-[#040A1C] ${
                       col === 0 ? "sm:border-r-[1.5px]" : ""
@@ -509,56 +607,58 @@ export default function HomePage({ onNavigate }: HomePageProps) {
             </div>
 
             {/* Live Selected Service Preview Drawer (blends Theme 1's visual preview) */}
-            {(() => {
-              const activeSrv =
-                liveServices.find((s) => s.id === openServiceId) ?? liveServices[0];
-              if (!activeSrv) return null;
-              const activeTitle = activeSrv.id === "seo" ? "SEO" : activeSrv.title;
-              return (
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeSrv.id}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                    className="bg-[#030818] text-white px-6 sm:px-8 py-6 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center"
-                  >
-                    <div className="sm:col-span-4">
-                      <div className="aspect-[16/9] w-full overflow-hidden border border-white/20 bg-[#0B122A]">
-                        <img
-                          src={activeSrv.id === "seo" ? AGENCY_MEDIA.prismService : activeSrv.image}
-                          alt={activeSrv.title}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover object-center"
-                        />
+            <div ref={servicePreviewRef} id="service-preview" className="scroll-mt-24">
+              {(() => {
+                const activeSrv =
+                  liveServices.find((s) => s.id === openServiceId) ?? liveServices[0];
+                if (!activeSrv) return null;
+                const activeTitle = activeSrv.id === "seo" ? "SEO" : activeSrv.title;
+                return (
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeSrv.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                      className="bg-[#030818] border-t-4 border-t-[#0B28F5] text-white px-6 sm:px-8 py-6 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center"
+                    >
+                      <div className="sm:col-span-4">
+                        <div className="aspect-[16/9] w-full overflow-hidden border border-white/20 bg-[#0B122A]">
+                          <img
+                            src={activeSrv.id === "seo" ? AGENCY_MEDIA.prismService : activeSrv.image}
+                            alt={activeSrv.title}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover object-center"
+                          />
+                        </div>
                       </div>
-                    </div>
-                    <div className="sm:col-span-8 space-y-2.5">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7D9BFF]">
-                          Selected Discipline · {activeTitle}
-                        </span>
+                      <div className="sm:col-span-8 space-y-2.5">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7D9BFF]">
+                            Selected Discipline · {activeTitle}
+                          </span>
+                        </div>
+                        <p className="text-sm text-[#D1DAEE] leading-relaxed">
+                          {activeSrv.fullDesc || activeSrv.shortDesc}
+                        </p>
+                        <a
+                          href={`/services#${activeSrv.id}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(`/services#${activeSrv.id}`);
+                          }}
+                          className="group inline-flex items-center gap-2 pt-1 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:text-[#7D9BFF] transition-colors"
+                        >
+                          Explore {activeTitle}
+                          <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
+                        </a>
                       </div>
-                      <p className="text-sm text-[#D1DAEE] leading-relaxed">
-                        {activeSrv.fullDesc || activeSrv.shortDesc}
-                      </p>
-                      <a
-                        href={`/services#${activeSrv.id}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          onNavigate(`/services#${activeSrv.id}`);
-                        }}
-                        className="group inline-flex items-center gap-2 pt-1 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:text-[#7D9BFF] transition-colors"
-                      >
-                        Explore {activeTitle}
-                        <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
-                      </a>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-              );
-            })()}
+                    </motion.div>
+                  </AnimatePresence>
+                );
+              })()}
+            </div>
           </div>
         </div>
       </section>

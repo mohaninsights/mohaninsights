@@ -193,6 +193,32 @@
   outline-offset: 2px;
 }
 
+@keyframes mi-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.mi-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: mi-marquee 30s linear infinite;
+  will-change: transform;
+}
+
+.mi-marquee-wrap:hover .mi-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mi-marquee-track {
+    animation: none;
+  }
+}
+
 /* Admin dashboard light theme compatibility layer for inner management views */
 .admin-light {
   color-scheme: light;
