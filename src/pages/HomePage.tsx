@@ -167,10 +167,10 @@ export default function HomePage({ onNavigate }: HomePageProps) {
           </div>
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center min-h-[560px] lg:min-h-[630px] py-12 lg:py-14">
+        <div className="relative z-10 max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center py-9 sm:py-11 lg:py-6 lg:min-h-[clamp(440px,calc(100svh-148px),620px)]">
             {/* Left Copy Column */}
-            <div className="lg:col-span-6 space-y-6 relative z-10">
+            <div className="lg:col-span-6 space-y-5 lg:space-y-4 relative z-10">
               <motion.div
                 initial={{ opacity: 0, x: -12 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -191,7 +191,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
-                className="font-editorial font-bold uppercase text-[clamp(3.35rem,6.6vw,5.6rem)] leading-[0.93] tracking-[-0.015em] text-[#040A1C]"
+                className="font-editorial font-bold uppercase text-[clamp(3.1rem,5.9vw,5.4rem)] leading-[0.92] tracking-[-0.015em] text-[#040A1C]"
               >
                 Make Your
                 <br />
@@ -266,7 +266,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
               initial={{ opacity: 0, scale: 0.97, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-6 relative lg:-mr-4 xl:-mr-8"
+              className="lg:col-span-6 relative"
             >
               {/* Crisp cobalt architectural offset backplate */}
               <div
@@ -279,7 +279,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 className="hidden sm:block absolute -top-2.5 -left-2.5 w-8 h-8 border-t-2 border-l-2 border-[#040A1C] z-20"
               />
 
-              <div className="group relative aspect-[16/10] lg:aspect-[5/4] w-full overflow-hidden bg-[#EFECE5] border border-[#CFCAC0] shadow-[0_24px_60px_-28px_rgba(4,10,28,0.28)]">
+              <div className="group relative aspect-[16/10] lg:aspect-[16/11] lg:max-h-[min(480px,calc(100svh-196px))] w-full overflow-hidden bg-[#EFECE5] border border-[#CFCAC0] shadow-[0_24px_60px_-28px_rgba(4,10,28,0.28)]">
                 <motion.img
                   src={AGENCY_MEDIA.prismHero}
                   alt="Cobalt glass growth prisms viewed through a brushed silver magnifying glass"

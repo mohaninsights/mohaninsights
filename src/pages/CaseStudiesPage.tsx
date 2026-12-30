@@ -52,9 +52,9 @@ function CaseStudyDetail({
   return (
     <div className="bg-[#F7F5F0]">
       {/* Alabaster Editorial Hero */}
-      <section className="relative bg-[#F7F5F0] text-[#040A1C] pt-28 pb-16 sm:pt-36 sm:pb-24 border-b border-[#CFCAC0] overflow-hidden">
+      <section className="relative bg-[#F7F5F0] text-[#040A1C] pt-[72px] border-b border-[#CFCAC0] overflow-hidden">
         <EditorialHeroBackdrop watermark="RESULTS" indexLabel="CASE STUDY" />
-        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+        <div className="relative z-10 max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-8 py-9 sm:py-11 lg:py-6 lg:min-h-[clamp(440px,calc(100svh-72px),610px)] flex flex-col justify-center">
           <Breadcrumbs
             tone="light"
             onNavigate={onNavigate}
@@ -65,12 +65,12 @@ function CaseStudyDetail({
             ]}
           />
 
-          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="mt-5 lg:mt-4 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-7 space-y-5"
+              className="lg:col-span-7 space-y-4"
             >
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
                 <span aria-hidden="true" className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]" />
@@ -380,29 +380,29 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
   return (
     <div className="bg-[#F7F5F0]">
       {/* Alabaster Header */}
-      <section className="relative bg-[#F7F5F0] text-[#040A1C] pt-28 pb-16 sm:pt-36 sm:pb-24 border-b border-[#CFCAC0] overflow-hidden">
+      <section className="relative bg-[#F7F5F0] text-[#040A1C] pt-[72px] border-b border-[#CFCAC0] overflow-hidden">
         <EditorialHeroBackdrop watermark="RESULTS" indexLabel="02 / CASE STUDIES" />
-        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="relative z-10 max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-8 py-9 sm:py-11 lg:py-6 lg:min-h-[clamp(440px,calc(100svh-72px),610px)] flex items-center">
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-5 space-y-5"
+              className="lg:col-span-5 space-y-4"
             >
               <Breadcrumbs
                 tone="light"
                 onNavigate={onNavigate}
                 items={[{ label: "Home", href: "/" }, { label: "Case Studies" }]}
               />
-              <div className="flex items-center gap-3 pt-1">
+              <div className="flex items-center gap-3 pt-0.5">
                 <span aria-hidden="true" className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]" />
                 <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0B28F5]">
                   Case Studies
                 </span>
                 <span aria-hidden="true" className="h-px w-10 bg-[#0B28F5]/45" />
               </div>
-              <h1 className="font-editorial font-bold uppercase text-5xl sm:text-6xl leading-[0.94] text-[#040A1C]">
+              <h1 className="font-editorial font-bold uppercase text-5xl sm:text-6xl leading-[0.93] text-[#040A1C]">
                 {heroLine1}
                 <br />
                 {heroLine2}
@@ -411,7 +411,7 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
                 {pageContent.heroSubtitle ||
                   "Projects, strategies and real execution behind measurable digital progress."}
               </p>
-              <div className="pt-2">
+              <div className="pt-1">
                 <a
                   href="#case-studies-list"
                   onClick={(e) => {
