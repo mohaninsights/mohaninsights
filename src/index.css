@@ -223,7 +223,7 @@
 .mi-why-marquee-track {
   display: flex;
   width: max-content;
-  animation: mi-marquee 24s linear infinite;
+  animation: mi-marquee 36s linear infinite;
   will-change: transform;
 }
 

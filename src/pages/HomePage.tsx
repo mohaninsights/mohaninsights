@@ -5,6 +5,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Clock,
 } from "lucide-react";
 import {
   AGENCY_MEDIA,
@@ -15,12 +16,105 @@ import {
   WHY_PILLARS,
 } from "../data/agencyData";
 import { publicDb } from "../lib/firebase";
+import { useResolvedBlogImage } from "../lib/blogImages";
 import { usePageSeo } from "../lib/seo";
 import { usePageContent, usePublicCms } from "../lib/publicCms";
 import type { BlogPost } from "../admin/types";
 import { Reveal } from "../components/agency/AgencyUI";
 import CtaSection from "../components/agency/CtaSection";
 import ClarityCtaBlock from "../components/agency/ClarityCtaBlock";
+
+function estimateBlogMinutes(content: string): number {
+  const words = (content || "")
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, " ")
+    .replace(/[#>*_`[\]()]/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}
+
+function cleanBlogExcerpt(post: BlogPost): string {
+  const raw = post.metaDescription || post.content || "";
+  return raw
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[#>*_`]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function HomeBlogThumb({
+  src,
+  title,
+  category,
+  aspectClass = "aspect-[16/10]",
+  showFallbackBadge = true,
+}: {
+  src?: string;
+  title: string;
+  category: string;
+  aspectClass?: string;
+  showFallbackBadge?: boolean;
+}) {
+  const { url, loading, failed } = useResolvedBlogImage(src);
+  const [imgError, setImgError] = useState(false);
+
+  if (src && loading && !failed) {
+    return (
+      <div
+        className={`relative w-full ${aspectClass} overflow-hidden bg-[#EFECE5] animate-pulse`}
+      />
+    );
+  }
+
+  if (url && !failed && !imgError) {
+    return (
+      <div className={`relative w-full ${aspectClass} overflow-hidden bg-[#030818]`}>
+        <img
+          src={url}
+          alt={title}
+          loading="lazy"
+          decoding="async"
+          onError={() => setImgError(true)}
+          className="h-full w-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`relative w-full ${aspectClass} overflow-hidden bg-[#030818] p-5 sm:p-6 flex flex-col justify-between text-white`}
+    >
+      <div
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 88% 18%, rgba(11,40,245,0.55) 0%, rgba(11,40,245,0.16) 42%, transparent 72%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-4 -top-6 h-32 w-px bg-[#4F77FF]/45 rotate-[18deg]"
+      />
+      <div className="relative flex items-center justify-between gap-2">
+        {showFallbackBadge ? (
+          <span className="inline-block bg-[#0B28F5] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-white">
+            {category || "SEO Guide"}
+          </span>
+        ) : (
+          <span />
+        )}
+        <BookOpen className="w-4 h-4 text-[#8DA9FF] shrink-0" aria-hidden="true" />
+      </div>
+      <p className="relative font-editorial font-bold uppercase text-xl sm:text-2xl leading-[0.98] text-white line-clamp-3">
+        {title}
+      </p>
+    </div>
+  );
+}
 
 interface HomePageProps {
   onNavigate: (href: string) => void;
@@ -774,7 +868,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* 6. WHY MOHANINSIGHTS & FOUNDER — ALABASTER */}
-      <section className="relative bg-[#F7F5F0] py-14 sm:py-20 border-b-[1.5px] border-[#040A1C] overflow-hidden">
+      <section className="relative bg-[#F7F5F0] py-14 sm:py-18 border-b-[1.5px] border-[#040A1C] overflow-hidden">
         {/* Subtle drafting grid matching hero theme */}
         <div
           aria-hidden="true"
@@ -786,10 +880,10 @@ export default function HomePage({ onNavigate }: HomePageProps) {
           }}
         />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 space-y-12 sm:space-y-14">
-          {/* Why Pillars — 3 visible, continuously rolling, straight cards */}
-          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <div className="lg:col-span-4 space-y-4">
+        {/* Why Us Heading — Top */}
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+          <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-3">
               <div className="flex items-center gap-3">
                 <span
                   aria-hidden="true"
@@ -803,51 +897,58 @@ export default function HomePage({ onNavigate }: HomePageProps) {
               <h2 className="font-editorial font-bold uppercase text-4xl sm:text-5xl leading-[0.95] text-[#040A1C]">
                 Honest work over agency hype.
               </h2>
-              <span aria-hidden="true" className="block w-14 h-[5px] bg-[#0B28F5]" />
             </div>
-
-            <div className="lg:col-span-8 min-w-0">
-              <div className="mi-marquee-wrap relative overflow-hidden pt-2 pb-3">
-                {/* Soft edge fades so rolling cards enter & exit seamlessly */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-5 sm:w-6 bg-gradient-to-r from-[#F7F5F0] to-transparent z-10"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 right-0 w-5 sm:w-6 bg-gradient-to-l from-[#F7F5F0] to-transparent z-10"
-                />
-
-                <div className="mi-why-marquee-track items-stretch">
-                  {[...WHY_PILLARS, ...WHY_PILLARS].map((pillar, i) => {
-                    const num = (i % WHY_PILLARS.length) + 1;
-                    const isClone = i >= WHY_PILLARS.length;
-                    return (
-                      <div
-                        key={`${pillar.title}-${i}`}
-                        aria-hidden={isClone}
-                        className="w-[258px] sm:w-[262px] lg:w-[260px] shrink-0 pr-4 flex"
-                      >
-                        <div className="group relative flex flex-col w-full rounded-none border-[1.5px] border-[#040A1C] border-t-4 border-t-[#0B28F5] bg-white p-5 space-y-2 transition-all duration-300 shadow-[4px_4px_0_rgba(4,10,28,0.1)] hover:shadow-[6px_6px_0_#0B28F5] hover:-translate-y-1">
-                          <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#0B28F5]">
-                            0{num}
-                          </span>
-                          <p className="font-sans font-bold text-[15px] text-[#040A1C] leading-snug">
-                            {pillar.title}
-                          </p>
-                          <p className="text-[13.5px] text-[#32394A] leading-relaxed">
-                            {pillar.desc}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
+            <span aria-hidden="true" className="block w-14 h-[5px] bg-[#0B28F5] sm:mb-2 shrink-0" />
           </Reveal>
+        </div>
 
-          {/* Founder Row — matching FounderPage portrait framing & cobalt offset */}
+        {/* Full-screen edge-to-edge rolling strip — title only, ALL CAPS, straight boxes */}
+        <div
+          className="mi-marquee-wrap relative z-10 w-full mt-8 sm:mt-10 overflow-hidden pt-2 pb-3"
+          aria-label="Why MohanInsights highlights"
+        >
+          {/* Subtle edge fades matching alabaster background */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-[#F7F5F0] to-transparent z-10"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-[#F7F5F0] to-transparent z-10"
+          />
+
+          <div className="mi-why-marquee-track items-center">
+            {[0, 1].map((dup) => (
+              <div
+                key={dup}
+                aria-hidden={dup === 1}
+                className="flex items-center shrink-0"
+              >
+                {[...WHY_PILLARS, ...WHY_PILLARS].map((pillar, i) => {
+                  const num = (i % WHY_PILLARS.length) + 1;
+                  return (
+                    <div
+                      key={`${dup}-${pillar.title}-${i}`}
+                      className="shrink-0 pr-4 sm:pr-5"
+                    >
+                      <div className="group flex items-center gap-3.5 rounded-none border-[1.5px] border-[#040A1C] border-t-4 border-t-[#0B28F5] bg-white px-5 sm:px-6 py-4 transition-all duration-300 shadow-[4px_4px_0_rgba(4,10,28,0.1)] hover:shadow-[6px_6px_0_#0B28F5] hover:-translate-y-0.5 whitespace-nowrap">
+                        <span className="inline-block bg-[#0B28F5] text-white px-2 py-0.5 font-mono text-[10.5px] font-bold tabular-nums shrink-0">
+                          0{num}
+                        </span>
+                        <p className="font-sans font-extrabold uppercase text-[13.5px] sm:text-[14.5px] tracking-[0.04em] text-[#040A1C]">
+                          {pillar.title}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Founder Row — matching FounderPage portrait framing & cobalt offset */}
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 mt-12 sm:mt-14">
           <div className="pt-12 sm:pt-14 border-t-[1.5px] border-[#040A1C]/20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <Reveal className="lg:col-span-4 flex justify-start lg:justify-center">
               <div className="relative w-full max-w-[300px] sm:max-w-[320px]">
@@ -945,72 +1046,184 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* 7. LATEST BLOGS — EDITORIAL WHITE/ALABASTER */}
-      <section className="bg-white py-16 sm:py-22">
-        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <div className="lg:col-span-4 space-y-3">
-              <div className="flex items-center gap-4">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0B28F5]">
+      {/* 7. LATEST BLOGS — EDITORIAL COBALT PRISM */}
+      <section className="relative bg-white py-16 sm:py-22 border-b-[1.5px] border-[#040A1C] overflow-hidden">
+        {/* Subtle drafting grid to match hero & upper sections */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 opacity-[0.22]"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, rgba(4,10,28,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(4,10,28,0.045) 1px, transparent 1px)",
+            backgroundSize: "64px 64px",
+          }}
+        />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-4 space-y-4">
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]"
+                />
+                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#040A1C]">
                   Latest Blogs
                 </span>
-                <span aria-hidden="true" className="h-px w-14 bg-[#0B28F5]/45" />
+                <span aria-hidden="true" className="h-px w-12 bg-[#040A1C]/35" />
               </div>
-              <h2 className="font-editorial font-bold text-4xl sm:text-5xl leading-[0.98] text-[#040A1C]">
+              <h2 className="font-editorial font-bold uppercase text-4xl sm:text-5xl leading-[0.95] text-[#040A1C]">
                 Practical SEO guides and notes.
               </h2>
-              <a
-                href="/blogs"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate("/blogs");
-                }}
-                className="inline-flex items-center gap-2 pt-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B28F5] hover:text-[#040A1C] transition-colors"
-              >
-                Browse all blogs
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </a>
+              <span aria-hidden="true" className="block w-14 h-[5px] bg-[#0B28F5]" />
+              <div className="pt-2">
+                <a
+                  href="/blogs"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate("/blogs");
+                  }}
+                  className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-none border-[1.5px] border-[#040A1C] bg-[#F7F5F0] hover:bg-[#040A1C] hover:text-white text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#040A1C] transition-colors"
+                >
+                  Browse All Blogs
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                </a>
+              </div>
             </div>
 
             <div className="lg:col-span-8">
               {!insightsLoaded ? (
-                <p className="py-4 text-sm text-[#5D6475]">Loading published articles...</p>
+                <div className="border-[1.5px] border-[#040A1C]/20 bg-[#F7F5F0] h-[240px] animate-pulse" />
               ) : insights.length === 0 ? (
-                <div className="py-6 border-t border-[#D5D0C6] flex items-center gap-3 text-sm text-[#32394A]">
-                  <BookOpen className="w-5 h-5 text-[#0B28F5] shrink-0" />
-                  <span>New published guides appear here automatically.</span>
+                <div className="border-[1.5px] border-[#040A1C] border-t-4 border-t-[#0B28F5] bg-[#F7F5F0] p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[5px_5px_0_rgba(4,10,28,0.08)]">
+                  <div className="flex items-center gap-3.5 text-sm text-[#32394A]">
+                    <span className="inline-flex h-10 w-10 items-center justify-center bg-[#0B28F5] text-white shrink-0">
+                      <BookOpen className="w-5 h-5" aria-hidden="true" />
+                    </span>
+                    <span className="font-medium">
+                      New published guides appear here automatically.
+                    </span>
+                  </div>
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-7">
-                  {insights.map((post) => (
+              ) : insights.length === 1 ? (
+                (() => {
+                  const post = insights[0];
+                  const mins = estimateBlogMinutes(post.content);
+                  return (
                     <a
-                      key={post.id}
                       href={`/blogs/${post.slug}`}
                       onClick={(e) => {
                         e.preventDefault();
                         onNavigate(`/blogs/${post.slug}`);
                       }}
-                      className="group border-t border-[#C9C4BA] pt-4 flex flex-col justify-between gap-4 hover:border-[#0B28F5] transition-colors"
+                      className="group relative grid grid-cols-1 md:grid-cols-12 rounded-none border-[1.5px] border-[#040A1C] border-t-4 border-t-[#0B28F5] bg-[#F7F5F0] overflow-hidden shadow-[6px_6px_0_#0B28F5] hover:shadow-[8px_8px_0_#040A1C] hover:-translate-y-0.5 transition-all duration-300"
                     >
-                      <div className="space-y-2">
-                        <p className="text-[11px] text-[#5D6475]">
-                          <span className="font-semibold text-[#0B28F5]">{post.category}</span>
-                          <span className="mx-1.5 opacity-40">·</span>
-                          <span className="font-mono tabular-nums">{post.updatedAt}</span>
-                        </p>
-                        <p className="font-sans font-bold text-[15px] text-[#040A1C] leading-snug group-hover:text-[#0B28F5] transition-colors">
-                          {post.title}
-                        </p>
-                        <p className="text-sm text-[#4A5164] leading-relaxed line-clamp-2">
-                          {post.metaDescription || post.content}
-                        </p>
+                      <div className="md:col-span-5 relative border-b-[1.5px] md:border-b-0 md:border-r-[1.5px] border-[#040A1C] bg-[#030818]">
+                        <HomeBlogThumb
+                          src={post.featuredImage}
+                          title={post.title}
+                          category={post.category}
+                          aspectClass="aspect-[16/10] md:aspect-auto md:h-full md:min-h-[250px]"
+                          showFallbackBadge={false}
+                        />
+                        <span className="absolute top-3 left-3 bg-[#0B28F5] text-white px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.16em] z-10">
+                          Latest Article
+                        </span>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#040A1C] group-hover:text-[#0B28F5]">
-                        Read article
-                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                      </span>
+                      <div className="md:col-span-7 p-6 sm:p-7 flex flex-col justify-between gap-5">
+                        <div className="space-y-3">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#5D6475]">
+                            <span className="font-mono font-bold uppercase tracking-[0.12em] text-[#0B28F5]">
+                              {post.category}
+                            </span>
+                            <span aria-hidden="true" className="opacity-40">
+                              /
+                            </span>
+                            <span className="font-mono tabular-nums">{post.updatedAt}</span>
+                            <span aria-hidden="true" className="opacity-40">
+                              /
+                            </span>
+                            <span className="inline-flex items-center gap-1 font-mono">
+                              <Clock className="w-3 h-3 text-[#0B28F5]" aria-hidden="true" />
+                              {mins} min read
+                            </span>
+                          </div>
+                          <h3 className="font-sans font-extrabold text-xl sm:text-[1.45rem] text-[#040A1C] leading-[1.2] tracking-[-0.02em] group-hover:text-[#0B28F5] transition-colors">
+                            {post.title}
+                          </h3>
+                          <p className="text-[14.5px] text-[#32394A] leading-relaxed line-clamp-3">
+                            {cleanBlogExcerpt(post)}
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-between pt-3 border-t border-[#040A1C]/15">
+                          <span className="inline-flex items-center gap-2 px-4 py-2 bg-[#0B28F5] group-hover:bg-[#040A1C] text-white text-xs font-sans font-semibold transition-colors">
+                            Read Article
+                            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                          </span>
+                          <ArrowUpRight className="w-4 h-4 text-[#040A1C]/45 group-hover:text-[#0B28F5] transition-colors" aria-hidden="true" />
+                        </div>
+                      </div>
                     </a>
-                  ))}
+                  );
+                })()
+              ) : (
+                <div
+                  className={`grid grid-cols-1 gap-5 ${
+                    insights.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 xl:grid-cols-3"
+                  }`}
+                >
+                  {insights.map((post) => {
+                    const mins = estimateBlogMinutes(post.content);
+                    return (
+                      <a
+                        key={post.id}
+                        href={`/blogs/${post.slug}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(`/blogs/${post.slug}`);
+                        }}
+                        className="group flex flex-col rounded-none border-[1.5px] border-[#040A1C] border-t-4 border-t-[#0B28F5] bg-[#F7F5F0] overflow-hidden shadow-[4px_4px_0_rgba(4,10,28,0.1)] hover:shadow-[6px_6px_0_#0B28F5] hover:-translate-y-1 transition-all duration-300"
+                      >
+                        <div className="border-b-[1.5px] border-[#040A1C]">
+                          <HomeBlogThumb
+                            src={post.featuredImage}
+                            title={post.title}
+                            category={post.category}
+                            aspectClass="aspect-[16/10]"
+                          />
+                        </div>
+                        <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                          <div className="space-y-2">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] text-[#5D6475]">
+                              <span className="font-mono font-bold uppercase tracking-[0.1em] text-[#0B28F5]">
+                                {post.category}
+                              </span>
+                              <span aria-hidden="true" className="opacity-40">
+                                ·
+                              </span>
+                              <span className="font-mono tabular-nums">{post.updatedAt}</span>
+                            </div>
+                            <h3 className="font-sans font-bold text-[15px] text-[#040A1C] leading-snug group-hover:text-[#0B28F5] transition-colors line-clamp-2">
+                              {post.title}
+                            </h3>
+                            <p className="text-[13px] text-[#32394A] leading-relaxed line-clamp-2">
+                              {cleanBlogExcerpt(post)}
+                            </p>
+                          </div>
+                          <div className="pt-3 border-t border-[#040A1C]/12 flex items-center justify-between text-xs font-semibold">
+                            <span className="inline-flex items-center gap-1.5 text-[#040A1C] group-hover:text-[#0B28F5] transition-colors">
+                              Read article
+                              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                            </span>
+                            <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#5D6475] font-normal">
+                              <Clock className="w-3 h-3" aria-hidden="true" />
+                              {mins}m
+                            </span>
+                          </div>
+                        </div>
+                      </a>
+                    );
+                  })}
                 </div>
               )}
             </div>
