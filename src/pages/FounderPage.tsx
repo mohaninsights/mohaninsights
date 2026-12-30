@@ -166,7 +166,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                     setTabsPaused(true);
                     onNavigate(tab.href);
                   }}
-                  className={`relative px-2 py-2.5 sm:px-5 sm:py-3.5 text-center sm:text-left text-[10.5px] sm:text-[13px] font-mono uppercase tracking-[0.09em] sm:tracking-[0.12em] whitespace-nowrap transition-all duration-300 border-b border-r border-white/10 sm:border-0 last:border-r-0 ${
+                  className={`relative px-2 py-2.5 sm:px-5 sm:py-2.5 text-center sm:text-left text-[10.5px] sm:text-[13px] font-mono uppercase tracking-[0.09em] sm:tracking-[0.12em] whitespace-nowrap transition-all duration-300 border-b border-r border-white/10 sm:border-0 last:border-r-0 ${
                     idx % 3 === 2 ? "border-r-0" : ""
                   } ${idx >= 3 ? "border-b-0" : ""} ${
                     isActive
@@ -191,7 +191,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
       </nav>
 
       {/* Editorial Cobalt Prism Founder Hero — unified across all founder sections */}
-      <section className="relative bg-[#F7F5F0] text-[#040A1C] pt-8 pb-10 sm:pt-10 sm:pb-12 lg:pt-12 lg:pb-14 border-b border-[#CFCAC0] print:hidden overflow-hidden">
+      <section className="relative bg-[#F7F5F0] text-[#040A1C] pt-8 pb-10 sm:pt-10 sm:pb-12 lg:pt-6 lg:pb-7 border-b border-[#CFCAC0] print:hidden overflow-hidden">
         <EditorialHeroBackdrop watermark={isResume ? "RESUME" : "FOUNDER"} />
 
         <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
@@ -216,9 +216,9 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
             </div>
           </div>
 
-          <div className="mt-6 lg:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="mt-6 lg:mt-4 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             {/* Left Copy Column */}
-            <div className="lg:col-span-7 space-y-5 sm:space-y-6">
+            <div className="lg:col-span-7 space-y-5 sm:space-y-6 lg:space-y-4">
               {/* Mobile-only prominent identity strip with larger sharp framed portrait */}
               {!isResume && (
                 <div className="flex lg:hidden items-center gap-5 pb-1">
@@ -277,7 +277,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
-                className="font-editorial font-bold uppercase text-[clamp(2.55rem,5.4vw,4.6rem)] leading-[0.94] tracking-[-0.015em] text-[#040A1C]"
+                className="font-editorial font-bold uppercase text-[clamp(2.55rem,5.4vw,3.85rem)] lg:text-[clamp(2.5rem,4vw,3.65rem)] leading-[0.94] tracking-[-0.015em] text-[#040A1C]"
               >
                 {hero.line1}
                 <br />
@@ -307,7 +307,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                className="pt-1 flex flex-wrap items-center gap-3.5"
+                className="pt-1 lg:pt-0.5 flex flex-wrap items-center gap-3.5"
               >
                 {primaryCta.external ? (
                   <a
@@ -352,7 +352,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                 </a>
               </motion.div>
 
-              <div className="pt-4 border-t border-[#CFCAC0] max-w-lg flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.15em] text-[#545D72]">
+              <div className="pt-4 lg:pt-3 border-t border-[#CFCAC0] max-w-lg flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.15em] text-[#545D72]">
                 <span>SEO · Technical · Content</span>
                 <span>{FOUNDER.location}</span>
               </div>
@@ -380,7 +380,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                   </div>
                 </div>
               ) : (
-                <div className="relative w-full max-w-[345px] xl:max-w-[385px]">
+                <div className="relative w-full max-w-[275px] xl:max-w-[300px]">
                   {/* Crisp electric cobalt offset plate */}
                   <div
                     aria-hidden="true"
