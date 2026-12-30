@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useState } from "react";
+import { motion } from "motion/react";
 import { collection, getDocs, limit, query, where } from "firebase/firestore/lite";
 import {
   ArrowRight,
@@ -20,6 +20,7 @@ import { usePageContent, usePublicCms } from "../lib/publicCms";
 import type { BlogPost } from "../admin/types";
 import { Reveal } from "../components/agency/AgencyUI";
 import CtaSection from "../components/agency/CtaSection";
+import ClarityCtaBlock from "../components/agency/ClarityCtaBlock";
 
 interface HomePageProps {
   onNavigate: (href: string) => void;
@@ -29,9 +30,6 @@ export default function HomePage({ onNavigate }: HomePageProps) {
   const [insights, setInsights] = useState<BlogPost[]>([]);
   const [insightsLoaded, setInsightsLoaded] = useState(false);
   const { services: liveServices } = usePublicCms();
-  const [openServiceId, setOpenServiceId] = useState<string>(liveServices[0]?.id ?? "seo");
-  const [servicesPaused, setServicesPaused] = useState<boolean>(false);
-  const servicePreviewRef = useRef<HTMLDivElement | null>(null);
   const homeContent = usePageContent("home");
 
   const acharyaStudy = CASE_STUDIES.find((c) => c.slug === "acharya-ganesh") ?? CASE_STUDIES[0];
@@ -74,19 +72,6 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       : []),
   ];
 
-  const featuredServices = liveServices.slice(0, 6);
-
-  useEffect(() => {
-    if (servicesPaused || featuredServices.length <= 1) return;
-    const timer = window.setInterval(() => {
-      setOpenServiceId((current) => {
-        const currentIdx = featuredServices.findIndex((s) => s.id === current);
-        const nextIdx = (currentIdx + 1) % featuredServices.length;
-        return featuredServices[nextIdx]?.id ?? featuredServices[0].id;
-      });
-    }, 3500);
-    return () => window.clearInterval(timer);
-  }, [servicesPaused, featuredServices]);
 
   usePageSeo({
     title:
@@ -512,7 +497,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 
               <div className="space-y-4">
                 <p className="text-[14.5px] text-[#2F3748] leading-relaxed max-w-xs">
-                  Click any discipline to preview how we execute it — from technical audits to full SEO-ready builds.
+                  Explore any discipline to see how we execute it — from technical audits to full SEO-ready builds.
                 </p>
                 <a
                   href="/services"
@@ -529,12 +514,8 @@ export default function HomePage({ onNavigate }: HomePageProps) {
             </Reveal>
           </div>
 
-          {/* Right 2x3 Alternating Electric Cobalt / Warm Alabaster Matrix (auto-cycles) */}
-          <div
-            className="lg:col-span-8 flex flex-col"
-            onMouseEnter={() => setServicesPaused(true)}
-            onMouseLeave={() => setServicesPaused(false)}
-          >
+          {/* Right 2x3 Alternating Electric Cobalt / Warm Alabaster Matrix + Clarity CTA */}
+          <div className="lg:col-span-8 flex flex-col">
             <div className="grid grid-cols-1 sm:grid-cols-2 flex-1">
               {liveServices.slice(0, 6).map((srv, idx) => {
                 // Checkerboard cobalt pattern matching Theme 2:
@@ -542,24 +523,16 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 const row = Math.floor(idx / 2);
                 const col = idx % 2;
                 const isCobaltTile = (row + col) % 2 === 0;
-                const isSelected = openServiceId === srv.id;
                 const displayTitle = srv.id === "seo" ? "SEO" : srv.title;
 
                 return (
-                  <button
+                  <a
                     key={srv.id}
-                    type="button"
-                    onClick={() => {
-                      setOpenServiceId(srv.id);
-                      setServicesPaused(true);
-                      requestAnimationFrame(() => {
-                        servicePreviewRef.current?.scrollIntoView({
-                          behavior: "smooth",
-                          block: "center",
-                        });
-                      });
+                    href={`/services#${srv.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(`/services#${srv.id}`);
                     }}
-                    aria-pressed={isSelected}
                     className={`group relative text-left px-6 sm:px-8 py-9 sm:py-11 flex flex-col justify-between gap-6 border-b-[1.5px] border-[#040A1C] ${
                       col === 0 ? "sm:border-r-[1.5px]" : ""
                     } transition-colors cursor-pointer ${
@@ -594,73 +567,14 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                       >
                         {displayTitle}
                       </span>
-                      {isSelected && (
-                        <span
-                          aria-hidden="true"
-                          className={`inline-block w-2.5 h-2.5 shrink-0 ${
-                            isCobaltTile ? "bg-white" : "bg-[#0B28F5]"
-                          }`}
-                        />
-                      )}
                     </div>
-                  </button>
+                  </a>
                 );
               })}
             </div>
 
-            {/* Live Selected Service Preview Drawer (blends Theme 1's visual preview) */}
-            <div ref={servicePreviewRef} id="service-preview" className="scroll-mt-24">
-              {(() => {
-                const activeSrv =
-                  liveServices.find((s) => s.id === openServiceId) ?? liveServices[0];
-                if (!activeSrv) return null;
-                const activeTitle = activeSrv.id === "seo" ? "SEO" : activeSrv.title;
-                return (
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={activeSrv.id}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                      className="bg-[#030818] border-t-4 border-t-[#0B28F5] text-white px-6 sm:px-8 py-6 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center"
-                    >
-                      <div className="sm:col-span-4">
-                        <div className="aspect-[16/9] w-full overflow-hidden border border-white/20 bg-[#0B122A]">
-                          <img
-                            src={activeSrv.id === "seo" ? AGENCY_MEDIA.prismService : activeSrv.image}
-                            alt={activeSrv.title}
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover object-center"
-                          />
-                        </div>
-                      </div>
-                      <div className="sm:col-span-8 space-y-2.5">
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7D9BFF]">
-                            Selected Discipline · {activeTitle}
-                          </span>
-                        </div>
-                        <p className="text-sm text-[#D1DAEE] leading-relaxed">
-                          {activeSrv.fullDesc || activeSrv.shortDesc}
-                        </p>
-                        <a
-                          href={`/services#${activeSrv.id}`}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            onNavigate(`/services#${activeSrv.id}`);
-                          }}
-                          className="group inline-flex items-center gap-2 pt-1 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:text-[#7D9BFF] transition-colors"
-                        >
-                          Explore {activeTitle}
-                          <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
-                        </a>
-                      </div>
-                    </motion.div>
-                  </AnimatePresence>
-                );
-              })()}
-            </div>
+            {/* Dual-Card Clarity Before Commitment CTA */}
+            <ClarityCtaBlock onNavigate={onNavigate} />
           </div>
         </div>
       </section>
