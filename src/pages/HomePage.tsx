@@ -495,37 +495,39 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       {/* 4. SERVICES — SWISS CHECKERBOARD COBALT MATRIX + INTERACTIVE PREVIEW */}
       <section className="bg-[#F7F5F0] border-b-[1.5px] border-[#040A1C]">
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12">
-          {/* Left Bold Statement Column */}
-          <Reveal className="lg:col-span-4 px-6 sm:px-10 py-14 sm:py-20 lg:border-r-[1.5px] border-b-[1.5px] lg:border-b-0 border-[#040A1C] flex flex-col justify-between gap-8 bg-[#F7F5F0]">
-            <div className="space-y-5">
-              <div className="flex items-center gap-3">
-                <span aria-hidden="true" className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]" />
-                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#040A1C]">
-                  Services
-                </span>
+          {/* Left Bold Statement Column (sticky while scrolling through Services) */}
+          <div className="lg:col-span-4 lg:border-r-[1.5px] border-b-[1.5px] lg:border-b-0 border-[#040A1C] bg-[#F7F5F0]">
+            <Reveal className="lg:sticky lg:top-24 px-6 sm:px-10 py-14 sm:py-20 flex flex-col justify-between gap-10">
+              <div className="space-y-5">
+                <div className="flex items-center gap-3">
+                  <span aria-hidden="true" className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]" />
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#040A1C]">
+                    Services
+                  </span>
+                </div>
+                <h2 className="font-editorial font-bold uppercase text-5xl sm:text-[3.5rem] leading-[0.94] tracking-[-0.01em] text-[#040A1C]">
+                  Growth Solutions For Ambitious Brands.
+                </h2>
               </div>
-              <h2 className="font-editorial font-bold uppercase text-5xl sm:text-[3.5rem] leading-[0.94] tracking-[-0.01em] text-[#040A1C]">
-                Growth Solutions For Ambitious Brands.
-              </h2>
-            </div>
 
-            <div className="space-y-4">
-              <p className="text-[14.5px] text-[#2F3748] leading-relaxed max-w-xs">
-                Click any discipline to preview how we execute it — from technical audits to full SEO-ready builds.
-              </p>
-              <a
-                href="/services"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate("/services");
-                }}
-                className="group inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#0B28F5] hover:text-[#040A1C] transition-colors"
-              >
-                All Services
-                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
-              </a>
-            </div>
-          </Reveal>
+              <div className="space-y-4">
+                <p className="text-[14.5px] text-[#2F3748] leading-relaxed max-w-xs">
+                  Click any discipline to preview how we execute it — from technical audits to full SEO-ready builds.
+                </p>
+                <a
+                  href="/services"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate("/services");
+                  }}
+                  className="group inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#0B28F5] hover:text-[#040A1C] transition-colors"
+                >
+                  All Services
+                  <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
+                </a>
+              </div>
+            </Reveal>
+          </div>
 
           {/* Right 2x3 Alternating Electric Cobalt / Warm Alabaster Matrix (auto-cycles) */}
           <div
