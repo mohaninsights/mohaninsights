@@ -1,8 +1,10 @@
-import { ArrowRight, Download, Mail, MapPin, MessageCircle, Phone, Printer } from "lucide-react";
+import { motion } from "motion/react";
+import { ArrowRight, ArrowUpRight, Download, Mail, MessageCircle, Phone, Printer } from "lucide-react";
 import { BRAND, CASE_STUDIES, FOUNDER } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
 import { usePageContent } from "../lib/publicCms";
 import { Breadcrumbs, ProjectFrame, Reveal } from "../components/agency/AgencyUI";
+import { EditorialHeroBackdrop } from "../components/agency/EditorialHeroBackdrop";
 import { ResumePreviewVisual } from "../components/agency/BannerVisuals";
 
 export type FounderSection =
@@ -123,101 +125,59 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
 
   const isResume = section === "resume";
 
+  const primaryCta = isResume
+    ? { label: "Download Resume", href: BRAND.resumePdfUrl, external: true }
+    : section === "experience"
+    ? { label: "View Projects", href: "/founder/projects", external: false }
+    : { label: "View My Experience", href: "/founder/experience", external: false };
+
   return (
-    <div className={isResume ? "bg-[#F6F8FC]" : "bg-[#05070D]"}>
-      {isResume ? (
-        /* Compact Light Resume Banner */
-        <section className="relative bg-gradient-to-br from-[#F4F7FF] via-[#EEF3FF] to-[#E2EAFF] text-[#0E1320] pt-24 pb-6 sm:pt-28 sm:pb-8 border-b border-[#D5DFF5] print:hidden overflow-hidden">
-          <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+    <div className="bg-[#F7F5F0] text-[#040A1C]">
+      {/* Sharp Obsidian Sub-Navigation Bar — pinned right below fixed header so all tabs are in first view on mobile & desktop */}
+      <nav
+        aria-label="Founder portfolio sections"
+        className="mt-[72px] sticky top-[72px] z-30 bg-[#030818] border-b border-white/10 print:hidden"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-0.5 sm:gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {FOUNDER_TABS.map((tab) => {
+              const isActive = section === tab.key;
+              return (
+                <a
+                  key={tab.key}
+                  href={tab.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(tab.href);
+                  }}
+                  className={`relative px-4 sm:px-5 py-3 text-xs sm:text-[13px] font-mono uppercase tracking-[0.12em] whitespace-nowrap shrink-0 transition-colors ${
+                    isActive
+                      ? "text-white font-semibold bg-white/[0.08]"
+                      : "text-[#A7B5D1] hover:text-white hover:bg-white/[0.04]"
+                  }`}
+                >
+                  {tab.label}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-[3px] bg-[#0B28F5]"
+                    />
+                  )}
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </nav>
+
+      {/* Editorial Cobalt Prism Founder Hero — unified across all founder sections */}
+      <section className="relative bg-[#F7F5F0] text-[#040A1C] pt-8 pb-10 sm:pt-10 sm:pb-12 lg:pt-12 lg:pb-14 border-b border-[#CFCAC0] print:hidden overflow-hidden">
+        <EditorialHeroBackdrop watermark={isResume ? "RESUME" : "FOUNDER"} />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-4">
             <Breadcrumbs
               tone="light"
-              onNavigate={onNavigate}
-              items={[
-                { label: "MohanInsights Agency", href: "/" },
-                { label: "Founder Portfolio", href: "/founder" },
-                { label: "Resume" },
-              ]}
-            />
-
-            <div className="mt-5 flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="space-y-3 max-w-xl">
-                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#2F5BFF]">
-                  {hero.eyebrow}
-                </p>
-                <h1 className="font-display font-bold text-[1.9rem] sm:text-4xl tracking-[-0.025em] leading-[1.08] text-[#0E1320]">
-                  {hero.line1}
-                  <br />
-                  {hero.line2}
-                </h1>
-                <p className="font-sans text-sm sm:text-[15px] text-[#4D5A72] leading-relaxed max-w-md">
-                  {hero.description}
-                </p>
-                <div className="pt-1 flex flex-wrap items-center gap-2.5">
-                  <a
-                    href={BRAND.resumePdfUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2F5BFF] hover:bg-[#1F44D6] text-white font-sans font-semibold text-sm transition-colors"
-                  >
-                    Download Resume
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </a>
-                  <a
-                    href="/founder/contact"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate("/founder/contact");
-                    }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#CBD5E8] bg-white hover:border-[#2F5BFF]/60 text-[#0E1320] font-sans font-semibold text-sm transition-colors"
-                  >
-                    Contact Me
-                  </a>
-                </div>
-              </div>
-
-              <div className="hidden md:block shrink-0 w-[290px] lg:w-[320px]">
-                <ResumePreviewVisual />
-              </div>
-            </div>
-
-            {/* Sub-navigation Tabs — all visible together without clipping */}
-            <nav
-              aria-label="Founder portfolio sections"
-              className="mt-6 flex flex-wrap items-center gap-1.5 sm:gap-2 border-t border-[#D5DFF5] pt-4"
-            >
-              {FOUNDER_TABS.map((tab) => {
-                const isActive = section === tab.key;
-                return (
-                  <a
-                    key={tab.key}
-                    href={tab.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(tab.href);
-                    }}
-                    className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
-                      isActive
-                        ? "bg-[#2F5BFF] text-white"
-                        : "text-[#42506A] hover:text-[#0E1320] hover:bg-white/75"
-                    }`}
-                  >
-                    {tab.label}
-                  </a>
-                );
-              })}
-            </nav>
-          </div>
-        </section>
-      ) : (
-        /* Compact Cobalt-to-Navy Founder Banner — portrait, copy, and all tabs in one view */
-        <section className="relative bg-gradient-to-br from-[#0F2A7A] via-[#1C3FB8] to-[#0B1229] text-[#F5F7FF] pt-24 pb-6 sm:pt-28 sm:pb-8 border-b border-white/[0.1] print:hidden overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="absolute -right-24 -top-24 w-[420px] h-[420px] rounded-full bg-[radial-gradient(circle,rgba(147,174,255,0.24)_0%,transparent_70%)] pointer-events-none"
-          />
-          <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-            <Breadcrumbs
-              tone="dark"
               onNavigate={onNavigate}
               items={[
                 { label: "MohanInsights Agency", href: "/" },
@@ -230,80 +190,215 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                   : []),
               ]}
             />
+            <div className="hidden lg:flex items-center gap-3 font-mono text-[11px] tracking-[0.2em] uppercase text-[#040A1C]/45 shrink-0">
+              <span className="h-px w-8 bg-[#0B28F5]/60" />
+              <span>{isResume ? "06 / Curriculum Vitae" : "06 / Founder Profile"}</span>
+            </div>
+          </div>
 
-            <div className="mt-5 flex flex-col sm:flex-row items-center sm:items-center gap-5 sm:gap-8 text-center sm:text-left">
-              {/* Larger, crisp portrait neatly aligned */}
-              <div className="shrink-0 w-28 sm:w-36 md:w-40 aspect-[4/5] rounded-2xl overflow-hidden border-2 border-white/25 bg-[#0C142B] shadow-[0_20px_45px_-16px_rgba(4,10,36,0.75)]">
-                <img
-                  src={FOUNDER.portrait}
-                  alt={FOUNDER.name}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover object-top"
+          <div className="mt-6 lg:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* Left Copy Column */}
+            <div className="lg:col-span-7 space-y-5 sm:space-y-6">
+              {/* Mobile-only compact identity strip with sharp framed portrait */}
+              {!isResume && (
+                <div className="flex lg:hidden items-center gap-4 pb-1">
+                  <div className="relative shrink-0">
+                    <span
+                      aria-hidden="true"
+                      className="absolute -bottom-1 -right-1 w-full h-full bg-[#0B28F5]"
+                    />
+                    <div className="relative w-16 h-20 overflow-hidden border-[1.5px] border-[#040A1C] bg-[#EFECE5]">
+                      <img
+                        src={FOUNDER.portrait}
+                        alt={FOUNDER.name}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover object-top"
+                      />
+                    </div>
+                  </div>
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="font-sans font-bold text-base text-[#040A1C] leading-tight">
+                      {FOUNDER.name}
+                    </p>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#0B28F5]">
+                      {FOUNDER.role}
+                    </p>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#545D72]">
+                      {FOUNDER.location}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <motion.div
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                className="flex items-center gap-3"
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-2.5 h-4 bg-[#0B28F5] -skew-x-[16deg] shrink-0"
                 />
-              </div>
-
-              <div className="space-y-2.5 sm:space-y-3 flex-1 min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#BFD2FF]">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0B28F5]">
                   {hero.eyebrow}
-                </p>
-                <h1 className="font-display font-bold text-[1.75rem] sm:text-4xl lg:text-[2.65rem] tracking-[-0.025em] leading-[1.08] text-white">
-                  {hero.line1}
-                  <br />
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="hidden sm:block h-px w-10 bg-[#040A1C]/25"
+                />
+              </motion.div>
+
+              <motion.h1
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
+                className="font-editorial font-bold uppercase text-[clamp(2.55rem,5.4vw,4.6rem)] leading-[0.94] tracking-[-0.015em] text-[#040A1C]"
+              >
+                {hero.line1}
+                <br />
+                <span className="relative inline-block">
                   {hero.line2}
-                </h1>
-                <p className="font-sans text-sm sm:text-[15px] text-[#DCE6FF] leading-relaxed max-w-lg mx-auto sm:mx-0">
-                  {hero.description}
-                </p>
-                <div className="pt-1">
+                  <motion.span
+                    aria-hidden="true"
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 0.65, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                    style={{ transformOrigin: "left" }}
+                    className="absolute left-0 right-0 -bottom-1 h-[4px] sm:h-[5px] bg-[#0B28F5]"
+                  />
+                </span>
+              </motion.h1>
+
+              <motion.p
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                className="text-[15px] sm:text-[16.5px] text-[#2F3748] leading-[1.6] max-w-xl pt-0.5"
+              >
+                {hero.description}
+              </motion.p>
+
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                className="pt-1 flex flex-wrap items-center gap-3.5"
+              >
+                {primaryCta.external ? (
                   <a
-                    href={section === "experience" ? "/founder/projects" : "/founder/experience"}
+                    href={primaryCta.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-none bg-[#0B28F5] hover:bg-[#081EC9] text-white font-sans font-semibold text-sm transition-all shadow-[4px_4px_0_#040A1C] hover:shadow-[2px_2px_0_#040A1C] hover:translate-x-[2px] hover:translate-y-[2px] whitespace-nowrap"
+                  >
+                    {primaryCta.label}
+                    <Download className="w-4 h-4" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <a
+                    href={primaryCta.href}
                     onClick={(e) => {
                       e.preventDefault();
-                      onNavigate(
-                        section === "experience" ? "/founder/projects" : "/founder/experience"
-                      );
+                      onNavigate(primaryCta.href);
                     }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-[#EEF3FF] text-[#142D85] font-sans font-semibold text-sm transition-colors"
+                    className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-none bg-[#0B28F5] hover:bg-[#081EC9] text-white font-sans font-semibold text-sm transition-all shadow-[4px_4px_0_#040A1C] hover:shadow-[2px_2px_0_#040A1C] hover:translate-x-[2px] hover:translate-y-[2px] whitespace-nowrap"
                   >
-                    {section === "experience" ? "View Projects" : "View My Experience"}
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    {primaryCta.label}
+                    <ArrowRight
+                      className="w-4 h-4 group-hover:translate-x-0.5 transition-transform"
+                      aria-hidden="true"
+                    />
                   </a>
-                </div>
+                )}
+
+                <a
+                  href="/founder/contact"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate("/founder/contact");
+                  }}
+                  className="group inline-flex items-center gap-2 px-6 py-3 rounded-none border-[1.5px] border-[#040A1C] bg-[#F7F5F0]/90 hover:bg-[#040A1C] hover:text-white text-[#040A1C] font-sans font-semibold text-sm transition-colors whitespace-nowrap"
+                >
+                  Connect Directly
+                  <ArrowUpRight
+                    className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                    aria-hidden="true"
+                  />
+                </a>
+              </motion.div>
+
+              <div className="pt-4 border-t border-[#CFCAC0] max-w-lg flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.15em] text-[#545D72]">
+                <span>SEO · Technical · Content</span>
+                <span>{FOUNDER.location}</span>
               </div>
             </div>
 
-            {/* Sub-navigation Tabs — all visible together in one view */}
-            <nav
-              aria-label="Founder portfolio sections"
-              className="mt-6 flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2 border-t border-white/[0.14] pt-4"
+            {/* Right Desktop Visual Column */}
+            <motion.div
+              initial={{ opacity: 0, y: 14, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              className={
+                isResume
+                  ? "hidden md:block lg:col-span-5 lg:justify-self-end w-full max-w-[340px]"
+                  : "hidden lg:flex lg:col-span-5 justify-end"
+              }
             >
-              {FOUNDER_TABS.map((tab) => {
-                const isActive = section === tab.key;
-                return (
-                  <a
-                    key={tab.key}
-                    href={tab.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(tab.href);
-                    }}
-                    className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
-                      isActive
-                        ? "bg-white text-[#142D85] font-semibold"
-                        : "text-[#DCE6FF] hover:text-white hover:bg-white/[0.12]"
-                    }`}
-                  >
-                    {tab.label}
-                  </a>
-                );
-              })}
-            </nav>
-          </div>
-        </section>
-      )}
+              {isResume ? (
+                <div className="relative">
+                  <div
+                    aria-hidden="true"
+                    className="absolute -bottom-3 -right-3 w-[88%] h-[88%] border border-[#0B28F5] bg-[#0B28F5]/[0.08]"
+                  />
+                  <div className="relative border-[1.5px] border-[#040A1C] bg-white p-2 shadow-[0_22px_50px_-28px_rgba(4,10,28,0.3)]">
+                    <ResumePreviewVisual />
+                  </div>
+                </div>
+              ) : (
+                <div className="relative w-full max-w-[305px] xl:max-w-[330px]">
+                  {/* Crisp electric cobalt offset plate */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute -bottom-3 -right-3 w-[88%] h-[82%] bg-[#0B28F5]"
+                  />
+                  {/* Obsidian top-left registration bracket */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-2.5 -left-2.5 w-8 h-8 border-t-2 border-l-2 border-[#040A1C] z-20"
+                  />
 
-      {/* Main Personal Brand Surface (Light) */}
-      <section className="bg-[#F6F8FC] text-[#0E1320] py-16 sm:py-24 print:bg-white print:py-0">
+                  <div className="relative aspect-[4/5] w-full overflow-hidden border-[1.5px] border-[#040A1C] bg-[#EFECE5] shadow-[0_22px_50px_-28px_rgba(4,10,28,0.32)]">
+                    <img
+                      src={FOUNDER.portrait}
+                      alt={FOUNDER.name}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-top"
+                    />
+                    <div className="absolute bottom-0 left-0 right-0 bg-[#030818] text-white px-4 py-3 border-t border-white/15 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-sans font-bold text-sm leading-tight truncate">
+                          {FOUNDER.name}
+                        </p>
+                        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8DA9FF] mt-0.5 truncate">
+                          Founder · SEO Executive
+                        </p>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="w-2.5 h-4 bg-[#0B28F5] -skew-x-[16deg] shrink-0"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Personal Brand Surface (Warm Alabaster) */}
+      <section className="bg-[#F7F5F0] text-[#040A1C] py-14 sm:py-20 print:bg-white print:py-0">
         <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
           {section === "about" && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
