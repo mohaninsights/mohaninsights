@@ -191,10 +191,10 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
       </nav>
 
       {/* Editorial Cobalt Prism Founder Hero — unified across all founder sections */}
-      <section className="relative bg-[#F7F5F0] text-[#040A1C] pt-8 pb-10 sm:pt-10 sm:pb-12 lg:pt-6 lg:pb-7 border-b border-[#CFCAC0] print:hidden overflow-hidden">
+      <section className="relative bg-[#F7F5F0] text-[#040A1C] pt-8 pb-10 sm:pt-10 sm:pb-12 lg:pt-5 lg:pb-6 border-b border-[#CFCAC0] print:hidden overflow-hidden">
         <EditorialHeroBackdrop watermark={isResume ? "RESUME" : "FOUNDER"} />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+        <div className="relative z-10 max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-4">
             <Breadcrumbs
               tone="light"
@@ -216,9 +216,9 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
             </div>
           </div>
 
-          <div className="mt-6 lg:mt-4 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="mt-6 lg:mt-3 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
             {/* Left Copy Column */}
-            <div className="lg:col-span-7 space-y-5 sm:space-y-6 lg:space-y-4">
+            <div className="lg:col-span-8 space-y-5 sm:space-y-6 lg:space-y-3.5">
               {/* Mobile-only prominent identity strip with larger sharp framed portrait */}
               {!isResume && (
                 <div className="flex lg:hidden items-center gap-5 pb-1">
@@ -277,7 +277,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
-                className="font-editorial font-bold uppercase text-[clamp(2.55rem,5.4vw,3.85rem)] lg:text-[clamp(2.5rem,4vw,3.65rem)] leading-[0.94] tracking-[-0.015em] text-[#040A1C]"
+                className="font-editorial font-bold uppercase text-[clamp(2.55rem,5.4vw,4.6rem)] leading-[0.91] tracking-[-0.015em] text-[#040A1C]"
               >
                 {hero.line1}
                 <br />
@@ -365,8 +365,8 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
               transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
               className={
                 isResume
-                  ? "hidden md:block lg:col-span-5 lg:justify-self-end w-full max-w-[340px]"
-                  : "hidden lg:flex lg:col-span-5 justify-end"
+                  ? "hidden md:block lg:col-span-4 lg:justify-self-end w-full max-w-[320px]"
+                  : "hidden lg:flex lg:col-span-4 justify-end"
               }
             >
               {isResume ? (
