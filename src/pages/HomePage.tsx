@@ -713,29 +713,59 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* 5. OUR PROCESS — MIDNIGHT EDITORIAL BAND */}
-      <section className="bg-[#030818] text-white py-16 sm:py-22 border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+      <section className="relative bg-[#030818] text-white py-16 sm:py-22 border-t-4 border-t-[#0B28F5] overflow-hidden">
+        {/* Soft architectural cobalt spotlight & subtle diagonal slash */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute -top-24 right-[-6%] w-[520px] h-[420px] opacity-55"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 50%, rgba(11,40,245,0.28) 0%, rgba(11,40,245,0.08) 42%, transparent 72%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="hidden lg:block pointer-events-none absolute -top-10 left-[32%] w-px h-[135%] bg-[#0B28F5]/25 -skew-x-[16deg]"
+        />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <div className="lg:col-span-4 space-y-3">
-              <div className="flex items-center gap-4">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7E98FF]">
+            <div className="lg:col-span-4 space-y-4">
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]"
+                />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8DA9FF]">
                   Process
                 </span>
-                <span aria-hidden="true" className="h-px w-16 bg-white/30" />
+                <span aria-hidden="true" className="h-px w-12 bg-white/25" />
               </div>
-              <h2 className="font-editorial font-bold text-4xl sm:text-5xl leading-[0.98] text-white">
+              <h2 className="font-editorial font-bold uppercase text-4xl sm:text-5xl leading-[0.95] text-white">
                 Disciplined execution from audit to growth.
               </h2>
+              <span aria-hidden="true" className="block w-14 h-[5px] bg-[#0B28F5]" />
             </div>
 
-            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2 border-t border-white/15 lg:border-t-0 lg:pt-0">
-              {PROCESS_STEPS.map((step) => (
-                <div key={step.number} className="space-y-2 border-t border-white/20 pt-4">
-                  <p className="font-mono text-xs font-medium text-[#6C88FF] tabular-nums">
-                    {step.number}
-                  </p>
-                  <p className="font-sans font-bold text-[15px] text-white">{step.title}</p>
-                  <p className="text-sm text-[#AAB6CE] leading-relaxed">{step.desc}</p>
+            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 pt-2 lg:pt-0">
+              {PROCESS_STEPS.map((step, idx) => (
+                <div
+                  key={step.number}
+                  className={`group relative rounded-none border border-white/18 bg-[#070E28]/90 hover:border-[#0B28F5] hover:bg-[#0B28F5]/14 p-5 space-y-3 transition-all duration-300 shadow-[4px_4px_0_rgba(11,40,245,0.45)] hover:shadow-[6px_6px_0_#0B28F5] hover:rotate-0 hover:-translate-y-1 ${
+                    idx % 2 === 0 ? "lg:-rotate-[1deg]" : "lg:rotate-[1deg] lg:translate-y-2"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-block bg-[#0B28F5] text-white px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums">
+                      {step.number}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="h-px flex-1 bg-white/15 group-hover:bg-[#4F77FF]/60 transition-colors"
+                    />
+                  </div>
+                  <p className="font-sans font-bold text-[15.5px] text-white">{step.title}</p>
+                  <p className="text-[13.5px] text-[#B6C2DA] leading-relaxed">{step.desc}</p>
                 </div>
               ))}
             </div>
@@ -744,55 +774,121 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* 6. WHY MOHANINSIGHTS & FOUNDER — ALABASTER */}
-      <section className="bg-[#F7F5F0] py-16 sm:py-24 border-b border-[#D5D0C6]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 space-y-16">
+      <section className="relative bg-[#F7F5F0] py-16 sm:py-24 border-b-[1.5px] border-[#040A1C] overflow-hidden">
+        {/* Subtle drafting grid matching hero theme */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 opacity-[0.3]"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, rgba(4,10,28,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(4,10,28,0.045) 1px, transparent 1px)",
+            backgroundSize: "64px 64px",
+          }}
+        />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 space-y-16 sm:space-y-20">
           {/* Why Pillars */}
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <div className="lg:col-span-4 space-y-3">
-              <div className="flex items-center gap-4">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#040A1C]">
+            <div className="lg:col-span-4 space-y-4">
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]"
+                />
+                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#040A1C]">
                   Why Us
                 </span>
-                <span aria-hidden="true" className="h-px w-16 bg-[#040A1C]/40" />
+                <span aria-hidden="true" className="h-px w-12 bg-[#040A1C]/35" />
               </div>
-              <h2 className="font-editorial font-bold text-4xl sm:text-5xl leading-[0.98] text-[#040A1C]">
+              <h2 className="font-editorial font-bold uppercase text-4xl sm:text-5xl leading-[0.95] text-[#040A1C]">
                 Honest work over agency hype.
               </h2>
+              <span aria-hidden="true" className="block w-14 h-[5px] bg-[#0B28F5]" />
             </div>
 
-            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-7">
-              {WHY_PILLARS.map((pillar) => (
-                <div key={pillar.title} className="space-y-1.5 border-t border-[#C9C4BA] pt-4">
-                  <p className="font-sans font-bold text-[15px] text-[#040A1C]">
+            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+              {WHY_PILLARS.map((pillar, idx) => (
+                <div
+                  key={pillar.title}
+                  className={`group relative rounded-none border-[1.5px] border-[#040A1C] border-t-4 border-t-[#0B28F5] bg-white p-5 space-y-2 transition-all duration-300 shadow-[4px_4px_0_rgba(4,10,28,0.1)] hover:shadow-[6px_6px_0_#0B28F5] hover:rotate-0 hover:-translate-y-1 ${
+                    idx % 2 === 0 ? "lg:-rotate-[0.8deg]" : "lg:rotate-[0.8deg]"
+                  }`}
+                >
+                  <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#0B28F5]">
+                    0{idx + 1}
+                  </span>
+                  <p className="font-sans font-bold text-[15px] text-[#040A1C] leading-snug">
                     {pillar.title}
                   </p>
-                  <p className="text-sm text-[#32394A] leading-relaxed">{pillar.desc}</p>
+                  <p className="text-[13.5px] text-[#32394A] leading-relaxed">{pillar.desc}</p>
                 </div>
               ))}
             </div>
           </Reveal>
 
-          {/* Founder Row */}
-          <div className="pt-14 border-t border-[#D5D0C6] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <Reveal className="lg:col-span-4">
-              <div className="aspect-[4/5] max-w-xs overflow-hidden border border-[#CFCAC0] bg-[#EFECE5]">
-                <img
-                  src={FOUNDER.portrait}
-                  alt="Mohan Kumar — Founder of MohanInsights"
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover object-top"
+          {/* Founder Row — matching FounderPage portrait framing & cobalt offset */}
+          <div className="pt-14 sm:pt-16 border-t-[1.5px] border-[#040A1C]/20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <Reveal className="lg:col-span-4 flex justify-start lg:justify-center">
+              <div className="relative w-full max-w-[300px] sm:max-w-[320px]">
+                {/* Crisp solid electric cobalt offset backplate */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -bottom-3 -right-3 w-[88%] h-[82%] bg-[#0B28F5]"
                 />
+                {/* Obsidian top-left registration bracket */}
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-2.5 -left-2.5 w-8 h-8 border-t-2 border-l-2 border-[#040A1C] z-20"
+                />
+
+                <div className="group relative aspect-[4/5] w-full overflow-hidden border-[1.5px] border-[#040A1C] bg-[#EFECE5] -rotate-[1.25deg] hover:rotate-0 transition-transform duration-300 shadow-[0_22px_50px_-28px_rgba(4,10,28,0.34)]">
+                  <img
+                    src={FOUNDER.portrait}
+                    alt="Mohan Kumar — Founder of MohanInsights"
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+                  />
+                  <div className="absolute bottom-0 left-0 right-0 bg-[#030818] text-white px-4 py-3 border-t border-white/15 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-sans font-bold text-sm leading-tight truncate">
+                        {FOUNDER.name}
+                      </p>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8DA9FF] mt-0.5 truncate">
+                        Founder · SEO Executive
+                      </p>
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className="w-2.5 h-4 bg-[#0B28F5] -skew-x-[16deg] shrink-0"
+                    />
+                  </div>
+                </div>
               </div>
             </Reveal>
 
             <Reveal delay={0.05} className="lg:col-span-8 space-y-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0B28F5]">
-                Meet the Founder
-              </p>
-              <h2 className="font-editorial font-bold text-4xl sm:text-5xl leading-[0.98] text-[#040A1C]">
-                Founded by {FOUNDER.name}
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]"
+                />
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0B28F5]">
+                  Meet the Founder
+                </p>
+                <span aria-hidden="true" className="h-px w-10 bg-[#0B28F5]/45" />
+              </div>
+
+              <h2 className="font-editorial font-bold uppercase text-4xl sm:text-5xl leading-[0.95] text-[#040A1C]">
+                Founded by{" "}
+                <span className="relative inline-block">
+                  {FOUNDER.name}
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 right-0 -bottom-0.5 h-[4px] bg-[#0B28F5]"
+                  />
+                </span>
               </h2>
               <p className="text-sm font-medium text-[#5D6475]">
                 {FOUNDER.role} · {FOUNDER.location}
@@ -800,17 +896,17 @@ export default function HomePage({ onNavigate }: HomePageProps) {
               <p className="text-[15.5px] text-[#32394A] leading-[1.7] max-w-2xl">
                 {FOUNDER.summary}
               </p>
-              <div className="pt-2 flex flex-wrap items-center gap-5">
+              <div className="pt-2 flex flex-wrap items-center gap-4">
                 <a
                   href="/founder"
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate("/founder");
                   }}
-                  className="inline-flex items-center gap-2.5 px-6 py-3 rounded-none bg-[#040A1C] hover:bg-[#0B28F5] text-white font-sans font-semibold text-sm transition-colors"
+                  className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-none bg-[#0B28F5] hover:bg-[#040A1C] text-white font-sans font-semibold text-sm transition-all shadow-[5px_5px_0_#040A1C] hover:shadow-[2px_2px_0_#0B28F5] hover:translate-x-[3px] hover:translate-y-[3px]"
                 >
                   View Founder Portfolio
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                 </a>
                 <a
                   href="/founder/resume"
@@ -818,7 +914,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                     e.preventDefault();
                     onNavigate("/founder/resume");
                   }}
-                  className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0B28F5] hover:text-[#040A1C] transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-none border-[1.5px] border-[#040A1C] bg-white hover:bg-[#040A1C] hover:text-white text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#040A1C] transition-colors"
                 >
                   View Resume →
                 </a>
