@@ -91,7 +91,7 @@ export default function ClarityCtaBlock({ onNavigate }: ClarityCtaBlockProps) {
                 Explore Services
               </p>
               <p className="text-[13.5px] sm:text-sm leading-relaxed text-white/85 max-w-[28ch]">
-                Know what each service offers and how it can help your business.
+                Know What Each Service Offers and How It Can Help Your Business.
               </p>
             </div>
 
@@ -131,7 +131,7 @@ export default function ClarityCtaBlock({ onNavigate }: ClarityCtaBlockProps) {
                 Let&apos;s Talk Growth
               </p>
               <p className="text-[13.5px] sm:text-sm leading-relaxed text-[#BAC6DE] max-w-[30ch]">
-                Not sure what you need? Let&apos;s find the right strategy together.
+                Not Sure What You Need? Let&apos;s Find the Right Strategy Together.
               </p>
             </div>
 

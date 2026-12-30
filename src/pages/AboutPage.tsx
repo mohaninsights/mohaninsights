@@ -76,7 +76,7 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
               </h1>
               <p className="text-base text-[#2F3748] leading-relaxed max-w-md">
                 {pageContent.heroSubtitle ||
-                  "A digital growth agency focused on strategy, clarity, and performance."}
+                  "A Digital Growth Agency Focused on Strategy, Clarity, and Performance."}
               </p>
               <div className="pt-1">
                 <a
@@ -117,9 +117,9 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
 
           <Reveal delay={0.08} className="lg:col-span-7 space-y-5 text-base sm:text-lg text-[#3F4C63] leading-relaxed">
             <p>
-              Instead of dense automated SEO reports, we take a direct approach: inspect crawl
-              health, match pages to real buyer intent, document fixes clearly, and track outcomes
-              inside Google Search Console.
+              Instead of Dense Automated SEO Reports, We Take a Direct Approach: Inspect Crawl
+              Health, Match Pages to Real Buyer Intent, Document Fixes Clearly, and Track Outcomes
+              Inside Google Search Console.
             </p>
             <div className="pt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#5A6780]">
               <span className="inline-flex items-center gap-1.5">

@@ -24,7 +24,7 @@ export default function AgencyFooter({ onNavigate }: AgencyFooterProps) {
               <BrandMark />
             </a>
             <p className="text-sm text-[#9DA9C2] leading-relaxed max-w-sm">
-              A digital growth agency combining strategic thinking, search-focused execution, and clean web solutions for businesses across India, the UK, UAE, and USA.
+              A Digital Growth Agency Combining Strategic Thinking, Search-Focused Execution, and Clean Web Solutions for Businesses Across India, the UK, UAE, and USA.
             </p>
             <p className="text-xs text-[#7B88A6]">
               {BRAND.location} · Founded by{" "}
@@ -147,7 +147,7 @@ export default function AgencyFooter({ onNavigate }: AgencyFooterProps) {
         </div>
 
         <div className="mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#7B88A6]">
-          <p>© {new Date().getFullYear()} {BRAND.name}. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {BRAND.name}. All Rights Reserved.</p>
           <p>
             Digital Growth Agency · Search Engine Optimisation, Content &amp; Web Solutions
           </p>

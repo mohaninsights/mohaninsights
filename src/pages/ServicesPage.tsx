@@ -87,7 +87,7 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
               </h1>
               <p className="font-sans text-[15px] sm:text-base text-[#2F3748] leading-[1.6] max-w-md">
                 {pageContent.heroSubtitle ||
-                  "SEO, content, social media and web development built to move your business forward."}
+                  "SEO, Content, Social Media and Web Development Built to Move Your Business Forward."}
               </p>
               <div className="pt-1">
                 <a
@@ -317,7 +317,7 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
       <CtaSection
         onNavigate={onNavigate}
         title="Not sure which service fits first?"
-        subtitle="Share your website URL and goals. We'll outline a clear, prioritised starting scope."
+        subtitle="Share Your Website URL and Goals. We'll Outline a Clear, Prioritised Starting Scope."
         buttonLabel="Request a Scope Review"
       />
     </div>

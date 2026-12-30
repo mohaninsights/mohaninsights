@@ -178,7 +178,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
               </h1>
               <p className="font-sans text-[15px] sm:text-base text-[#2F3748] leading-[1.6] max-w-md">
                 {pageContent.heroSubtitle ||
-                  "Tell us about your goals and let's plan the right digital strategy together."}
+                  "Tell Us About Your Goals and Let's Plan the Right Digital Strategy Together."}
               </p>
               <div className="pt-1 flex flex-wrap items-center gap-4">
                 <a
@@ -230,10 +230,10 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                       Enquiry Received!
                     </h2>
                     <p className="text-sm text-[#4D5A72] leading-relaxed">
-                      Thank you, <span className="font-semibold text-[#0E1320]">{submittedLead.name}</span>. Your
-                      project details have been sent directly to our dashboard — you don&apos;t need to
-                      open an email app. We&apos;ll reply to{" "}
-                      <span className="font-medium text-[#0E1320]">{submittedLead.email}</span> shortly.
+                      Thank You, <span className="font-semibold text-[#0E1320]">{submittedLead.name}</span>. Your
+                      Project Details Have Been Sent Directly to Our Dashboard — You Don&apos;t Need to
+                      Open an Email App. We&apos;ll Reply to{" "}
+                      <span className="font-medium text-[#0E1320]">{submittedLead.email}</span> Shortly.
                     </p>
                   </div>
                 </div>
@@ -312,8 +312,8 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                   Project Enquiry
                 </h2>
                 <p className="text-sm text-[#5A6780]">
-                  Submit your project details below — your enquiry goes straight to our team
-                  dashboard without needing to open an email app.
+                  Submit Your Project Details Below — Your Enquiry Goes Straight to Our Team
+                  Dashboard Without Needing to Open an Email App.
                 </p>
               </div>
 
@@ -425,7 +425,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-900 underline"
                   >
                     <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-                    Send via Email App instead
+                    Send via Email App Instead
                   </a>
                 </div>
               )}
@@ -525,7 +525,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                     />
                     <div>
                       <p className="text-[11px] uppercase tracking-[0.12em] text-[#9AA6C2]">WhatsApp</p>
-                      <p className="text-sm font-medium text-white">Message us directly</p>
+                      <p className="text-sm font-medium text-white">Message Us Directly</p>
                     </div>
                   </div>
                   <ArrowUpRight className="w-4 h-4 text-[#9AA6C2] shrink-0 mt-1" aria-hidden="true" />

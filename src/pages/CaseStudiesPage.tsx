@@ -338,7 +338,7 @@ function CaseStudyDetail({
                 {nextStudy.client}
               </p>
               <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#C6D5FF] group-hover:text-white">
-                Read overview
+                Read Overview
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </span>
             </a>
@@ -349,7 +349,7 @@ function CaseStudyDetail({
       <CtaSection
         onNavigate={onNavigate}
         title="Want Similar Structure for Your Search Strategy?"
-        subtitle="We document every priority clearly so your team knows what matters and how progress is tracked."
+        subtitle="We Document Every Priority Clearly so Your Team Knows What Matters and How Progress is Tracked."
       />
     </div>
   );
@@ -409,7 +409,7 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
               </h1>
               <p className="font-sans text-[15px] sm:text-base text-[#2F3748] leading-[1.6] max-w-md">
                 {pageContent.heroSubtitle ||
-                  "Projects, strategies and real execution behind measurable digital progress."}
+                  "Projects, Strategies and Real Execution Behind Measurable Digital Progress."}
               </p>
               <div className="pt-1">
                 <a
@@ -488,7 +488,7 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
                               {m.current}
                             </p>
                             <p className="text-[11px] text-[#545D72] tabular-nums">
-                              from {m.previous}
+                              From {m.previous}
                             </p>
                           </div>
                         ))}

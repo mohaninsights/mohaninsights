@@ -311,7 +311,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 className="text-[15.5px] sm:text-[17px] text-[#2F3748] leading-[1.6] max-w-md pt-1"
               >
                 {homeContent.heroSubtitle ||
-                  "SEO, content and digital experiences that create visibility, drive real growth and build lasting brand value."}
+                  "SEO, Content and Digital Experiences That Create Visibility, Drive Real Growth and Build Lasting Brand Value."}
               </motion.p>
 
               <motion.div
@@ -551,7 +551,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 
             <Reveal delay={0.08} className="relative z-10 max-w-sm space-y-6">
               <p className="font-sans font-semibold text-lg sm:text-[21px] leading-[1.4] text-[#040A1C]">
-                A digital growth agency that helps brands get discovered, build authority and grow online through SEO, content and web solutions.
+                A Digital Growth Agency That Helps Brands Get Discovered, Build Authority and Grow Online Through SEO, Content and Web Solutions.
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <a
@@ -591,7 +591,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 
               <div className="space-y-4">
                 <p className="text-[14.5px] text-[#2F3748] leading-relaxed max-w-xs">
-                  Explore any discipline to see how we execute it — from technical audits to full SEO-ready builds.
+                  Explore Any Discipline to See How We Execute It — From Technical Audits to Full SEO-Ready Builds.
                 </p>
                 <a
                   href="/services"
@@ -699,7 +699,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
               <span aria-hidden="true" className="block w-14 h-[6px] bg-[#0B28F5]" />
 
               <p className="text-[14.5px] text-[#32394A] leading-relaxed max-w-xs">
-                Verified Google Search Console snapshots showing organic discovery built through disciplined technical &amp; content SEO.
+                Verified Google Search Console Snapshots Showing Organic Discovery Built Through Disciplined Technical &amp; Content SEO.
               </p>
 
               <a
@@ -880,70 +880,78 @@ export default function HomePage({ onNavigate }: HomePageProps) {
           }}
         />
 
-        {/* Why Us Heading — Top */}
+        {/* Why Us Heading — Top Centered */}
         <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <span
-                  aria-hidden="true"
-                  className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]"
-                />
-                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#040A1C]">
-                  Why Us
-                </span>
-                <span aria-hidden="true" className="h-px w-12 bg-[#040A1C]/35" />
-              </div>
-              <h2 className="font-editorial font-bold uppercase text-4xl sm:text-5xl leading-[0.95] text-[#040A1C]">
-                Honest work over agency hype.
-              </h2>
+          <Reveal className="flex flex-col items-center text-center gap-3">
+            <div className="flex items-center justify-center gap-3">
+              <span aria-hidden="true" className="h-px w-8 sm:w-12 bg-[#040A1C]/35" />
+              <span
+                aria-hidden="true"
+                className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]"
+              />
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#040A1C]">
+                Why Us
+              </span>
+              <span aria-hidden="true" className="h-px w-8 sm:w-12 bg-[#040A1C]/35" />
             </div>
-            <span aria-hidden="true" className="block w-14 h-[5px] bg-[#0B28F5] sm:mb-2 shrink-0" />
+            <h2 className="font-editorial font-bold uppercase text-4xl sm:text-5xl leading-[0.95] text-[#040A1C]">
+              Honest work over agency hype.
+            </h2>
+            <span aria-hidden="true" className="block w-14 h-[5px] bg-[#0B28F5] mt-1" />
           </Reveal>
         </div>
 
-        {/* Full-screen edge-to-edge rolling strip — title only, ALL CAPS, straight boxes */}
+        {/* Full-screen seamless midnight strip — matching hero proof ticker */}
         <div
-          className="mi-marquee-wrap relative z-10 w-full mt-8 sm:mt-10 overflow-hidden pt-2 pb-3"
+          className="mi-marquee-wrap relative z-10 w-full mt-8 sm:mt-10 bg-[#030818] text-white border-y border-white/10 overflow-hidden"
           aria-label="Why MohanInsights highlights"
         >
-          {/* Subtle edge fades matching alabaster background */}
+          {/* Slanted electric cobalt bar on far left matching hero ticker */}
+          <span
+            aria-hidden="true"
+            className="hidden sm:block absolute left-0 top-0 bottom-0 w-9 bg-[#0B28F5] -skew-x-[16deg] -translate-x-3 z-20"
+          />
+          {/* Subtle left/right edge fade masks */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-[#F7F5F0] to-transparent z-10"
+            className="pointer-events-none absolute inset-y-0 left-0 w-14 sm:w-24 bg-gradient-to-r from-[#030818] to-transparent z-10"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-[#F7F5F0] to-transparent z-10"
+            className="pointer-events-none absolute inset-y-0 right-0 w-14 sm:w-24 bg-gradient-to-l from-[#030818] to-transparent z-10"
           />
 
-          <div className="mi-why-marquee-track items-center">
-            {[0, 1].map((dup) => (
-              <div
-                key={dup}
-                aria-hidden={dup === 1}
-                className="flex items-center shrink-0"
-              >
-                {[...WHY_PILLARS, ...WHY_PILLARS].map((pillar, i) => {
-                  const num = (i % WHY_PILLARS.length) + 1;
-                  return (
-                    <div
-                      key={`${dup}-${pillar.title}-${i}`}
-                      className="shrink-0 pr-4 sm:pr-5"
-                    >
-                      <div className="group flex items-center gap-3.5 rounded-none border-[1.5px] border-[#040A1C] border-t-4 border-t-[#0B28F5] bg-white px-5 sm:px-6 py-4 transition-all duration-300 shadow-[4px_4px_0_rgba(4,10,28,0.1)] hover:shadow-[6px_6px_0_#0B28F5] hover:-translate-y-0.5 whitespace-nowrap">
-                        <span className="inline-block bg-[#0B28F5] text-white px-2 py-0.5 font-mono text-[10.5px] font-bold tabular-nums shrink-0">
+          <div className="py-5 sm:py-6 overflow-hidden">
+            <div className="mi-why-marquee-track items-center">
+              {[0, 1].map((dup) => (
+                <div
+                  key={dup}
+                  aria-hidden={dup === 1 ? true : undefined}
+                  className="flex items-center shrink-0"
+                >
+                  {[...WHY_PILLARS, ...WHY_PILLARS].map((pillar, i) => {
+                    const num = (i % WHY_PILLARS.length) + 1;
+                    return (
+                      <div
+                        key={`${dup}-${pillar.title}-${i}`}
+                        className="flex items-center gap-4 px-8 sm:px-10 border-r border-white/20 shrink-0"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="inline-block w-2 h-4 bg-[#0B28F5] -skew-x-[16deg] shrink-0"
+                        />
+                        <span className="font-mono text-[11px] font-bold tracking-[0.18em] text-[#8CA8FF] tabular-nums shrink-0">
                           0{num}
                         </span>
-                        <p className="font-sans font-extrabold uppercase text-[13.5px] sm:text-[14.5px] tracking-[0.04em] text-[#040A1C]">
+                        <p className="font-editorial font-bold uppercase text-xl sm:text-[1.6rem] leading-none tracking-[0.02em] text-white whitespace-nowrap">
                           {pillar.title}
                         </p>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -1101,7 +1109,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                       <BookOpen className="w-5 h-5" aria-hidden="true" />
                     </span>
                     <span className="font-medium">
-                      New published guides appear here automatically.
+                      New Published Guides Appear Here Automatically.
                     </span>
                   </div>
                 </div>
@@ -1145,7 +1153,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                             </span>
                             <span className="inline-flex items-center gap-1 font-mono">
                               <Clock className="w-3 h-3 text-[#0B28F5]" aria-hidden="true" />
-                              {mins} min read
+                              {mins} Min Read
                             </span>
                           </div>
                           <h3 className="font-sans font-extrabold text-xl sm:text-[1.45rem] text-[#040A1C] leading-[1.2] tracking-[-0.02em] group-hover:text-[#0B28F5] transition-colors">
@@ -1212,7 +1220,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                           </div>
                           <div className="pt-3 border-t border-[#040A1C]/12 flex items-center justify-between text-xs font-semibold">
                             <span className="inline-flex items-center gap-1.5 text-[#040A1C] group-hover:text-[#0B28F5] transition-colors">
-                              Read article
+                              Read Article
                               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                             </span>
                             <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#5D6475] font-normal">

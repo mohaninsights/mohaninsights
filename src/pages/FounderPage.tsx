@@ -71,37 +71,37 @@ const HERO_BY_SECTION: Record<
     eyebrow: `${FOUNDER.name} · ${FOUNDER.location}`,
     line1: "Driven by Curiosity.",
     line2: "Focused on Digital Growth.",
-    description: "SEO, digital strategy and practical execution for growing brands.",
+    description: "SEO, Digital Strategy and Practical Execution for Growing Brands.",
   },
   experience: {
     eyebrow: "Experience",
     line1: "Every Experience.",
     line2: "A Step Forward.",
-    description: "Roles, responsibilities and hands-on SEO experience.",
+    description: "Roles, Responsibilities and Hands-On SEO Experience.",
   },
   skills: {
     eyebrow: "Skills & Tools",
     line1: "Knowledge Into Action.",
     line2: "Skills That Drive My Work.",
-    description: "Technical SEO, content, keyword research and analytics tools.",
+    description: "Technical SEO, Content, Keyword Research and Analytics Tools.",
   },
   projects: {
     eyebrow: "Personal Projects",
     line1: "Ideas to Explore.",
     line2: "Projects to Inspire.",
-    description: "Experiments and practical work across SEO and web development.",
+    description: "Experiments and Practical Work Across SEO and Web Development.",
   },
   resume: {
     eyebrow: "Resume",
     line1: "My Journey.",
     line2: "My Professional Profile.",
-    description: "Education, experience and skills — ready to view or download.",
+    description: "Education, Experience and Skills — Ready to View or Download.",
   },
   contact: {
     eyebrow: "Founder Contact",
     line1: "Let's Connect.",
     line2: "Let's Create New Opportunities.",
-    description: "Open to conversations, opportunities and creative collaborations.",
+    description: "Open to Conversations, Opportunities and Creative Collaborations.",
   },
 };
 
@@ -437,9 +437,9 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                   {FOUNDER.summary}
                 </p>
                 <p className="text-base text-[#4D5A72] leading-relaxed">
-                  Outside of day-to-day execution, I focus on sharpening technical site audit
-                  documentation, studying English-market keyword nuances across the UK, UAE, and
-                  USA, and maintaining clean, verifiable reporting inside Google Search Console.
+                  Outside of Day-to-Day Execution, I Focus on Sharpening Technical Site Audit
+                  Documentation, Studying English-Market Keyword Nuances Across the UK, UAE, and
+                  USA, and Maintaining Clean, Verifiable Reporting Inside Google Search Console.
                 </p>
                 <div className="pt-2 flex flex-wrap gap-3">
                   <a
@@ -486,7 +486,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                     Agency Work
                   </h3>
                   <p className="text-sm text-[#4D5A72] leading-relaxed">
-                    Looking for agency SEO, technical audits, or digital growth services?
+                    Looking for Agency SEO, Technical Audits, or Digital Growth Services?
                   </p>
                   <a
                     href="/"
@@ -653,7 +653,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                           </p>
                         </div>
                         <span className="inline-flex items-center gap-1.5 text-sm font-display font-semibold text-[#0E1320] group-hover:text-[#2F5BFF]">
-                          Open case study
+                          Open Case Study
                           <ArrowRight className="w-4 h-4" aria-hidden="true" />
                         </span>
                       </div>
@@ -784,8 +784,8 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                   Connect Directly With {FOUNDER.name}
                 </h2>
                 <p className="text-base text-[#4D5A72] leading-relaxed">
-                  Open to remote SEO collaborations, freelance projects, and international agency
-                  partnerships across the UK, UAE, USA, and India.
+                  Open to Remote SEO Collaborations, Freelance Projects, and International Agency
+                  Partnerships Across the UK, UAE, USA, and India.
                 </p>
               </div>
 
@@ -816,7 +816,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                 >
                   <MessageCircle className="w-5 h-5 text-[#2F5BFF]" aria-hidden="true" />
                   <p className="text-xs text-[#64728A]">WhatsApp</p>
-                  <p className="font-medium text-sm text-[#0E1320]">Start a chat</p>
+                  <p className="font-medium text-sm text-[#0E1320]">Start a Chat</p>
                 </a>
 
                 <a
@@ -827,7 +827,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                 >
                   <ArrowRight className="w-5 h-5 text-[#2F5BFF]" aria-hidden="true" />
                   <p className="text-xs text-[#64728A]">Upwork</p>
-                  <p className="font-medium text-sm text-[#0E1320]">View freelance profile</p>
+                  <p className="font-medium text-sm text-[#0E1320]">View Freelance Profile</p>
                 </a>
               </div>
             </div>

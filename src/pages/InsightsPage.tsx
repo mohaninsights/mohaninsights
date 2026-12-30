@@ -476,24 +476,24 @@ function SidebarLeadForm({ defaultService }: { defaultService: string }) {
     <div className="rounded-none border border-[#CFCAC0] bg-[#F7F5F0] p-5 sm:p-6">
       <h2 className="font-editorial font-bold text-2xl uppercase text-[#040A1C]">Get In Touch</h2>
       <p className="text-xs text-[#545D72] mt-1 leading-relaxed">
-        Want practical SEO help for your website? Send a quick message directly to MohanInsights.
+        Want Practical SEO Help for Your Website? Send a Quick Message Directly to MohanInsights.
       </p>
 
       {sent ? (
         <div className="mt-4 rounded-none border border-emerald-300 bg-emerald-50 p-4 space-y-2 text-xs text-emerald-900">
           <p className="font-semibold flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            Enquiry received!
+            Enquiry Received!
           </p>
           <p className="leading-relaxed">
-            Your message went straight to our dashboard. We&apos;ll reply shortly.
+            Your Message Went Straight to Our Dashboard. We&apos;ll Reply Shortly.
           </p>
           <button
             type="button"
             onClick={() => setSent(false)}
             className="text-[#0B28F5] font-semibold hover:underline cursor-pointer"
           >
-            Send another message
+            Send Another Message
           </button>
         </div>
       ) : (
@@ -736,7 +736,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
             />
 
             {loading ? (
-              <p className="mt-8 text-sm text-[#5D6475]">Loading article...</p>
+              <p className="mt-8 text-sm text-[#5D6475]">Loading Article...</p>
             ) : currentPost ? (
               <div className="mt-5 lg:mt-4 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                 <div className="lg:col-span-7 space-y-4">
@@ -859,7 +859,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                   Article not found
                 </h1>
                 <p className="text-sm sm:text-base text-[#526078]">
-                  This article may still be saved as a draft or its URL slug may have changed.
+                  This Article May Still Be Saved as a Draft or Its URL Slug May Have Changed.
                 </p>
               </div>
             )}
@@ -870,11 +870,11 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
         <section className="bg-white text-[#0E1320] py-12 sm:py-16">
           <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
             {loading ? (
-              <div className="py-12 text-center text-sm text-[#64728A]">Loading content...</div>
+              <div className="py-12 text-center text-sm text-[#64728A]">Loading Content...</div>
             ) : error ? (
               <div className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center space-y-3">
                 <p className="font-display font-semibold text-lg text-[#0E1320]">
-                  Couldn&apos;t load article
+                  Couldn&apos;t Load Article
                 </p>
                 <p className="text-sm text-[#4D5A72]">{error}</p>
               </div>
@@ -891,7 +891,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                     className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#5A6780] hover:text-[#2F5BFF] transition-colors"
                   >
                     <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                    Back to all blogs
+                    Back to All Blogs
                   </a>
 
                   {/* In-article Table of Contents */}
@@ -964,9 +964,9 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                         {BRAND.founder}
                       </h3>
                       <p className="text-sm text-[#4D5A72] leading-relaxed">
-                        Founder &amp; SEO Strategist at MohanInsights. Helping brands across{" "}
-                        {BRAND.markets} grow organic traffic through practical technical SEO,
-                        structured content, and conversion-focused web design.
+                        Founder &amp; SEO Strategist at MohanInsights. Helping Brands Across{" "}
+                        {BRAND.markets} Grow Organic Traffic Through Practical Technical SEO,
+                        Structured Content, and Conversion-Focused Web Design.
                       </p>
                       <div className="pt-1 flex flex-wrap items-center gap-4 text-xs font-semibold">
                         <a
@@ -1032,8 +1032,8 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                       Need help executing these SEO steps on your website?
                     </h3>
                     <p className="text-xs text-[#BAC5DC] leading-relaxed">
-                      Technical audits, on-page optimisation, keyword strategy, and custom web
-                      builds tailored to your market.
+                      Technical Audits, On-Page Optimisation, Keyword Strategy, and Custom Web
+                      Builds Tailored to Your Market.
                     </p>
                     <div className="pt-1 flex flex-wrap gap-2">
                       <a
@@ -1101,7 +1101,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                   }}
                   className="text-sm font-display font-semibold text-[#2F5BFF] hover:underline"
                 >
-                  View all blogs →
+                  View All Blogs →
                 </a>
               </div>
 
@@ -1142,7 +1142,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                         </p>
                       </div>
                       <span className="inline-flex items-center gap-1.5 text-xs font-display font-semibold text-[#0E1320] group-hover:text-[#2F5BFF] transition-colors">
-                        Read article
+                        Read Article
                         <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                       </span>
                     </div>
@@ -1190,7 +1190,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
               </h1>
               <p className="font-sans text-[15px] sm:text-base text-[#2F3748] leading-[1.6] max-w-md">
                 {pageContent.heroSubtitle ||
-                  "Practical guides and perspectives on SEO, content strategy and digital growth."}
+                  "Practical Guides and Perspectives on SEO, Content Strategy and Digital Growth."}
               </p>
               <div className="pt-1">
                 <a
@@ -1230,7 +1230,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
               Explore Our Latest Blogs.
             </h2>
             <p className="font-sans text-[15px] sm:text-base text-[#32394A] leading-[1.6]">
-              Fresh ideas and actionable strategies to stay ahead.
+              Fresh Ideas and Actionable Strategies to Stay Ahead.
             </p>
           </div>
 
@@ -1304,7 +1304,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                   }}
                   className="mt-2 px-4 py-2 rounded-full bg-[#0E1320] text-white text-xs font-semibold cursor-pointer"
                 >
-                  Clear filters
+                  Clear Filters
                 </button>
               )}
             </div>
@@ -1354,7 +1354,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                           />
                         </span>
                         <span className="text-[#5D6475]">
-                          {estimateReadMinutes(post.content)} min read
+                          {estimateReadMinutes(post.content)} Min Read
                         </span>
                       </div>
                     </div>

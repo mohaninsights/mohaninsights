@@ -520,7 +520,7 @@ export function InsightsBannerVisual({
               )}
             </p>
             <p className="text-[11px] sm:text-xs text-[#BAC5DC] mt-1">
-              Actionable checklists, technical audits &amp; playbooks
+              Actionable Checklists, Technical Audits &amp; Playbooks
             </p>
           </div>
         </motion.button>

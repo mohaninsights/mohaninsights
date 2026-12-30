@@ -71,7 +71,7 @@ export default function WorkPage({ onNavigate }: WorkPageProps) {
               </h1>
               <p className="font-sans text-[15px] sm:text-base text-[#2F3748] leading-[1.6] max-w-md">
                 {pageContent.heroSubtitle ||
-                  "A curated collection of digital projects, websites and creative solutions."}
+                  "A Curated Collection of Digital Projects, Websites and Creative Solutions."}
               </p>
               <div className="pt-1">
                 <a
@@ -175,7 +175,7 @@ export default function WorkPage({ onNavigate }: WorkPageProps) {
       <CtaSection
         onNavigate={onNavigate}
         title="Planning a Search or Website Project?"
-        subtitle="Tell us where your digital presence stands today and we'll map a practical path forward."
+        subtitle="Tell Us Where Your Digital Presence Stands Today and We'll Map a Practical Path Forward."
       />
     </div>
   );
