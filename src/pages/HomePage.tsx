@@ -774,7 +774,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* 6. WHY MOHANINSIGHTS & FOUNDER — ALABASTER */}
-      <section className="relative bg-[#F7F5F0] py-16 sm:py-24 border-b-[1.5px] border-[#040A1C] overflow-hidden">
+      <section className="relative bg-[#F7F5F0] py-14 sm:py-20 border-b-[1.5px] border-[#040A1C] overflow-hidden">
         {/* Subtle drafting grid matching hero theme */}
         <div
           aria-hidden="true"
@@ -786,9 +786,9 @@ export default function HomePage({ onNavigate }: HomePageProps) {
           }}
         />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 space-y-16 sm:space-y-20">
-          {/* Why Pillars */}
-          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 space-y-12 sm:space-y-14">
+          {/* Why Pillars — 3 visible, continuously rolling, straight cards */}
+          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <div className="lg:col-span-4 space-y-4">
               <div className="flex items-center gap-3">
                 <span
@@ -806,28 +806,49 @@ export default function HomePage({ onNavigate }: HomePageProps) {
               <span aria-hidden="true" className="block w-14 h-[5px] bg-[#0B28F5]" />
             </div>
 
-            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-              {WHY_PILLARS.map((pillar, idx) => (
+            <div className="lg:col-span-8 min-w-0">
+              <div className="mi-marquee-wrap relative overflow-hidden pt-2 pb-3">
+                {/* Soft edge fades so rolling cards enter & exit seamlessly */}
                 <div
-                  key={pillar.title}
-                  className={`group relative rounded-none border-[1.5px] border-[#040A1C] border-t-4 border-t-[#0B28F5] bg-white p-5 space-y-2 transition-all duration-300 shadow-[4px_4px_0_rgba(4,10,28,0.1)] hover:shadow-[6px_6px_0_#0B28F5] hover:rotate-0 hover:-translate-y-1 ${
-                    idx % 2 === 0 ? "lg:-rotate-[0.8deg]" : "lg:rotate-[0.8deg]"
-                  }`}
-                >
-                  <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#0B28F5]">
-                    0{idx + 1}
-                  </span>
-                  <p className="font-sans font-bold text-[15px] text-[#040A1C] leading-snug">
-                    {pillar.title}
-                  </p>
-                  <p className="text-[13.5px] text-[#32394A] leading-relaxed">{pillar.desc}</p>
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-5 sm:w-6 bg-gradient-to-r from-[#F7F5F0] to-transparent z-10"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-0 w-5 sm:w-6 bg-gradient-to-l from-[#F7F5F0] to-transparent z-10"
+                />
+
+                <div className="mi-why-marquee-track items-stretch">
+                  {[...WHY_PILLARS, ...WHY_PILLARS].map((pillar, i) => {
+                    const num = (i % WHY_PILLARS.length) + 1;
+                    const isClone = i >= WHY_PILLARS.length;
+                    return (
+                      <div
+                        key={`${pillar.title}-${i}`}
+                        aria-hidden={isClone}
+                        className="w-[258px] sm:w-[262px] lg:w-[260px] shrink-0 pr-4 flex"
+                      >
+                        <div className="group relative flex flex-col w-full rounded-none border-[1.5px] border-[#040A1C] border-t-4 border-t-[#0B28F5] bg-white p-5 space-y-2 transition-all duration-300 shadow-[4px_4px_0_rgba(4,10,28,0.1)] hover:shadow-[6px_6px_0_#0B28F5] hover:-translate-y-1">
+                          <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#0B28F5]">
+                            0{num}
+                          </span>
+                          <p className="font-sans font-bold text-[15px] text-[#040A1C] leading-snug">
+                            {pillar.title}
+                          </p>
+                          <p className="text-[13.5px] text-[#32394A] leading-relaxed">
+                            {pillar.desc}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-              ))}
+              </div>
             </div>
           </Reveal>
 
           {/* Founder Row — matching FounderPage portrait framing & cobalt offset */}
-          <div className="pt-14 sm:pt-16 border-t-[1.5px] border-[#040A1C]/20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <div className="pt-12 sm:pt-14 border-t-[1.5px] border-[#040A1C]/20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <Reveal className="lg:col-span-4 flex justify-start lg:justify-center">
               <div className="relative w-full max-w-[300px] sm:max-w-[320px]">
                 {/* Crisp solid electric cobalt offset backplate */}
@@ -841,7 +862,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                   className="absolute -top-2.5 -left-2.5 w-8 h-8 border-t-2 border-l-2 border-[#040A1C] z-20"
                 />
 
-                <div className="group relative aspect-[4/5] w-full overflow-hidden border-[1.5px] border-[#040A1C] bg-[#EFECE5] -rotate-[1.25deg] hover:rotate-0 transition-transform duration-300 shadow-[0_22px_50px_-28px_rgba(4,10,28,0.34)]">
+                <div className="group relative aspect-[4/5] w-full overflow-hidden border-[1.5px] border-[#040A1C] bg-[#EFECE5] shadow-[0_22px_50px_-28px_rgba(4,10,28,0.34)]">
                   <img
                     src={FOUNDER.portrait}
                     alt="Mohan Kumar — Founder of MohanInsights"

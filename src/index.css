@@ -220,8 +220,21 @@
   animation-play-state: paused;
 }
 
+.mi-why-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: mi-marquee 24s linear infinite;
+  will-change: transform;
+}
+
+.mi-marquee-wrap:hover .mi-why-marquee-track,
+.mi-marquee-wrap:focus-within .mi-why-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .mi-marquee-track {
+  .mi-marquee-track,
+  .mi-why-marquee-track {
     animation: none;
   }
 }
