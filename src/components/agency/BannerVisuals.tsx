@@ -148,10 +148,11 @@ export function ServicesTilesVisual({ onNavigate }: { onNavigate: (href: string)
 export function CaseStudiesBannerVisual({ onNavigate }: { onNavigate: (href: string) => void }) {
   const acharya = CASE_STUDIES[0];
   const hanish = CASE_STUDIES[1];
+  const thinkbiz = CASE_STUDIES[2];
 
   return (
-    <div className="relative w-full max-w-[560px] ml-auto py-2">
-      <div className="relative grid grid-cols-12 gap-3.5 items-end">
+    <div className="relative w-full max-w-[600px] ml-auto py-2">
+      <div className="relative grid grid-cols-12 gap-3.5 items-stretch">
         <motion.a
           href={`/case-studies/${acharya.slug}`}
           onClick={(e) => {
@@ -160,67 +161,96 @@ export function CaseStudiesBannerVisual({ onNavigate }: { onNavigate: (href: str
           }}
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.08 }}
-          className="group col-span-7 block rounded-none overflow-hidden border border-[#CFCAC0] bg-white hover:border-[#0B28F5] transition-all shadow-[6px_6px_0_rgba(4,10,28,0.1)] hover:shadow-[6px_6px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
+          transition={{ duration: 0.45, delay: 0.06 }}
+          className="group col-span-7 flex flex-col justify-between rounded-none overflow-hidden border-[1.5px] border-[#040A1C] bg-white hover:border-[#0B28F5] transition-all shadow-[5px_5px_0_rgba(4,10,28,0.1)] hover:shadow-[6px_6px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
         >
-          <div className="aspect-[16/11] w-full flex items-center justify-center bg-[#EFECE5] overflow-hidden">
+          <div className="aspect-[3/2] w-full flex items-center justify-center bg-[#EFECE5] p-1.5 overflow-hidden">
             <img
-              src={AGENCY_MEDIA.acharyaArch}
-              alt={acharya.client}
+              src={AGENCY_MEDIA.acharyaWeb}
+              alt={`${acharya.client} desktop and mobile preview`}
               referrerPolicy="no-referrer"
-              className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
+              className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-500"
             />
           </div>
-          <div className="p-3.5 border-t border-[#DFDAD0] flex items-center justify-between">
+          <div className="p-3 border-t border-[#CFCAC0] flex items-center justify-between bg-white">
             <span className="font-sans font-bold text-xs text-[#040A1C]">{acharya.client}</span>
             <span className="font-editorial font-bold text-lg text-[#0B28F5] tabular-nums">180K</span>
           </div>
         </motion.a>
 
-        <div className="col-span-5 space-y-3.5">
+        <motion.a
+          href={`/case-studies/${hanish.slug}`}
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate(`/case-studies/${hanish.slug}`);
+          }}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.12 }}
+          className="group col-span-5 flex flex-col justify-between rounded-none overflow-hidden border-[1.5px] border-[#040A1C] bg-white hover:border-[#0B28F5] transition-all shadow-[5px_5px_0_rgba(4,10,28,0.08)] hover:shadow-[5px_5px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
+        >
+          <div className="flex-1 min-h-[120px] w-full bg-[#EFECE5] p-1.5 flex items-center justify-center overflow-hidden">
+            <img
+              src={AGENCY_MEDIA.hanishWeb}
+              alt={`${hanish.client} desktop and mobile preview`}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-500"
+            />
+          </div>
+          <div className="p-3 border-t border-[#CFCAC0] flex items-center justify-between bg-white">
+            <span className="font-sans font-bold text-xs text-[#040A1C]">{hanish.client}</span>
+            <span className="font-editorial font-bold text-base text-[#0B28F5] tabular-nums">1.67K</span>
+          </div>
+        </motion.a>
+
+        {thinkbiz && (
           <motion.a
-            href={`/case-studies/${hanish.slug}`}
+            href={`/case-studies/${thinkbiz.slug}`}
             onClick={(e) => {
               e.preventDefault();
-              onNavigate(`/case-studies/${hanish.slug}`);
+              onNavigate(`/case-studies/${thinkbiz.slug}`);
             }}
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.14 }}
-            className="group block rounded-none overflow-hidden border border-[#CFCAC0] bg-white hover:border-[#0B28F5] transition-all shadow-[5px_5px_0_rgba(4,10,28,0.08)] hover:shadow-[5px_5px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
+            transition={{ duration: 0.45, delay: 0.18 }}
+            className="group col-span-7 flex flex-col justify-between rounded-none overflow-hidden border-[1.5px] border-[#040A1C] bg-white hover:border-[#0B28F5] transition-all shadow-[5px_5px_0_rgba(4,10,28,0.08)] hover:shadow-[5px_5px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
           >
-            <div className="aspect-[4/3] w-full bg-[#EFECE5] overflow-hidden">
+            <div className="aspect-[16/9] w-full bg-[#EFECE5] p-1.5 flex items-center justify-center overflow-hidden">
               <img
-                src={AGENCY_MEDIA.hanishArch}
-                alt={hanish.client}
+                src={AGENCY_MEDIA.thinkbizWeb}
+                alt={`${thinkbiz.client} website preview`}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-500"
               />
             </div>
-            <div className="p-3 border-t border-[#DFDAD0] flex items-center justify-between">
-              <span className="font-sans font-bold text-xs text-[#040A1C]">{hanish.client}</span>
-              <span className="font-editorial font-bold text-base text-[#0B28F5] tabular-nums">1.67K</span>
+            <div className="px-3 py-2.5 border-t border-[#CFCAC0] flex items-center justify-between bg-white">
+              <span className="font-sans font-bold text-xs text-[#040A1C]">{thinkbiz.client}</span>
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0B28F5]">
+                SEO + Web
+              </span>
             </div>
           </motion.a>
+        )}
 
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.22 }}
-            className="rounded-none bg-[#030818] text-white p-4 border border-[#030818] border-t-4 border-t-[#0B28F5]"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#B8C4DE]">
-                6-mo Impressions
-              </span>
-              <TrendingUp className="w-3.5 h-3.5 text-[#5E7BFF]" aria-hidden="true" />
-            </div>
-            <p className="font-editorial font-bold text-3xl text-white tabular-nums mt-1">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.24 }}
+          className={`${thinkbiz ? "col-span-5" : "col-span-12"} rounded-none bg-[#030818] text-white p-4 border border-[#030818] border-t-4 border-t-[#0B28F5] flex flex-col justify-between`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#B8C4DE]">
+              6-mo Impressions
+            </span>
+            <TrendingUp className="w-3.5 h-3.5 text-[#5E7BFF]" aria-hidden="true" />
+          </div>
+          <div className="pt-2">
+            <p className="font-editorial font-bold text-4xl text-white tabular-nums leading-none">
               11.2M
             </p>
-            <p className="text-[11px] text-[#9AA6C2] tabular-nums">acharyaganesh.com</p>
-          </motion.div>
-        </div>
+            <p className="text-[11px] text-[#9AA6C2] tabular-nums mt-1">acharyaganesh.com</p>
+          </div>
+        </motion.div>
       </div>
     </div>
   );

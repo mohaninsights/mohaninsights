@@ -605,21 +605,34 @@ export default function HomePage({ onNavigate }: HomePageProps) {
               </a>
             </Reveal>
 
-            {/* Right Stacked Slanted Case Study Cards */}
+            {/* Right Stacked Real Desktop + Mobile Preview Case Study Cards */}
             <div className="lg:col-span-8 space-y-6">
               {[
                 {
                   study: acharyaStudy,
-                  image: AGENCY_MEDIA.acharyaArch,
+                  image: AGENCY_MEDIA.acharyaWeb,
+                  badge: "Case Study",
                   metric: `${acharyaClicks} CLICKS`,
                   subLabel: `${acharyaImpressions} Impressions · 6 months`,
                 },
                 {
                   study: hanishStudy,
-                  image: AGENCY_MEDIA.hanishArch,
+                  image: AGENCY_MEDIA.hanishWeb,
+                  badge: "Case Study",
                   metric: `${hanishClicks} CLICKS`,
                   subLabel: "From 0 → Organic Visibility",
                 },
+                ...(thinkbizStudy
+                  ? [
+                      {
+                        study: thinkbizStudy,
+                        image: AGENCY_MEDIA.thinkbizWeb,
+                        badge: "SEO Framework",
+                        metric: "WEB + SEO",
+                        subLabel: thinkbizStudy.industry,
+                      },
+                    ]
+                  : []),
               ].map((item, idx) => (
                 <Reveal key={item.study.slug} delay={idx * 0.08}>
                   <a
@@ -630,36 +643,37 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                     }}
                     className="group relative grid grid-cols-1 sm:grid-cols-12 border-[1.5px] border-[#040A1C] bg-white overflow-hidden transition-all shadow-[5px_5px_0_rgba(4,10,28,0.08)] hover:shadow-[7px_7px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
                   >
-                    {/* Left Slanted Architectural Image Cutout */}
-                    <div className="relative sm:col-span-5 min-h-[210px] sm:min-h-[240px] bg-[#0B28F5] overflow-hidden">
-                      {/* Bold slanted cobalt edge backing */}
-                      <div
-                        className="absolute inset-0 bg-[#030818] sm:[clip-path:polygon(10%_0,100%_0,88%_100%,0_100%)]"
-                      >
+                    {/* Left Uncropped Real Desktop + Mobile Preview Frame */}
+                    <div className="relative sm:col-span-6 bg-[#EFECE5] border-b-[1.5px] sm:border-b-0 sm:border-r-[1.5px] border-[#040A1C] p-2.5 sm:p-3 flex items-center justify-center">
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#0B28F5]"
+                      />
+                      <div className="aspect-[3/2] w-full flex items-center justify-center overflow-hidden bg-white border border-[#D8D3C9]">
                         <img
                           src={item.image}
-                          alt={`${item.study.client} architectural cobalt glass showcase`}
+                          alt={`${item.study.client} desktop and mobile website preview`}
                           loading="lazy"
                           referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover object-center group-hover:scale-[1.06] transition-transform duration-700"
+                          className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-500"
                         />
                       </div>
                     </div>
 
                     {/* Right Details + Bold Cobalt Metric Strip */}
-                    <div className="sm:col-span-7 p-6 sm:p-7 flex flex-col justify-between gap-5 bg-white">
-                      <div className="space-y-2.5">
+                    <div className="sm:col-span-6 p-5 sm:p-6 flex flex-col justify-between gap-4 bg-white">
+                      <div className="space-y-2">
                         <div className="flex items-start justify-between gap-4">
                           <span className="inline-block bg-[#0B28F5] text-white px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.18em]">
-                            Case Study
+                            {item.badge}
                           </span>
                           <ArrowUpRight
-                            className="w-7 h-7 text-[#040A1C] group-hover:text-[#0B28F5] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                            className="w-6 h-6 text-[#040A1C] group-hover:text-[#0B28F5] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
                             aria-hidden="true"
                           />
                         </div>
 
-                        <h3 className="font-sans font-extrabold text-2xl sm:text-3xl tracking-[-0.02em] text-[#040A1C] group-hover:text-[#0B28F5] transition-colors">
+                        <h3 className="font-sans font-extrabold text-2xl sm:text-[1.7rem] tracking-[-0.02em] text-[#040A1C] group-hover:text-[#0B28F5] transition-colors">
                           {item.study.client}
                         </h3>
                         <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#545D72]">
@@ -668,8 +682,8 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                       </div>
 
                       {/* Signature solid electric cobalt metric strip */}
-                      <div className="bg-[#0B28F5] group-hover:bg-[#040A1C] transition-colors text-white px-4 py-2.5 sm:py-3 -skew-x-[10deg] mx-1">
-                        <p className="skew-x-[10deg] font-editorial font-bold uppercase text-3xl sm:text-[2.7rem] leading-none tracking-[0.01em] tabular-nums">
+                      <div className="bg-[#0B28F5] group-hover:bg-[#040A1C] transition-colors text-white px-4 py-2.5 -skew-x-[10deg] mx-1">
+                        <p className="skew-x-[10deg] font-editorial font-bold uppercase text-3xl sm:text-[2.35rem] leading-none tracking-[0.01em] tabular-nums">
                           {item.metric}
                         </p>
                       </div>
@@ -677,31 +691,6 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                   </a>
                 </Reveal>
               ))}
-
-              {/* Secondary link strip for ThinkBiz HighTech */}
-              {thinkbizStudy && (
-                <a
-                  href={`/case-studies/${thinkbizStudy.slug}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(`/case-studies/${thinkbizStudy.slug}`);
-                  }}
-                  className="group flex flex-wrap items-center justify-between gap-3 border-[1.5px] border-[#040A1C] bg-[#EFECE5] hover:bg-[#030818] hover:text-white px-5 py-4 transition-colors"
-                >
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0B28F5] group-hover:text-[#7D9BFF]">
-                      Also Featured
-                    </span>
-                    <span className="font-bold text-[#040A1C] group-hover:text-white">
-                      {thinkbizStudy.client}
-                    </span>
-                    <span className="text-[#545D72] group-hover:text-[#BAC5DC]">
-                      — {thinkbizStudy.industry}
-                    </span>
-                  </div>
-                  <ArrowUpRight className="w-5 h-5 text-[#040A1C] group-hover:text-white shrink-0" aria-hidden="true" />
-                </a>
-              )}
             </div>
           </div>
         </div>
