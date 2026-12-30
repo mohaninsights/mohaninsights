@@ -430,7 +430,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                 <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#2F5BFF]">
                   Personal Bio
                 </p>
-                <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em]">
+                <h2 className="font-sans font-extrabold text-2xl sm:text-[1.95rem] leading-[1.15] tracking-[-0.025em] text-[#040A1C]">
                   Practical SEO Specialist Behind {BRAND.name}
                 </h2>
                 <p className="text-base sm:text-lg text-[#3F4C63] leading-relaxed">
@@ -510,7 +510,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                 <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#2F5BFF]">
                   Career History
                 </p>
-                <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em]">
+                <h2 className="font-sans font-extrabold text-2xl sm:text-[1.95rem] leading-[1.15] tracking-[-0.025em] text-[#040A1C]">
                   Practical SEO Experience
                 </h2>
               </div>
@@ -566,7 +566,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                 <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#2F5BFF]">
                   Capabilities &amp; Stack
                 </p>
-                <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em]">
+                <h2 className="font-sans font-extrabold text-2xl sm:text-[1.95rem] leading-[1.15] tracking-[-0.025em] text-[#040A1C]">
                   Core SEO Skills &amp; Tools
                 </h2>
               </div>
@@ -617,7 +617,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                 <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#2F5BFF]">
                   Selected Work
                 </p>
-                <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em]">
+                <h2 className="font-sans font-extrabold text-2xl sm:text-[1.95rem] leading-[1.15] tracking-[-0.025em] text-[#040A1C]">
                   Projects &amp; Case Studies
                 </h2>
               </div>
@@ -671,7 +671,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                   <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#2F5BFF]">
                     Curriculum Vitae
                   </p>
-                  <h2 className="font-display font-bold text-3xl tracking-[-0.025em]">
+                  <h2 className="font-sans font-extrabold text-2xl sm:text-[1.95rem] leading-[1.15] tracking-[-0.025em] text-[#040A1C]">
                     Mohan Kumar — Resume
                   </h2>
                 </div>
@@ -780,7 +780,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                 <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#2F5BFF]">
                   Direct Contact
                 </p>
-                <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em]">
+                <h2 className="font-sans font-extrabold text-2xl sm:text-[1.95rem] leading-[1.15] tracking-[-0.025em] text-[#040A1C]">
                   Connect Directly With {FOUNDER.name}
                 </h2>
                 <p className="text-base text-[#4D5A72] leading-relaxed">

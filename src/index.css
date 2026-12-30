@@ -167,6 +167,13 @@
   line-height: 1.02;
 }
 
+.agency-root h1.font-sans,
+.agency-root h2.font-sans {
+  font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
 .agency-root h3,
 .agency-root h4,
 .agency-root header nav a {
