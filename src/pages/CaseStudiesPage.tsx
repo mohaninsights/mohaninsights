@@ -1,9 +1,11 @@
 import { useMemo } from "react";
+import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Info } from "lucide-react";
 import { BRAND, type CaseStudyRecord } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
 import { usePageContent, usePublicCms } from "../lib/publicCms";
 import { Breadcrumbs, ProjectFrame, Reveal } from "../components/agency/AgencyUI";
+import { EditorialHeroBackdrop } from "../components/agency/EditorialHeroBackdrop";
 import { CaseStudiesBannerVisual } from "../components/agency/BannerVisuals";
 import CtaSection from "../components/agency/CtaSection";
 
@@ -48,16 +50,13 @@ function CaseStudyDetail({
   });
 
   return (
-    <div className="bg-[#05070D]">
-      {/* Dark Hero */}
-      <section className="relative bg-[#05070D] text-[#F5F7FF] pt-28 pb-16 sm:pt-36 sm:pb-24 border-b border-white/[0.06] overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="absolute -top-24 left-1/3 w-[560px] h-[560px] rounded-full bg-[radial-gradient(circle,rgba(108,78,255,0.16)_0%,transparent_70%)] pointer-events-none"
-        />
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+    <div className="bg-[#F7F5F0]">
+      {/* Alabaster Editorial Hero */}
+      <section className="relative bg-[#F7F5F0] text-[#040A1C] pt-28 pb-16 sm:pt-36 sm:pb-24 border-b border-[#CFCAC0] overflow-hidden">
+        <EditorialHeroBackdrop watermark="RESULTS" indexLabel="CASE STUDY" />
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <Breadcrumbs
-            tone="dark"
+            tone="light"
             onNavigate={onNavigate}
             items={[
               { label: "Home", href: "/" },
@@ -67,30 +66,36 @@ function CaseStudyDetail({
           />
 
           <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-[#9BA8C4]">
-                <span className="text-[#8CA8FF] font-medium">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-7 space-y-5"
+            >
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+                <span aria-hidden="true" className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]" />
+                <span className="font-mono text-[#0B28F5] font-semibold uppercase tracking-[0.14em]">
                   {study.isIllustrative ? "Illustrative Framework" : "Documented Case Study"}
                 </span>
-                <span aria-hidden="true" className="opacity-40">
-                  ·
+                <span aria-hidden="true" className="text-[#B8B2A6]">
+                  /
                 </span>
-                <span>{study.industry}</span>
+                <span className="text-[#5D6475]">{study.industry}</span>
                 {study.domain && (
                   <>
-                    <span aria-hidden="true" className="opacity-40">
-                      ·
+                    <span aria-hidden="true" className="text-[#B8B2A6]">
+                      /
                     </span>
-                    <span className="font-mono text-xs text-[#C4CFE6]">{study.domain}</span>
+                    <span className="font-mono text-xs text-[#040A1C]">{study.domain}</span>
                   </>
                 )}
               </div>
 
-              <h1 className="font-display font-bold text-3xl sm:text-5xl tracking-[-0.03em] leading-[1.08] text-white text-balance">
+              <h1 className="font-editorial font-bold uppercase text-4xl sm:text-6xl leading-[0.94] text-[#040A1C] text-balance">
                 {study.title}
               </h1>
 
-              <p className="text-base sm:text-lg text-[#B8C4DE] leading-relaxed max-w-2xl">
+              <p className="text-base sm:text-lg text-[#2F3748] leading-relaxed max-w-2xl">
                 {study.summary}
               </p>
 
@@ -101,42 +106,50 @@ function CaseStudyDetail({
                     e.preventDefault();
                     onNavigate("/case-studies");
                   }}
-                  className="inline-flex items-center gap-2 text-sm text-[#9BA8C4] hover:text-white transition-colors"
+                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#040A1C] hover:text-[#0B28F5] transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                   All case studies
                 </a>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl overflow-hidden border border-white/[0.12] bg-[#F4F6FA] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-5 relative"
+            >
+              <div
+                aria-hidden="true"
+                className="hidden sm:block absolute -bottom-2.5 -right-2.5 w-full h-full border border-[#0B28F5] bg-[#0B28F5]/[0.06]"
+              />
+              <div className="relative rounded-none overflow-hidden border border-[#CFCAC0] bg-[#EFECE5] shadow-[0_20px_48px_-26px_rgba(4,10,28,0.28)]">
                 <ProjectFrame
                   src={study.heroImage}
                   alt={study.title}
                   isScreenshot={study.isScreenshot}
-                  tone="dark"
                 />
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Metrics Band (Light) */}
+      {/* Metrics Band (White) */}
       {study.metrics && study.metrics.length > 0 && (
-        <section className="bg-white text-[#0E1320] py-16 sm:py-20 border-b border-[#E1E6F0]">
+        <section className="bg-white text-[#040A1C] py-16 sm:py-20 border-b border-[#CFCAC0]">
           <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-2">
-                <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#2F5BFF]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0B28F5]">
                   Recorded Search Console Snapshot
                 </p>
-                <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.02em]">
+                <h2 className="font-editorial font-bold text-3xl sm:text-4xl uppercase tracking-[-0.01em]">
                   Before &amp; After Comparison
                 </h2>
               </div>
-              <p className="text-xs text-[#64728A] font-mono">
+              <p className="text-xs text-[#545D72] font-mono">
                 Period: {study.metrics[0].period}
               </p>
             </div>
@@ -145,15 +158,17 @@ function CaseStudyDetail({
               {study.metrics.map((metric) => (
                 <div
                   key={metric.label}
-                  className="rounded-2xl border border-[#E1E6F0] bg-[#F6F8FC] p-6 space-y-3"
+                  className="rounded-none border border-[#CFCAC0] bg-[#F7F5F0] p-6 space-y-3"
                 >
-                  <p className="text-xs font-medium text-[#5A6780]">{metric.label}</p>
-                  <div className="flex items-baseline gap-2 font-display tabular-nums">
-                    <span className="text-sm text-[#64728A] line-through decoration-[#B7C2D6]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#545D72]">
+                    {metric.label}
+                  </p>
+                  <div className="flex items-baseline gap-2 tabular-nums">
+                    <span className="text-sm text-[#787F92] line-through decoration-[#CFCAC0]">
                       {metric.previous}
                     </span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#2F5BFF] shrink-0" aria-hidden="true" />
-                    <span className="text-2xl sm:text-3xl font-bold text-[#0E1320]">
+                    <ArrowRight className="w-3.5 h-3.5 text-[#0B28F5] shrink-0" aria-hidden="true" />
+                    <span className="font-editorial text-3xl sm:text-4xl font-bold text-[#040A1C]">
                       {metric.current}
                     </span>
                   </div>
@@ -162,8 +177,8 @@ function CaseStudyDetail({
             </div>
 
             {study.gscNote && (
-              <p className="text-xs sm:text-sm text-[#5A6780] leading-relaxed flex items-start gap-2.5 max-w-3xl">
-                <Info className="w-4 h-4 text-[#2F5BFF] shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="text-xs sm:text-sm text-[#353D52] leading-relaxed flex items-start gap-2.5 max-w-3xl">
+                <Info className="w-4 h-4 text-[#0B28F5] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{study.gscNote}</span>
               </p>
             )}
@@ -171,41 +186,41 @@ function CaseStudyDetail({
         </section>
       )}
 
-      {/* Body Analysis (Light off-white) */}
-      <section className="bg-[#F6F8FC] text-[#0E1320] py-20 sm:py-24 border-b border-[#E1E6F0]">
+      {/* Body Analysis (Alabaster) */}
+      <section className="bg-[#F7F5F0] text-[#040A1C] py-20 sm:py-24 border-b border-[#CFCAC0]">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
           <div className="lg:col-span-8 space-y-12">
             <Reveal className="space-y-3">
-              <p className="text-xs font-medium tracking-[0.06em] text-[#2F5BFF]">01 · Context</p>
-              <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.02em]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0B28F5]">01 · Context</p>
+              <h2 className="font-editorial font-bold text-3xl sm:text-4xl uppercase tracking-[-0.01em]">
                 The Challenge
               </h2>
-              <p className="text-base text-[#3F4C63] leading-relaxed">{study.challenge}</p>
+              <p className="text-base text-[#353D52] leading-relaxed">{study.challenge}</p>
             </Reveal>
 
             <Reveal className="space-y-3">
-              <p className="text-xs font-medium tracking-[0.06em] text-[#2F5BFF]">02 · Approach</p>
-              <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.02em]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0B28F5]">02 · Approach</p>
+              <h2 className="font-editorial font-bold text-3xl sm:text-4xl uppercase tracking-[-0.01em]">
                 Strategy
               </h2>
-              <p className="text-base text-[#3F4C63] leading-relaxed">{study.strategy}</p>
+              <p className="text-base text-[#353D52] leading-relaxed">{study.strategy}</p>
             </Reveal>
 
             <Reveal className="space-y-4">
-              <p className="text-xs font-medium tracking-[0.06em] text-[#2F5BFF]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0B28F5]">
                 03 · Implementation
               </p>
-              <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.02em]">
+              <h2 className="font-editorial font-bold text-3xl sm:text-4xl uppercase tracking-[-0.01em]">
                 Execution Scope
               </h2>
               <ul className="space-y-3">
                 {study.execution.map((step) => (
                   <li
                     key={step}
-                    className="flex items-start gap-3 text-base text-[#2D384D] leading-relaxed"
+                    className="flex items-start gap-3 text-base text-[#1C2438] leading-relaxed"
                   >
                     <Check
-                      className="w-4 h-4 text-[#2F5BFF] shrink-0 mt-1.5"
+                      className="w-4 h-4 text-[#0B28F5] shrink-0 mt-1.5"
                       aria-hidden="true"
                     />
                     <span>{step}</span>
@@ -215,26 +230,26 @@ function CaseStudyDetail({
             </Reveal>
 
             <Reveal className="space-y-3">
-              <p className="text-xs font-medium tracking-[0.06em] text-[#2F5BFF]">04 · Outcome</p>
-              <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.02em]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0B28F5]">04 · Outcome</p>
+              <h2 className="font-editorial font-bold text-3xl sm:text-4xl uppercase tracking-[-0.01em]">
                 Results Summary
               </h2>
-              <p className="text-base text-[#3F4C63] leading-relaxed">{study.resultsSummary}</p>
+              <p className="text-base text-[#353D52] leading-relaxed">{study.resultsSummary}</p>
             </Reveal>
 
             {study.gscImage && (
               <Reveal className="space-y-4">
-                <h3 className="font-display font-semibold text-lg text-[#0E1320]">
+                <h3 className="font-editorial font-bold text-2xl uppercase text-[#040A1C]">
                   Google Search Console Reference Screenshot
                 </h3>
-                <div className="rounded-2xl overflow-hidden border border-[#DCE2EE] bg-white p-2 shadow-[0_18px_40px_-28px_rgba(14,19,32,0.2)]">
+                <div className="rounded-none overflow-hidden border border-[#CFCAC0] bg-white p-2">
                   <img
                     src={study.gscImage}
                     alt={`${study.client} Google Search Console comparison screenshot`}
                     loading="lazy"
                     decoding="async"
                     referrerPolicy="no-referrer"
-                    className="w-full h-auto rounded-xl object-contain"
+                    className="w-full h-auto rounded-none object-contain"
                   />
                 </div>
               </Reveal>
@@ -243,66 +258,66 @@ function CaseStudyDetail({
 
           {/* Sidebar Metadata */}
           <aside className="lg:col-span-4 space-y-6">
-            <div className="rounded-2xl border border-[#E1E6F0] bg-white p-6 space-y-5">
+            <div className="rounded-none border border-[#CFCAC0] bg-white p-6 space-y-5">
               {study.logoImage && (
                 <div className="h-12 w-full max-w-[180px] flex items-center">
                   <img
                     src={study.logoImage}
                     alt={`${study.client} logo`}
                     referrerPolicy="no-referrer"
-                    className="max-h-12 max-w-full object-contain object-left rounded-md"
+                    className="max-h-12 max-w-full object-contain object-left rounded-none"
                   />
                 </div>
               )}
 
               <div className="space-y-4 text-sm">
                 <div>
-                  <p className="text-xs text-[#64728A] mb-0.5">Client / Project</p>
-                  <p className="font-medium text-[#0E1320]">{study.client}</p>
+                  <p className="text-[11px] uppercase tracking-[0.12em] text-[#545D72] mb-0.5">Client / Project</p>
+                  <p className="font-semibold text-[#040A1C]">{study.client}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#64728A] mb-0.5">Engagement Type</p>
-                  <p className="font-medium text-[#0E1320]">{study.type}</p>
+                  <p className="text-[11px] uppercase tracking-[0.12em] text-[#545D72] mb-0.5">Engagement Type</p>
+                  <p className="font-semibold text-[#040A1C]">{study.type}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#64728A] mb-0.5">Industry</p>
-                  <p className="font-medium text-[#0E1320]">{study.industry}</p>
+                  <p className="text-[11px] uppercase tracking-[0.12em] text-[#545D72] mb-0.5">Industry</p>
+                  <p className="font-semibold text-[#040A1C]">{study.industry}</p>
                 </div>
                 {study.domain && (
                   <div>
-                    <p className="text-xs text-[#64728A] mb-0.5">Website</p>
+                    <p className="text-[11px] uppercase tracking-[0.12em] text-[#545D72] mb-0.5">Website</p>
                     {study.externalUrl ? (
                       <a
                         href={study.externalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-xs text-[#2F5BFF] hover:underline underline-offset-4"
+                        className="inline-flex items-center gap-1 font-mono text-xs text-[#0B28F5] hover:underline underline-offset-4"
                       >
                         {study.domain}
                         <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </a>
                     ) : (
-                      <p className="font-mono text-xs text-[#2F5BFF]">{study.domain}</p>
+                      <p className="font-mono text-xs text-[#0B28F5]">{study.domain}</p>
                     )}
                   </div>
                 )}
               </div>
 
-              <div className="pt-4 border-t border-[#E6EAF2]">
-                <p className="text-xs text-[#64728A] mb-2">Tools Used</p>
-                <p className="text-sm text-[#2D384D] leading-relaxed">
+              <div className="pt-4 border-t border-[#DFDAD0]">
+                <p className="text-[11px] uppercase tracking-[0.12em] text-[#545D72] mb-2">Tools Used</p>
+                <p className="text-sm text-[#1C2438] leading-relaxed">
                   {study.tools.join(" · ")}
                 </p>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#E1E6F0] bg-white p-6 space-y-3">
-              <p className="font-display font-semibold text-sm text-[#0E1320]">
+            <div className="rounded-none border border-[#CFCAC0] bg-white p-6 space-y-3">
+              <p className="font-editorial font-bold text-lg uppercase text-[#040A1C]">
                 Scope &amp; Transparency Note
               </p>
-              <p className="text-sm text-[#4D5A72] leading-relaxed">{study.teamScopeNote}</p>
+              <p className="text-sm text-[#353D52] leading-relaxed">{study.teamScopeNote}</p>
               {study.missingDataNote && (
-                <p className="text-xs text-[#64728A] leading-relaxed pt-2 border-t border-[#EEF1F7]">
+                <p className="text-xs text-[#545D72] leading-relaxed pt-2 border-t border-[#DFDAD0]">
                   {study.missingDataNote}
                 </p>
               )}
@@ -314,13 +329,15 @@ function CaseStudyDetail({
                 e.preventDefault();
                 onNavigate(`/case-studies/${nextStudy.slug}`);
               }}
-              className="block rounded-2xl border border-[#DCE2EE] bg-[#0B1020] text-[#F5F7FF] p-6 hover:border-[#2F5BFF]/60 transition-colors group"
+              className="block rounded-none border border-[#030818] bg-[#030818] hover:bg-[#0B28F5] hover:border-[#0B28F5] text-white p-6 transition-colors group"
             >
-              <p className="text-xs text-[#8CA8FF] mb-1.5">Next Case Study</p>
-              <p className="font-display font-semibold text-base text-white group-hover:text-[#B8CBFF] transition-colors">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8CA8FF] group-hover:text-white/90 mb-1.5">
+                Next Case Study
+              </p>
+              <p className="font-editorial font-bold text-2xl uppercase text-white">
                 {nextStudy.client}
               </p>
-              <span className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#9BA8C4] group-hover:text-white">
+              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#C6D5FF] group-hover:text-white">
                 Read overview
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </span>
@@ -361,28 +378,36 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
   }
 
   return (
-    <div className="bg-[#05070D]">
-      {/* Dark Header */}
-      <section className="relative bg-[#05070D] text-[#F5F7FF] pt-28 pb-16 sm:pt-36 sm:pb-22 border-b border-white/[0.06] overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_76%_50%,rgba(47,91,255,0.2),rgba(108,78,255,0.08)_55%,transparent_80%)] pointer-events-none"
-        />
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+    <div className="bg-[#F7F5F0]">
+      {/* Alabaster Header */}
+      <section className="relative bg-[#F7F5F0] text-[#040A1C] pt-28 pb-16 sm:pt-36 sm:pb-24 border-b border-[#CFCAC0] overflow-hidden">
+        <EditorialHeroBackdrop watermark="RESULTS" indexLabel="02 / CASE STUDIES" />
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-5 space-y-5">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-5 space-y-5"
+            >
               <Breadcrumbs
-                tone="dark"
+                tone="light"
                 onNavigate={onNavigate}
                 items={[{ label: "Home", href: "/" }, { label: "Case Studies" }]}
               />
-              <p className="text-xs sm:text-sm font-medium text-[#8CA8FF] pt-1">Case Studies</p>
-              <h1 className="font-display font-bold text-[2.1rem] sm:text-5xl tracking-[-0.025em] leading-[1.08] text-white">
+              <div className="flex items-center gap-3 pt-1">
+                <span aria-hidden="true" className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]" />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0B28F5]">
+                  Case Studies
+                </span>
+                <span aria-hidden="true" className="h-px w-10 bg-[#0B28F5]/45" />
+              </div>
+              <h1 className="font-editorial font-bold uppercase text-5xl sm:text-6xl leading-[0.94] text-[#040A1C]">
                 {heroLine1}
                 <br />
                 {heroLine2}
               </h1>
-              <p className="font-sans text-[15px] sm:text-base text-[#B5C1DA] leading-[1.6] max-w-md">
+              <p className="font-sans text-[15px] sm:text-base text-[#2F3748] leading-[1.6] max-w-md">
                 {pageContent.heroSubtitle ||
                   "Projects, strategies and real execution behind measurable digital progress."}
               </p>
@@ -395,13 +420,13 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
                       .getElementById("case-studies-list")
                       ?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-sans font-semibold text-sm transition-colors"
+                  className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-none bg-[#0B28F5] hover:bg-[#081EC9] text-white font-sans font-semibold text-sm transition-all shadow-[5px_5px_0_#040A1C] hover:shadow-[2px_2px_0_#040A1C] hover:translate-x-[3px] hover:translate-y-[3px]"
                 >
                   View All Case Studies
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                 </a>
               </div>
-            </div>
+            </motion.div>
 
             <div className="lg:col-span-7">
               <CaseStudiesBannerVisual onNavigate={onNavigate} />
@@ -410,20 +435,20 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
         </div>
       </section>
 
-      {/* Case Studies Listing (Light) */}
+      {/* Case Studies Listing */}
       <section
         id="case-studies-list"
-        className="scroll-mt-20 bg-[#F6F8FC] text-[#0E1320] py-20 sm:py-28 border-b border-[#E1E6F0]"
+        className="scroll-mt-20 bg-[#F7F5F0] text-[#040A1C] py-20 sm:py-24 border-b border-[#D5D0C6]"
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 space-y-10">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 space-y-8">
           {caseStudies.map((study, idx) => (
             <Reveal
               key={study.slug}
               delay={idx * 0.06}
-              className="rounded-3xl border border-[#DCE2EE] bg-white overflow-hidden shadow-[0_20px_50px_-34px_rgba(14,19,32,0.22)]"
+              className="group rounded-none border-[1.5px] border-[#040A1C] bg-white overflow-hidden transition-all shadow-[5px_5px_0_rgba(4,10,28,0.08)] hover:shadow-[7px_7px_0_#0B28F5]"
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-                <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[#E6EAF2] bg-[#F4F6FA]">
+              <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                <div className="lg:col-span-5 border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#040A1C] bg-[#EFECE5] flex items-center">
                   <ProjectFrame
                     src={study.heroImage}
                     alt={study.title}
@@ -432,33 +457,37 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
                 </div>
                 <div className="lg:col-span-7 p-6 sm:p-9 flex flex-col justify-between gap-6">
                   <div className="space-y-4">
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium">
-                      <span className="text-[#2F5BFF]">
-                        {study.isIllustrative ? "Illustrative Framework" : "Documented Project"}
-                      </span>
-                      <span aria-hidden="true" className="text-[#CBD3E1]">
-                        ·
-                      </span>
-                      <span className="text-[#5A6780]">{study.industry}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium">
+                        <span className="inline-block bg-[#0B28F5] text-white px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.16em]">
+                          {study.isIllustrative ? "Framework" : "Case Study"}
+                        </span>
+                        <span className="text-[#545D72] font-mono text-[11px] uppercase tracking-[0.1em]">
+                          {study.industry}
+                        </span>
+                      </div>
+                      <ArrowUpRight className="w-6 h-6 text-[#040A1C] group-hover:text-[#0B28F5] shrink-0 transition-colors" aria-hidden="true" />
                     </div>
 
-                    <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.02em] text-[#0E1320]">
+                    <h2 className="font-editorial font-bold uppercase text-3xl sm:text-4xl leading-[0.98] text-[#040A1C]">
                       {study.title}
                     </h2>
 
-                    <p className="text-sm sm:text-base text-[#4D5A72] leading-relaxed">
+                    <p className="text-sm sm:text-base text-[#2F3748] leading-relaxed">
                       {study.summary}
                     </p>
 
                     {study.metrics && (
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-3 border-t border-[#E6EAF2]">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-[#CFCAC0]">
                         {study.metrics.map((m) => (
                           <div key={m.label}>
-                            <p className="text-[11px] text-[#64728A]">{m.label}</p>
-                            <p className="font-display font-bold text-lg text-[#0E1320] tabular-nums mt-0.5">
+                            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#545D72]">
+                              {m.label}
+                            </p>
+                            <p className="font-editorial font-bold text-2xl sm:text-3xl text-[#0B28F5] tabular-nums mt-0.5">
                               {m.current}
                             </p>
-                            <p className="text-[11px] text-[#64728A] tabular-nums">
+                            <p className="text-[11px] text-[#545D72] tabular-nums">
                               from {m.previous}
                             </p>
                           </div>
@@ -468,7 +497,7 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                    <span className="text-xs text-[#64728A]">
+                    <span className="text-xs text-[#545D72]">
                       {study.tools.slice(0, 4).join(" · ")}
                     </span>
                     <a
@@ -477,10 +506,10 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
                         e.preventDefault();
                         onNavigate(`/case-studies/${study.slug}`);
                       }}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0E1320] hover:bg-[#2F5BFF] text-white font-display font-semibold text-sm transition-colors"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-none bg-[#040A1C] hover:bg-[#0B28F5] text-white font-sans font-semibold text-sm transition-colors"
                     >
                       View Case Study
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                     </a>
                   </div>
                 </div>

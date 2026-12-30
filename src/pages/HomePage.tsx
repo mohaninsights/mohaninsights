@@ -1,17 +1,10 @@
 import { useEffect, useState } from "react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { collection, getDocs, limit, query, where } from "firebase/firestore/lite";
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
-  Code2,
-  FilePenLine,
-  Globe2,
-  Laptop,
-  MessagesSquare,
-  Search,
-  Sparkles,
-  Target,
 } from "lucide-react";
 import {
   AGENCY_MEDIA,
@@ -19,50 +12,14 @@ import {
   CASE_STUDIES,
   FOUNDER,
   PROCESS_STEPS,
-  SERVICES,
   WHY_PILLARS,
 } from "../data/agencyData";
 import { publicDb } from "../lib/firebase";
 import { usePageSeo } from "../lib/seo";
 import { usePageContent, usePublicCms } from "../lib/publicCms";
 import type { BlogPost } from "../admin/types";
-import { ProjectFrame, Reveal } from "../components/agency/AgencyUI";
-import {
-  GlassMiniBarsVisual,
-  GlassSearchLensVisual,
-  HomeGrowthVisual,
-} from "../components/agency/BannerVisuals";
+import { Reveal } from "../components/agency/AgencyUI";
 import CtaSection from "../components/agency/CtaSection";
-
-const INTRO_PILLARS = [
-  {
-    title: "Search First",
-    desc: "Decisions grounded in real buyer queries.",
-    icon: Search,
-    href: "/services#seo",
-  },
-  {
-    title: "Clear Scope",
-    desc: "SEO fixes separated clearly from dev tasks.",
-    icon: Target,
-    href: "/services#technical-seo",
-  },
-  {
-    title: "Global Reach",
-    desc: "Remote delivery across India, UK, UAE & USA.",
-    icon: Globe2,
-    href: "/services#international-seo",
-  },
-];
-
-const SERVICE_ICON_MAP: Record<string, typeof Search> = {
-  seo: Search,
-  "technical-seo": Code2,
-  "international-seo": Globe2,
-  "content-marketing": FilePenLine,
-  "social-media-marketing": MessagesSquare,
-  "web-design-development": Laptop,
-};
 
 interface HomePageProps {
   onNavigate: (href: string) => void;
@@ -72,9 +29,16 @@ export default function HomePage({ onNavigate }: HomePageProps) {
   const [insights, setInsights] = useState<BlogPost[]>([]);
   const [insightsLoaded, setInsightsLoaded] = useState(false);
   const { services: liveServices } = usePublicCms();
+  const [openServiceId, setOpenServiceId] = useState<string>(liveServices[0]?.id ?? "seo");
   const homeContent = usePageContent("home");
-  const heroLine1 = homeContent.heroLines[0] || "Grow Your Brand.";
-  const heroLine2 = homeContent.heroLines[1] || "Own Your Digital Future.";
+
+  const acharyaStudy = CASE_STUDIES.find((c) => c.slug === "acharya-ganesh") ?? CASE_STUDIES[0];
+  const hanishStudy = CASE_STUDIES.find((c) => c.slug === "hanish-bagga") ?? CASE_STUDIES[1];
+  const thinkbizStudy = CASE_STUDIES.find((c) => c.slug === "thinkbiz-hightech");
+
+  const acharyaClicks = acharyaStudy?.metrics?.[0]?.current ?? "180K";
+  const acharyaImpressions = acharyaStudy?.metrics?.[1]?.current ?? "11.2M";
+  const hanishClicks = hanishStudy?.metrics?.[0]?.current ?? "1.67K";
 
   usePageSeo({
     title:
@@ -130,74 +94,104 @@ export default function HomePage({ onNavigate }: HomePageProps) {
   }, []);
 
   return (
-    <>
-      {/* 1. HERO — DARK */}
-      <section className="relative bg-[#05070D] text-[#F5F7FF] pt-32 pb-20 sm:pt-36 sm:pb-24 lg:pt-40 lg:pb-28 overflow-hidden">
+    <div className="bg-[#F7F5F0] text-[#040A1C]">
+      {/* 1. EDITORIAL HERO — WARM ALABASTER + COBALT PRISM */}
+      <section className="relative bg-[#F7F5F0] pt-[72px] overflow-hidden border-b border-[#CFCAC0]">
+        {/* Atmospheric architectural backdrop */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_65%_55%_at_74%_42%,rgba(47,91,255,0.18),rgba(108,78,255,0.08)_48%,transparent_78%)] pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -top-40 -left-32 w-[480px] h-[480px] rounded-full bg-[#2F5BFF]/[0.07] blur-3xl pointer-events-none"
-        />
+          className="pointer-events-none select-none absolute inset-0 overflow-hidden"
+        >
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse 68% 82% at 78% 48%, rgba(11,40,245,0.10) 0%, rgba(11,40,245,0.03) 42%, transparent 72%), linear-gradient(180deg, #FBF9F5 0%, #F7F5F0 70%, #EFECE5 100%)",
+            }}
+          />
+          <div
+            className="absolute inset-0 opacity-[0.42]"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, rgba(4,10,28,0.048) 1px, transparent 1px), linear-gradient(to bottom, rgba(4,10,28,0.048) 1px, transparent 1px)",
+              backgroundSize: "64px 64px",
+              maskImage:
+                "radial-gradient(ellipse 90% 88% at 60% 45%, #000 35%, transparent 94%)",
+              WebkitMaskImage:
+                "radial-gradient(ellipse 90% 88% at 60% 45%, #000 35%, transparent 94%)",
+            }}
+          />
+          {/* Subtle oversized watermark behind bottom-left */}
+          <div className="hidden lg:block absolute -bottom-10 left-4 font-editorial font-bold uppercase leading-none text-[clamp(7.5rem,14vw,13rem)] tracking-[-0.02em] text-[#040A1C]/[0.035] whitespace-nowrap">
+            GROWTH
+          </div>
+          {/* Diagonal cobalt hairline slash */}
+          <div className="hidden lg:block absolute -top-10 left-[49%] w-px h-[130%] bg-[#0B28F5]/20 -skew-x-[18deg]" />
+          {/* Top-right architectural index */}
+          <div className="hidden lg:flex items-center gap-3 absolute top-24 right-8 z-20 font-mono text-[11px] tracking-[0.2em] uppercase text-[#040A1C]/55">
+            <span className="h-px w-8 bg-[#0B28F5]" />
+            <span>00 / MohanInsights</span>
+          </div>
+        </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center min-h-[560px] lg:min-h-[630px] py-12 lg:py-14">
+            {/* Left Copy Column */}
+            <div className="lg:col-span-6 space-y-6 relative z-10">
+              <motion.div
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                className="text-xs sm:text-sm font-medium tracking-[0.04em] text-[#8CA8FF]"
+                className="flex items-center gap-3"
               >
-                Digital Growth Agency
-              </motion.p>
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-2.5 h-4 bg-[#0B28F5] -skew-x-[16deg]"
+                />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0B28F5]">
+                  Digital Growth Agency · Delhi
+                </span>
+                <span aria-hidden="true" className="hidden sm:block h-px w-10 bg-[#040A1C]/25" />
+              </motion.div>
 
               <motion.h1
-                initial={{ opacity: 0, y: 18 }}
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-                className="font-display font-bold text-[clamp(2.25rem,4.7vw,4.1rem)] leading-[1.07] tracking-[-0.025em] text-white"
+                transition={{ duration: 0.55, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
+                className="font-editorial font-bold uppercase text-[clamp(3.35rem,6.6vw,5.6rem)] leading-[0.93] tracking-[-0.015em] text-[#040A1C]"
               >
-                {heroLine1}
+                Make Your
                 <br />
-                {(() => {
-                  const words = heroLine2.split(" ");
-                  if (words.length <= 1) {
-                    return (
-                      <span className="bg-gradient-to-r from-[#8BA6FF] to-[#B494FF] bg-clip-text text-transparent">
-                        {heroLine2}
-                      </span>
-                    );
-                  }
-                  const lastWord = words.pop();
-                  return (
-                    <>
-                      {words.join(" ")}{" "}
-                      <span className="bg-gradient-to-r from-[#8BA6FF] to-[#B494FF] bg-clip-text text-transparent">
-                        {lastWord}
-                      </span>
-                    </>
-                  );
-                })()}
+                Brand Impossible
+                <br />
+                <span className="relative inline-block">
+                  To Ignore.
+                  <motion.span
+                    aria-hidden="true"
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 0.7, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    style={{ transformOrigin: "left" }}
+                    className="absolute left-0 right-0 -bottom-1 h-[5px] sm:h-[6px] bg-[#0B28F5]"
+                  />
+                </span>
               </motion.h1>
 
               <motion.p
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                className="font-sans text-[15px] sm:text-lg text-[#C1CBE0] leading-[1.6] max-w-md"
+                transition={{ duration: 0.5, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+                className="text-[15.5px] sm:text-[17px] text-[#2F3748] leading-[1.6] max-w-md pt-1"
               >
                 {homeContent.heroSubtitle ||
-                  "Strategic SEO, content marketing and modern web solutions for growing businesses."}
+                  "SEO, content and digital experiences that create visibility, drive real growth and build lasting brand value."}
               </motion.p>
 
               <motion.div
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                className="pt-3 flex flex-wrap items-center gap-3.5"
+                transition={{ duration: 0.45, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                className="pt-2 flex flex-wrap items-center gap-4"
               >
                 <a
                   href="/services"
@@ -205,426 +199,578 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                     e.preventDefault();
                     onNavigate("/services");
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-sans font-semibold text-sm sm:text-[15px] transition-colors whitespace-nowrap"
+                  className="group inline-flex items-center gap-3 px-7 py-3.5 rounded-none bg-[#0B28F5] hover:bg-[#081EC9] text-white font-sans font-semibold text-sm transition-all shadow-[5px_5px_0_#040A1C] hover:shadow-[2px_2px_0_#040A1C] hover:translate-x-[3px] hover:translate-y-[3px] whitespace-nowrap"
                 >
                   Explore Services
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                 </a>
+                <a
+                  href="/work"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate("/work");
+                  }}
+                  className="group inline-flex items-center gap-3 px-7 py-3.5 rounded-none border border-[#040A1C] bg-[#F7F5F0]/80 hover:bg-[#040A1C] hover:text-white text-[#040A1C] font-sans font-semibold text-sm transition-colors whitespace-nowrap"
+                >
+                  View Our Work
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                </a>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.5, delay: 0.32 }}
+                className="pt-4 border-t border-[#CFCAC0] max-w-md flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#545D72]"
+              >
+                <span>SEO · Content · Web</span>
+                <span>India · UK · UAE · USA</span>
+              </motion.div>
+            </div>
+
+            {/* Right Cobalt Prism + Magnifier Visual with Architectural Plate */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-6 relative lg:-mr-4 xl:-mr-8"
+            >
+              {/* Crisp cobalt architectural offset backplate */}
+              <div
+                aria-hidden="true"
+                className="hidden sm:block absolute -bottom-3 -right-3 w-[82%] h-[78%] border border-[#0B28F5] bg-[#0B28F5]/[0.08]"
+              />
+              {/* Obsidian hairline top-left corner bracket */}
+              <span
+                aria-hidden="true"
+                className="hidden sm:block absolute -top-2.5 -left-2.5 w-8 h-8 border-t-2 border-l-2 border-[#040A1C] z-20"
+              />
+
+              <div className="group relative aspect-[16/10] lg:aspect-[5/4] w-full overflow-hidden bg-[#EFECE5] border border-[#CFCAC0] shadow-[0_24px_60px_-28px_rgba(4,10,28,0.28)]">
+                <motion.img
+                  src={AGENCY_MEDIA.prismHero}
+                  alt="Cobalt glass growth prisms viewed through a brushed silver magnifying glass"
+                  referrerPolicy="no-referrer"
+                  whileHover={{ scale: 1.035 }}
+                  transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                  className="w-full h-full object-cover object-center select-none"
+                />
+                {/* Soft alabaster edge blend for editorial integration */}
+                <div
+                  aria-hidden="true"
+                  className="hidden lg:block absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-[#F7F5F0]/80 to-transparent pointer-events-none"
+                />
+                {/* Diagonal cobalt glass sheen */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-tr from-[#0B28F5]/[0.08] via-transparent to-white/15 pointer-events-none"
+                />
+                {/* Crisp architectural caption plate anchored bottom-left */}
+                <div className="absolute bottom-0 left-0 bg-[#030818] text-white px-4 py-2.5 flex items-center gap-3 border-t border-r border-white/15">
+                  <span className="w-2 h-2 bg-[#0B28F5] shrink-0" aria-hidden="true" />
+                  <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#DCE4FF]">
+                    Search Visibility · Architecture
+                  </span>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. MIDNIGHT PROOF STRIP (VERIFIED GSC SNAPSHOT) */}
+      <section className="relative bg-[#030818] text-white overflow-hidden">
+        {/* Slanted electric cobalt bar on far left matching mockup */}
+        <span
+          aria-hidden="true"
+          className="hidden sm:block absolute left-0 top-0 bottom-0 w-8 bg-[#0B28F5] -skew-x-[16deg] -translate-x-3"
+        />
+
+        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-14 py-7 sm:py-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 items-center lg:divide-x lg:divide-white/25">
+            <a
+              href="/case-studies/acharya-ganesh"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate("/case-studies/acharya-ganesh");
+              }}
+              className="lg:pr-8 group block"
+            >
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#B8C4DE]">
+                Case Study
+              </p>
+              <p className="font-sans font-bold text-lg sm:text-xl text-white group-hover:text-[#7E98FF] transition-colors mt-1">
+                Acharya Ganesh
+              </p>
+            </a>
+
+            <div className="lg:px-10">
+              <p className="font-editorial font-bold text-3xl sm:text-[2.6rem] leading-none text-white tabular-nums">
+                {acharyaClicks}
+              </p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#B8C4DE] mt-1.5">
+                Clicks
+              </p>
+            </div>
+
+            <div className="lg:px-10">
+              <p className="font-editorial font-bold text-3xl sm:text-[2.6rem] leading-none text-white tabular-nums">
+                {acharyaImpressions}
+              </p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#B8C4DE] mt-1.5">
+                Impressions
+              </p>
+            </div>
+
+            <div className="lg:pl-10">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#B8C4DE]">
+                Markets Served
+              </p>
+              <p className="font-sans font-bold text-sm sm:text-[17px] text-white mt-1.5">
+                India · UK · UAE · USA
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. DIAGONAL COBALT MANIFESTO SPLIT (THEME 2 SIGNATURE) */}
+      <section className="relative bg-[#F7F5F0] border-b-[1.5px] border-[#040A1C] overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[380px] lg:min-h-[460px]">
+          {/* Left Electric Cobalt Diagonal Statement */}
+          <div className="relative lg:col-span-6 bg-[#0B28F5] text-white flex items-center px-6 sm:px-10 lg:px-14 py-14 sm:py-16 lg:pr-20 overflow-hidden">
+            {/* Clean diagonal cut on desktop right edge */}
+            <div
+              aria-hidden="true"
+              className="hidden lg:block absolute top-0 bottom-0 -right-14 w-28 bg-[#F7F5F0] -skew-x-[14deg]"
+            />
+            <Reveal className="relative z-10 space-y-4">
+              <div className="flex items-center gap-3">
+                <span className="inline-block w-8 h-[2px] bg-white/70" aria-hidden="true" />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-white/85">
+                  Our Philosophy
+                </span>
+              </div>
+              <h2 className="font-editorial font-bold uppercase text-[clamp(3.1rem,6vw,5.2rem)] leading-[0.92] tracking-[-0.015em] text-white">
+                Visibility Is
+                <br />
+                Not An
+                <br />
+                Accident.
+              </h2>
+            </Reveal>
+          </div>
+
+          {/* Right Alabaster Copy + Giant Architectural Up-Right Arrow */}
+          <div className="relative lg:col-span-6 bg-[#F7F5F0] flex items-center px-6 sm:px-10 lg:px-14 py-14 sm:py-16 overflow-hidden">
+            {/* Giant sharp Swiss arrow rising diagonally on right */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 280 280"
+              fill="none"
+              className="pointer-events-none select-none hidden sm:block absolute -right-6 -bottom-10 w-[230px] sm:w-[270px] lg:w-[320px] h-auto text-[#040A1C]"
+            >
+              <path
+                d="M18 272L224 66"
+                stroke="currentColor"
+                strokeWidth="44"
+                strokeLinecap="square"
+              />
+              <path
+                d="M98 52H238V192"
+                stroke="currentColor"
+                strokeWidth="44"
+                strokeLinecap="square"
+                strokeLinejoin="miter"
+              />
+            </svg>
+
+            <Reveal delay={0.08} className="relative z-10 max-w-sm space-y-6">
+              <p className="font-sans font-semibold text-lg sm:text-[21px] leading-[1.4] text-[#040A1C]">
+                A digital growth agency that helps brands get discovered, build authority and grow online through SEO, content and web solutions.
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
                 <a
                   href="/contact"
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate("/contact");
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/20 hover:border-white/40 hover:bg-white/[0.06] text-white font-sans font-semibold text-sm sm:text-[15px] transition-colors whitespace-nowrap"
+                  className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-none bg-[#0B28F5] hover:bg-[#040A1C] text-white font-sans font-semibold text-sm transition-all shadow-[5px_5px_0_#040A1C] hover:shadow-[2px_2px_0_#0B28F5] hover:translate-x-[3px] hover:translate-y-[3px]"
                 >
-                  Let&apos;s Talk
+                  Get in Touch
+                  <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
                 </a>
-              </motion.div>
-            </div>
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-5"
-            >
-              <HomeGrowthVisual />
-            </motion.div>
+              </div>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* 2. AGENCY INTRODUCTION — LUMINOUS GLASS LIGHT */}
-      <section className="relative bg-gradient-to-br from-[#F2F5FF] via-[#F7F8FF] to-[#E6ECFF] text-[#0E1320] py-16 sm:py-22 border-b border-[#DCE3F8] overflow-hidden">
-        {/* Soft corner translucent spheres matching mockup */}
-        <div
-          aria-hidden="true"
-          className="hidden sm:block absolute -top-24 -right-20 w-72 h-72 rounded-full bg-gradient-to-br from-[#9DAEFF]/45 via-[#8B6EFF]/32 to-transparent blur-[2px] border border-white/50 pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-24 -left-16 w-56 h-56 rounded-full bg-gradient-to-tr from-[#8A6DFF]/38 via-[#5D82FF]/28 to-transparent border border-white/40 pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_18%_65%,rgba(116,138,255,0.16),transparent_72%)] pointer-events-none"
-        />
-
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            {/* Left Column: Badge + Heading + Glass Magnifying Lens */}
-            <div className="lg:col-span-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-4">
-                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E6ECFF] border border-[#CFD9FF] text-xs font-semibold text-[#2B4EFF]">
-                    <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                    About MohanInsights
-                  </span>
-                  <h2 className="font-display font-bold text-[1.9rem] sm:text-4xl lg:text-[2.6rem] tracking-[-0.025em] leading-[1.08] text-[#0B1020]">
-                    Practical growth built on search{" "}
-                    <span className="bg-gradient-to-r from-[#2F5BFF] to-[#6C4EFF] bg-clip-text text-transparent">
-                      clarity.
-                    </span>
-                  </h2>
-                  {/* Mobile-only description sits beside lens just like reference mockup */}
-                  <p className="lg:hidden text-[13.5px] sm:text-sm text-[#39455D] leading-[1.6] max-w-xs">
-                    Based in Delhi, India, we help growing brands and international teams improve organic visibility through honest audits, focused SEO, and clean web execution.
-                  </p>
-                </div>
-
-                {/* Mobile compact glass magnifying lens */}
-                <div className="lg:hidden shrink-0 -mr-3 mt-1">
-                  <GlassSearchLensVisual compact />
-                </div>
-              </div>
-
-              {/* Desktop glass magnifying lens beneath heading */}
-              <div className="hidden lg:block mt-5 ml-4">
-                <GlassSearchLensVisual />
-              </div>
-            </div>
-
-            {/* Right Column: Lead copy (desktop) + 3 Glass Cards */}
-            <div className="lg:col-span-7 space-y-6 lg:pt-2">
-              <p className="hidden lg:block text-[17px] text-[#2B354B] leading-[1.62] max-w-xl">
-                Based in Delhi, India, we help growing brands and international teams improve organic visibility through honest audits, focused SEO, and clean web execution.
-              </p>
-
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
-                {INTRO_PILLARS.map((pillar) => {
-                  const Icon = pillar.icon;
-                  return (
-                    <a
-                      key={pillar.title}
-                      href={pillar.href}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate(pillar.href);
-                      }}
-                      className="group relative overflow-hidden rounded-2xl bg-white/92 backdrop-blur-sm border border-[#DDE4FA] hover:border-[#5D7BFF]/60 p-3.5 lg:p-5 shadow-[0_14px_34px_-20px_rgba(47,91,255,0.25)] hover:shadow-[0_18px_40px_-18px_rgba(47,91,255,0.34)] transition-all duration-200 flex lg:flex-col items-center lg:items-start gap-3.5 lg:gap-4"
-                    >
-                      {/* Soft corner lavender highlight */}
-                      <span
-                        aria-hidden="true"
-                        className="absolute -bottom-8 -right-8 w-24 h-24 rounded-full bg-gradient-to-tl from-[#C9D5FF]/55 to-transparent pointer-events-none"
-                      />
-
-                      <div className="relative w-11 h-11 lg:w-12 lg:h-12 rounded-xl bg-[#E7EDFF] border border-[#D6E0FF] text-[#2B4EFF] flex items-center justify-center shrink-0">
-                        <Icon className="w-5 h-5" aria-hidden="true" />
-                      </div>
-
-                      <div className="relative flex-1 min-w-0 lg:w-full flex items-center lg:items-end justify-between gap-2">
-                        <div className="space-y-0.5 lg:space-y-1.5 min-w-0">
-                          <p className="font-display font-bold text-[15px] text-[#0B1020] group-hover:text-[#2F5BFF] transition-colors">
-                            {pillar.title}
-                          </p>
-                          <p className="text-[12.5px] lg:text-[13px] text-[#4C5973] leading-snug lg:leading-relaxed">
-                            {pillar.desc}
-                          </p>
-                        </div>
-
-                        <span className="shrink-0 w-8 h-8 rounded-full bg-[#EDF1FF] group-hover:bg-[#2F5BFF] text-[#2F5BFF] group-hover:text-white flex items-center justify-center transition-colors">
-                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
-                        </span>
-                      </div>
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 3. SERVICES — LUMINOUS PURPLE-BLUE GLASS SHOWCASE */}
-      <section className="relative bg-gradient-to-br from-[#F7F8FF] via-[#F3F5FF] to-[#E5EBFF] text-[#0E1320] py-16 sm:py-24 border-b border-[#DCE3F8] overflow-hidden">
-        {/* Soft corner translucent spheres */}
-        <div
-          aria-hidden="true"
-          className="hidden sm:block absolute -top-28 -right-20 w-80 h-80 rounded-full bg-gradient-to-br from-[#89A0FF]/40 via-[#7A5EFF]/30 to-transparent border border-white/50 pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-24 -left-20 w-64 h-64 rounded-full bg-gradient-to-tr from-[#7A5EFF]/32 via-[#4F74FF]/24 to-transparent border border-white/40 pointer-events-none"
-        />
-        {/* Subtle dot-matrix texture top-left */}
-        <div
-          aria-hidden="true"
-          className="hidden lg:block absolute top-8 left-8 w-28 h-20 opacity-45 bg-[radial-gradient(#99AEFF_1.5px,transparent_1.5px)] [background-size:14px_14px] pointer-events-none"
-        />
-
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
-          {/* Header Row */}
-          <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="flex items-start justify-between gap-3 w-full sm:w-auto">
-              <div className="space-y-3.5 max-w-2xl">
-                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E6ECFF] border border-[#CFD9FF] text-xs font-semibold text-[#2B4EFF]">
-                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                  Capabilities designed for
+      {/* 4. SERVICES — SWISS CHECKERBOARD COBALT MATRIX + INTERACTIVE PREVIEW */}
+      <section className="bg-[#F7F5F0] border-b-[1.5px] border-[#040A1C]">
+        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12">
+          {/* Left Bold Statement Column */}
+          <Reveal className="lg:col-span-4 px-6 sm:px-10 py-14 sm:py-20 lg:border-r-[1.5px] border-b-[1.5px] lg:border-b-0 border-[#040A1C] flex flex-col justify-between gap-8 bg-[#F7F5F0]">
+            <div className="space-y-5">
+              <div className="flex items-center gap-3">
+                <span aria-hidden="true" className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]" />
+                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#040A1C]">
+                  Services
                 </span>
-                <h2 className="font-display font-bold text-[1.95rem] sm:text-4xl lg:text-[2.85rem] tracking-[-0.025em] leading-[1.08] text-[#0B1020]">
-                  Digital Solutions.
-                  <br />
-                  Built Around{" "}
-                  <span className="bg-gradient-to-r from-[#2F5BFF] to-[#7448FF] bg-clip-text text-transparent">
-                    Your Growth.
-                  </span>
-                </h2>
               </div>
-
-              {/* Mobile ascending glass bars visual matching mockup */}
-              <div className="sm:hidden mt-2 -mr-2">
-                <GlassMiniBarsVisual />
-              </div>
-            </div>
-
-            <a
-              href="/services"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate("/services");
-              }}
-              className="hidden sm:inline-flex items-center gap-1.5 text-sm font-sans font-semibold text-[#2F5BFF] hover:text-[#1F44CC] transition-colors shrink-0 pb-1"
-            >
-              View all services
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </a>
-          </Reveal>
-
-          {/* 3x2 Desktop / Stacked Horizontal Rows Mobile Glass Service Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
-            {liveServices.map((srv, idx) => {
-              const Icon = SERVICE_ICON_MAP[srv.id] ?? Search;
-              return (
-                <Reveal key={srv.id} delay={idx * 0.035}>
-                  <a
-                    href={`/services#${srv.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(`/services#${srv.id}`);
-                    }}
-                    className="group relative h-full overflow-hidden rounded-2xl bg-white/90 backdrop-blur-sm border border-[#DDE4FA] hover:border-[#5D7BFF]/65 p-3.5 sm:p-5 lg:p-6 shadow-[0_14px_34px_-22px_rgba(47,91,255,0.22)] hover:shadow-[0_20px_42px_-18px_rgba(47,91,255,0.34)] transition-all duration-200 flex items-center sm:items-start gap-3.5 sm:gap-4"
-                  >
-                    {/* Soft lavender bottom-right corner accent */}
-                    <span
-                      aria-hidden="true"
-                      className="absolute -bottom-10 -right-10 w-28 h-28 rounded-full bg-gradient-to-tl from-[#CED8FF]/55 to-transparent pointer-events-none"
-                    />
-
-                    {/* Soft blue icon square */}
-                    <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#E8EEFF] border border-[#D4DFFF] text-[#264FFF] flex items-center justify-center shrink-0">
-                      <Icon className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
-                    </div>
-
-                    {/* Text block */}
-                    <div className="relative flex-1 min-w-0 space-y-0.5 sm:space-y-1.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <span className="font-mono text-[11px] font-semibold text-[#2F5BFF] tabular-nums block">
-                            {srv.number}
-                          </span>
-                          <h3 className="font-display font-bold text-[15px] sm:text-[17px] text-[#0B1020] leading-snug group-hover:text-[#2F5BFF] transition-colors">
-                            {srv.title}
-                          </h3>
-                        </div>
-
-                        <span className="hidden sm:flex shrink-0 w-8 h-8 rounded-full bg-[#EDF1FF] group-hover:bg-[#2F5BFF] text-[#2F5BFF] group-hover:text-white items-center justify-center transition-colors">
-                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
-                        </span>
-                      </div>
-                      <p className="text-[12.5px] sm:text-[13.5px] text-[#4C5973] leading-snug sm:leading-relaxed">
-                        {srv.shortDesc}
-                      </p>
-                    </div>
-
-                    {/* Mobile circular right arrow vertically centered */}
-                    <span className="sm:hidden relative shrink-0 w-8 h-8 rounded-full bg-[#EDF1FF] text-[#2F5BFF] flex items-center justify-center">
-                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </span>
-                  </a>
-                </Reveal>
-              );
-            })}
-          </div>
-
-          {/* Mobile View all services link */}
-          <div className="sm:hidden pt-1">
-            <a
-              href="/services"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate("/services");
-              }}
-              className="inline-flex items-center gap-1.5 text-sm font-sans font-semibold text-[#2F5BFF]"
-            >
-              View all services
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. FEATURED CASE STUDIES — DARK */}
-      <section className="bg-[#070B16] text-[#F5F7FF] py-20 sm:py-28 border-y border-white/[0.06]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 space-y-14">
-          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="space-y-3 max-w-2xl">
-              <p className="text-xs sm:text-sm font-semibold text-[#8CA8FF]">
-                Featured Case Studies
-              </p>
-              <h2 className="font-display font-bold text-3xl sm:text-4xl lg:text-[2.65rem] tracking-[-0.03em] leading-[1.1] text-white">
-                Documented SEO work and verified snapshots
+              <h2 className="font-editorial font-bold uppercase text-5xl sm:text-[3.5rem] leading-[0.94] tracking-[-0.01em] text-[#040A1C]">
+                Growth Solutions For Ambitious Brands.
               </h2>
-              <p className="text-sm sm:text-base text-[#A9B6D1] leading-relaxed">
-                Real client and internship SEO work with verified Search Console snapshots where available.
-              </p>
             </div>
-            <a
-              href="/case-studies"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate("/case-studies");
-              }}
-              className="inline-flex items-center gap-2 text-sm font-display font-semibold text-[#8CA8FF] hover:text-white transition-colors shrink-0"
-            >
-              All case studies
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </a>
+
+            <div className="space-y-4">
+              <p className="text-[14.5px] text-[#2F3748] leading-relaxed max-w-xs">
+                Click any discipline to preview how we execute it — from technical audits to full SEO-ready builds.
+              </p>
+              <a
+                href="/services"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate("/services");
+                }}
+                className="group inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#0B28F5] hover:text-[#040A1C] transition-colors"
+              >
+                All Services
+                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
+              </a>
+            </div>
           </Reveal>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {CASE_STUDIES.map((cs, idx) => (
-              <Reveal key={cs.slug} delay={idx * 0.06}>
-                <article className="h-full rounded-2xl border border-white/[0.09] bg-[#0C1222] overflow-hidden flex flex-col justify-between group hover:border-[#4F77FF]/45 transition-colors">
-                  <div>
-                    <div className="border-b border-white/[0.07]">
-                      <ProjectFrame
-                        src={cs.heroImage}
-                        alt={`${cs.client} — ${cs.industry}`}
-                        isScreenshot={cs.isScreenshot}
-                        tone="dark"
+          {/* Right 2x3 Alternating Electric Cobalt / Warm Alabaster Matrix */}
+          <div className="lg:col-span-8 flex flex-col">
+            <div className="grid grid-cols-1 sm:grid-cols-2 flex-1">
+              {liveServices.slice(0, 6).map((srv, idx) => {
+                // Checkerboard cobalt pattern matching Theme 2:
+                // row 0: cobalt, cream | row 1: cream, cobalt | row 2: cobalt, cream
+                const row = Math.floor(idx / 2);
+                const col = idx % 2;
+                const isCobaltTile = (row + col) % 2 === 0;
+                const isSelected = openServiceId === srv.id;
+                const displayTitle = srv.id === "seo" ? "SEO" : srv.title;
+
+                return (
+                  <button
+                    key={srv.id}
+                    type="button"
+                    onClick={() => setOpenServiceId(srv.id)}
+                    aria-pressed={isSelected}
+                    className={`group relative text-left px-6 sm:px-8 py-9 sm:py-11 flex flex-col justify-between gap-6 border-b-[1.5px] border-[#040A1C] ${
+                      col === 0 ? "sm:border-r-[1.5px]" : ""
+                    } transition-colors cursor-pointer ${
+                      isCobaltTile
+                        ? "bg-[#0B28F5] text-white hover:bg-[#081EC9]"
+                        : "bg-[#F7F5F0] text-[#040A1C] hover:bg-[#EFECE5]"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <span
+                        className={`font-mono text-[11px] font-semibold tracking-[0.18em] ${
+                          isCobaltTile ? "text-white/75" : "text-[#0B28F5]"
+                        }`}
+                      >
+                        0{idx + 1}
+                      </span>
+                      <ArrowUpRight
+                        className={`w-6 h-6 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                          isCobaltTile ? "text-white" : "text-[#040A1C]"
+                        }`}
+                        aria-hidden="true"
                       />
                     </div>
-                    <div className="p-6 space-y-4">
-                      <p className="text-xs text-[#8CA8FF]">
-                        {cs.isIllustrative ? "Illustrative Framework" : cs.industry}
-                        <span className="mx-2 text-white/20">·</span>
-                        <span className="text-[#8B98B5]">{cs.client}</span>
-                      </p>
-                      <h3 className="font-display font-bold text-xl text-white leading-snug">
-                        {cs.title}
-                      </h3>
-                      <p className="text-sm text-[#A9B6D1] leading-relaxed">{cs.summary}</p>
 
-                      {cs.metrics && (
-                        <div className="pt-4 border-t border-white/[0.07] grid grid-cols-2 gap-4">
-                          {cs.metrics.slice(0, 2).map((m) => (
-                            <div key={m.label}>
-                              <p className="font-mono font-semibold text-lg text-white tabular-nums">
-                                {m.current}
-                              </p>
-                              <p className="text-[11px] text-[#8B98B5]">
-                                {m.label} (from {m.previous})
-                              </p>
-                            </div>
-                          ))}
-                        </div>
+                    <div className="flex items-end justify-between gap-3">
+                      <span
+                        className={`font-editorial font-bold uppercase leading-[0.94] tracking-[-0.01em] ${
+                          srv.id === "seo"
+                            ? "text-5xl sm:text-6xl"
+                            : "text-3xl sm:text-[2.45rem]"
+                        }`}
+                      >
+                        {displayTitle}
+                      </span>
+                      {isSelected && (
+                        <span
+                          aria-hidden="true"
+                          className={`inline-block w-2.5 h-2.5 shrink-0 ${
+                            isCobaltTile ? "bg-white" : "bg-[#0B28F5]"
+                          }`}
+                        />
                       )}
                     </div>
-                  </div>
+                  </button>
+                );
+              })}
+            </div>
 
-                  <div className="px-6 pb-6">
-                    <a
-                      href={`/case-studies/${cs.slug}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate(`/case-studies/${cs.slug}`);
-                      }}
-                      className="inline-flex items-center gap-1.5 text-sm font-display font-semibold text-[#8CA8FF] hover:text-white transition-colors"
-                    >
-                      Read case study
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                    </a>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
+            {/* Live Selected Service Preview Drawer (blends Theme 1's visual preview) */}
+            {(() => {
+              const activeSrv =
+                liveServices.find((s) => s.id === openServiceId) ?? liveServices[0];
+              if (!activeSrv) return null;
+              const activeTitle = activeSrv.id === "seo" ? "SEO" : activeSrv.title;
+              return (
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeSrv.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    className="bg-[#030818] text-white px-6 sm:px-8 py-6 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center"
+                  >
+                    <div className="sm:col-span-4">
+                      <div className="aspect-[16/9] w-full overflow-hidden border border-white/20 bg-[#0B122A]">
+                        <img
+                          src={activeSrv.id === "seo" ? AGENCY_MEDIA.prismService : activeSrv.image}
+                          alt={activeSrv.title}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover object-center"
+                        />
+                      </div>
+                    </div>
+                    <div className="sm:col-span-8 space-y-2.5">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7D9BFF]">
+                          Selected Discipline · {activeTitle}
+                        </span>
+                      </div>
+                      <p className="text-sm text-[#D1DAEE] leading-relaxed">
+                        {activeSrv.fullDesc || activeSrv.shortDesc}
+                      </p>
+                      <a
+                        href={`/services#${activeSrv.id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(`/services#${activeSrv.id}`);
+                        }}
+                        className="group inline-flex items-center gap-2 pt-1 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:text-[#7D9BFF] transition-colors"
+                      >
+                        Explore {activeTitle}
+                        <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
+                      </a>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              );
+            })()}
           </div>
         </div>
       </section>
 
-      {/* 5. OUR PROCESS — LIGHT (EDITORIAL FORMAT) */}
-      <section className="bg-[#F6F7FB] text-[#0E1320] py-16 sm:py-24 border-b border-[#DFE4EF]">
+      {/* 5. FEATURED CASE STUDIES — SLANTED ARCH CUTOUTS + ELECTRIC COBALT METRIC STRIPS */}
+      <section className="bg-[#F7F5F0] py-16 sm:py-24 border-b border-[#CFCAC0]">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
-            <div className="lg:col-span-4 space-y-2">
-              <p className="text-xs sm:text-sm font-semibold text-[#2F5BFF]">Our Process</p>
-              <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.025em] leading-[1.15]">
-                A disciplined four-step growth workflow.
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Left Bold Heading */}
+            <Reveal className="lg:col-span-4 space-y-5 lg:sticky lg:top-28">
+              <div className="flex items-center gap-3">
+                <span aria-hidden="true" className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]" />
+                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#040A1C]">
+                  Case Studies
+                </span>
+              </div>
+
+              <h2 className="font-editorial font-bold uppercase text-5xl sm:text-6xl leading-[0.93] tracking-[-0.015em] text-[#040A1C]">
+                Real
+                <br />
+                Work.
+                <br />
+                Real
+                <br />
+                Growth.
+              </h2>
+
+              <span aria-hidden="true" className="block w-14 h-[6px] bg-[#0B28F5]" />
+
+              <p className="text-[14.5px] text-[#32394A] leading-relaxed max-w-xs">
+                Verified Google Search Console snapshots showing organic discovery built through disciplined technical &amp; content SEO.
+              </p>
+
+              <a
+                href="/case-studies"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate("/case-studies");
+                }}
+                className="group inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#040A1C] hover:text-[#0B28F5] transition-colors pt-1"
+              >
+                View All Case Studies
+                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
+              </a>
+            </Reveal>
+
+            {/* Right Stacked Slanted Case Study Cards */}
+            <div className="lg:col-span-8 space-y-6">
+              {[
+                {
+                  study: acharyaStudy,
+                  image: AGENCY_MEDIA.acharyaArch,
+                  metric: `${acharyaClicks} CLICKS`,
+                  subLabel: `${acharyaImpressions} Impressions · 6 months`,
+                },
+                {
+                  study: hanishStudy,
+                  image: AGENCY_MEDIA.hanishArch,
+                  metric: `${hanishClicks} CLICKS`,
+                  subLabel: "From 0 → Organic Visibility",
+                },
+              ].map((item, idx) => (
+                <Reveal key={item.study.slug} delay={idx * 0.08}>
+                  <a
+                    href={`/case-studies/${item.study.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(`/case-studies/${item.study.slug}`);
+                    }}
+                    className="group relative grid grid-cols-1 sm:grid-cols-12 border-[1.5px] border-[#040A1C] bg-white overflow-hidden transition-all shadow-[5px_5px_0_rgba(4,10,28,0.08)] hover:shadow-[7px_7px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
+                  >
+                    {/* Left Slanted Architectural Image Cutout */}
+                    <div className="relative sm:col-span-5 min-h-[210px] sm:min-h-[240px] bg-[#0B28F5] overflow-hidden">
+                      {/* Bold slanted cobalt edge backing */}
+                      <div
+                        className="absolute inset-0 bg-[#030818] sm:[clip-path:polygon(10%_0,100%_0,88%_100%,0_100%)]"
+                      >
+                        <img
+                          src={item.image}
+                          alt={`${item.study.client} architectural cobalt glass showcase`}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover object-center group-hover:scale-[1.06] transition-transform duration-700"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Right Details + Bold Cobalt Metric Strip */}
+                    <div className="sm:col-span-7 p-6 sm:p-7 flex flex-col justify-between gap-5 bg-white">
+                      <div className="space-y-2.5">
+                        <div className="flex items-start justify-between gap-4">
+                          <span className="inline-block bg-[#0B28F5] text-white px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.18em]">
+                            Case Study
+                          </span>
+                          <ArrowUpRight
+                            className="w-7 h-7 text-[#040A1C] group-hover:text-[#0B28F5] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                            aria-hidden="true"
+                          />
+                        </div>
+
+                        <h3 className="font-sans font-extrabold text-2xl sm:text-3xl tracking-[-0.02em] text-[#040A1C] group-hover:text-[#0B28F5] transition-colors">
+                          {item.study.client}
+                        </h3>
+                        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#545D72]">
+                          {item.subLabel}
+                        </p>
+                      </div>
+
+                      {/* Signature solid electric cobalt metric strip */}
+                      <div className="bg-[#0B28F5] group-hover:bg-[#040A1C] transition-colors text-white px-4 py-2.5 sm:py-3 -skew-x-[10deg] mx-1">
+                        <p className="skew-x-[10deg] font-editorial font-bold uppercase text-3xl sm:text-[2.7rem] leading-none tracking-[0.01em] tabular-nums">
+                          {item.metric}
+                        </p>
+                      </div>
+                    </div>
+                  </a>
+                </Reveal>
+              ))}
+
+              {/* Secondary link strip for ThinkBiz HighTech */}
+              {thinkbizStudy && (
+                <a
+                  href={`/case-studies/${thinkbizStudy.slug}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(`/case-studies/${thinkbizStudy.slug}`);
+                  }}
+                  className="group flex flex-wrap items-center justify-between gap-3 border-[1.5px] border-[#040A1C] bg-[#EFECE5] hover:bg-[#030818] hover:text-white px-5 py-4 transition-colors"
+                >
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0B28F5] group-hover:text-[#7D9BFF]">
+                      Also Featured
+                    </span>
+                    <span className="font-bold text-[#040A1C] group-hover:text-white">
+                      {thinkbizStudy.client}
+                    </span>
+                    <span className="text-[#545D72] group-hover:text-[#BAC5DC]">
+                      — {thinkbizStudy.industry}
+                    </span>
+                  </div>
+                  <ArrowUpRight className="w-5 h-5 text-[#040A1C] group-hover:text-white shrink-0" aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. OUR PROCESS — MIDNIGHT EDITORIAL BAND */}
+      <section className="bg-[#030818] text-white py-16 sm:py-22 border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-4 space-y-3">
+              <div className="flex items-center gap-4">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7E98FF]">
+                  Process
+                </span>
+                <span aria-hidden="true" className="h-px w-16 bg-white/30" />
+              </div>
+              <h2 className="font-editorial font-bold text-4xl sm:text-5xl leading-[0.98] text-white">
+                Disciplined execution from audit to growth.
               </h2>
             </div>
 
-            <div className="lg:col-span-8 space-y-6">
-              <p className="text-base sm:text-lg text-[#2C364B] leading-[1.65]">
-                Every engagement follows a clear sequence so priorities, execution, and tracking stay transparent from day one.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-5 border-t border-[#DFE4EF]">
-                {PROCESS_STEPS.map((step) => (
-                  <div key={step.number} className="space-y-1.5">
-                    <p className="font-mono text-xs font-medium text-[#2F5BFF] tabular-nums">
-                      {step.number}
-                    </p>
-                    <p className="font-display font-semibold text-[15px] text-[#0E1320]">
-                      {step.title}
-                    </p>
-                    <p className="text-sm text-[#526078] leading-relaxed">{step.desc}</p>
-                  </div>
-                ))}
-              </div>
+            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2 border-t border-white/15 lg:border-t-0 lg:pt-0">
+              {PROCESS_STEPS.map((step) => (
+                <div key={step.number} className="space-y-2 border-t border-white/20 pt-4">
+                  <p className="font-mono text-xs font-medium text-[#6C88FF] tabular-nums">
+                    {step.number}
+                  </p>
+                  <p className="font-sans font-bold text-[15px] text-white">{step.title}</p>
+                  <p className="text-sm text-[#AAB6CE] leading-relaxed">{step.desc}</p>
+                </div>
+              ))}
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* 6. WHY MOHANINSIGHTS — DARK (EDITORIAL FORMAT) */}
-      <section className="bg-[#070B16] text-[#F5F7FF] py-16 sm:py-24 border-t border-white/[0.06]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
-            <div className="lg:col-span-4 space-y-2">
-              <p className="text-xs sm:text-sm font-semibold text-[#8CA8FF]">
-                Why MohanInsights
-              </p>
-              <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.025em] leading-[1.15] text-white">
-                Honest execution over agency hype.
+      {/* 6. WHY MOHANINSIGHTS & FOUNDER — ALABASTER */}
+      <section className="bg-[#F7F5F0] py-16 sm:py-24 border-b border-[#D5D0C6]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 space-y-16">
+          {/* Why Pillars */}
+          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-4 space-y-3">
+              <div className="flex items-center gap-4">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#040A1C]">
+                  Why Us
+                </span>
+                <span aria-hidden="true" className="h-px w-16 bg-[#040A1C]/40" />
+              </div>
+              <h2 className="font-editorial font-bold text-4xl sm:text-5xl leading-[0.98] text-[#040A1C]">
+                Honest work over agency hype.
               </h2>
             </div>
 
-            <div className="lg:col-span-8 space-y-6">
-              <p className="text-base sm:text-lg text-[#C4CFE6] leading-[1.65]">
-                We focus on clean fundamentals, clear documentation, and measurable search performance — avoiding unrealistic guarantees or inflated vanity metrics.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-6 pt-5 border-t border-white/[0.12]">
-                {WHY_PILLARS.map((pillar) => (
-                  <div key={pillar.title} className="space-y-1">
-                    <p className="font-display font-semibold text-[15px] text-white">
-                      {pillar.title}
-                    </p>
-                    <p className="text-sm text-[#A9B6D1] leading-relaxed">{pillar.desc}</p>
-                  </div>
-                ))}
-              </div>
+            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-7">
+              {WHY_PILLARS.map((pillar) => (
+                <div key={pillar.title} className="space-y-1.5 border-t border-[#C9C4BA] pt-4">
+                  <p className="font-sans font-bold text-[15px] text-[#040A1C]">
+                    {pillar.title}
+                  </p>
+                  <p className="text-sm text-[#32394A] leading-relaxed">{pillar.desc}</p>
+                </div>
+              ))}
             </div>
           </Reveal>
-        </div>
-      </section>
 
-      {/* 7. FOUNDER INTRODUCTION — LIGHT */}
-      <section className="bg-[#F6F7FB] text-[#0E1320] py-20 sm:py-28 border-b border-[#DFE4EF]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            <Reveal className="lg:col-span-5">
-              <div className="aspect-[4/5] max-w-sm rounded-2xl overflow-hidden border border-[#DFE4EF] bg-white">
+          {/* Founder Row */}
+          <div className="pt-14 border-t border-[#D5D0C6] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <Reveal className="lg:col-span-4">
+              <div className="aspect-[4/5] max-w-xs overflow-hidden border border-[#CFCAC0] bg-[#EFECE5]">
                 <img
                   src={FOUNDER.portrait}
                   alt="Mohan Kumar — Founder of MohanInsights"
@@ -636,25 +782,27 @@ export default function HomePage({ onNavigate }: HomePageProps) {
               </div>
             </Reveal>
 
-            <Reveal delay={0.06} className="lg:col-span-7 space-y-5">
-              <p className="text-xs sm:text-sm font-semibold text-[#2F5BFF]">Meet the Founder</p>
-              <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.03em] leading-[1.12]">
+            <Reveal delay={0.05} className="lg:col-span-8 space-y-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0B28F5]">
+                Meet the Founder
+              </p>
+              <h2 className="font-editorial font-bold text-4xl sm:text-5xl leading-[0.98] text-[#040A1C]">
                 Founded by {FOUNDER.name}
               </h2>
-              <p className="text-sm font-medium text-[#526078]">
+              <p className="text-sm font-medium text-[#5D6475]">
                 {FOUNDER.role} · {FOUNDER.location}
               </p>
-              <p className="text-base text-[#364155] leading-[1.7] max-w-2xl">
+              <p className="text-[15.5px] text-[#32394A] leading-[1.7] max-w-2xl">
                 {FOUNDER.summary}
               </p>
-              <div className="pt-2 flex flex-wrap items-center gap-4">
+              <div className="pt-2 flex flex-wrap items-center gap-5">
                 <a
                   href="/founder"
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate("/founder");
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0E1320] hover:bg-[#1E2942] text-white font-display font-semibold text-sm transition-colors"
+                  className="inline-flex items-center gap-2.5 px-6 py-3 rounded-none bg-[#040A1C] hover:bg-[#0B28F5] text-white font-sans font-semibold text-sm transition-colors"
                 >
                   View Founder Portfolio
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -665,9 +813,9 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                     e.preventDefault();
                     onNavigate("/founder/resume");
                   }}
-                  className="text-sm font-display font-semibold text-[#2F5BFF] hover:text-[#1D40BD] transition-colors"
+                  className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0B28F5] hover:text-[#040A1C] transition-colors"
                 >
-                  View Resume
+                  View Resume →
                 </a>
               </div>
             </Reveal>
@@ -675,14 +823,19 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* 8. LATEST INSIGHTS — LIGHT (CRISP WHITE, EDITORIAL FORMAT) */}
-      <section className="bg-white text-[#0E1320] py-16 sm:py-24">
+      {/* 7. LATEST BLOGS — EDITORIAL WHITE/ALABASTER */}
+      <section className="bg-white py-16 sm:py-22">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <div className="lg:col-span-4 space-y-3">
-              <p className="text-xs sm:text-sm font-semibold text-[#2F5BFF]">Latest Blogs</p>
-              <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.025em] leading-[1.15]">
-                Practical SEO guides and agency notes.
+              <div className="flex items-center gap-4">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0B28F5]">
+                  Latest Blogs
+                </span>
+                <span aria-hidden="true" className="h-px w-14 bg-[#0B28F5]/45" />
+              </div>
+              <h2 className="font-editorial font-bold text-4xl sm:text-5xl leading-[0.98] text-[#040A1C]">
+                Practical SEO guides and notes.
               </h2>
               <a
                 href="/blogs"
@@ -690,67 +843,61 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                   e.preventDefault();
                   onNavigate("/blogs");
                 }}
-                className="inline-flex items-center gap-1.5 pt-1 text-sm font-sans font-semibold text-[#2F5BFF] hover:text-[#1D40BD] transition-colors"
+                className="inline-flex items-center gap-2 pt-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B28F5] hover:text-[#040A1C] transition-colors"
               >
                 Browse all blogs
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </div>
 
-            <div className="lg:col-span-8 space-y-6">
-              <p className="text-base sm:text-lg text-[#2C364B] leading-[1.65]">
-                Actionable perspectives on technical SEO, keyword research, and building sustainable organic visibility.
-              </p>
-
-              <div className="pt-5 border-t border-[#E2E7F2]">
-                {!insightsLoaded ? (
-                  <p className="py-4 text-sm text-[#64728A]">Loading published articles...</p>
-                ) : insights.length === 0 ? (
-                  <div className="py-4 flex items-center gap-3 text-sm text-[#526078]">
-                    <BookOpen className="w-5 h-5 text-[#2F5BFF] shrink-0" />
-                    <span>New published guides appear here automatically.</span>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                    {insights.map((post) => (
-                      <a
-                        key={post.id}
-                        href={`/blogs/${post.slug}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          onNavigate(`/blogs/${post.slug}`);
-                        }}
-                        className="group flex flex-col justify-between gap-3"
-                      >
-                        <div className="space-y-1.5">
-                          <p className="text-xs text-[#64728A]">
-                            <span className="font-medium text-[#2F5BFF]">{post.category}</span>
-                            <span className="mx-1.5 text-[#CBD3E3]">·</span>
-                            <span className="font-mono tabular-nums">{post.updatedAt}</span>
-                          </p>
-                          <p className="font-display font-semibold text-[15px] text-[#0E1320] leading-snug group-hover:text-[#2F5BFF] transition-colors">
-                            {post.title}
-                          </p>
-                          <p className="text-sm text-[#526078] leading-relaxed line-clamp-2">
-                            {post.metaDescription || post.content}
-                          </p>
-                        </div>
-                        <span className="inline-flex items-center gap-1 text-xs font-sans font-semibold text-[#2F5BFF]">
-                          Read more
-                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                        </span>
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </div>
+            <div className="lg:col-span-8">
+              {!insightsLoaded ? (
+                <p className="py-4 text-sm text-[#5D6475]">Loading published articles...</p>
+              ) : insights.length === 0 ? (
+                <div className="py-6 border-t border-[#D5D0C6] flex items-center gap-3 text-sm text-[#32394A]">
+                  <BookOpen className="w-5 h-5 text-[#0B28F5] shrink-0" />
+                  <span>New published guides appear here automatically.</span>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-7">
+                  {insights.map((post) => (
+                    <a
+                      key={post.id}
+                      href={`/blogs/${post.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/blogs/${post.slug}`);
+                      }}
+                      className="group border-t border-[#C9C4BA] pt-4 flex flex-col justify-between gap-4 hover:border-[#0B28F5] transition-colors"
+                    >
+                      <div className="space-y-2">
+                        <p className="text-[11px] text-[#5D6475]">
+                          <span className="font-semibold text-[#0B28F5]">{post.category}</span>
+                          <span className="mx-1.5 opacity-40">·</span>
+                          <span className="font-mono tabular-nums">{post.updatedAt}</span>
+                        </p>
+                        <p className="font-sans font-bold text-[15px] text-[#040A1C] leading-snug group-hover:text-[#0B28F5] transition-colors">
+                          {post.title}
+                        </p>
+                        <p className="text-sm text-[#4A5164] leading-relaxed line-clamp-2">
+                          {post.metaDescription || post.content}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#040A1C] group-hover:text-[#0B28F5]">
+                        Read article
+                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* 9. FINAL CTA — DARK */}
+      {/* 8. MIDNIGHT COBALT PRISM CTA */}
       <CtaSection onNavigate={onNavigate} />
-    </>
+    </div>
   );
 }

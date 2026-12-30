@@ -14,7 +14,7 @@ export function ScrollProgressBar() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 h-[2px] origin-left z-50 bg-gradient-to-r from-[#2F5BFF] via-[#6C4EFF] to-[#9B87FF] pointer-events-none"
+      className="fixed top-0 left-0 right-0 h-[2px] origin-left z-50 bg-[#0B28F5] pointer-events-none"
     />
   );
 }
@@ -123,7 +123,7 @@ export function ProjectFrame({
     return (
       <div
         className={`relative aspect-[3/2] w-full overflow-hidden flex items-center justify-center p-2.5 sm:p-3 ${
-          tone === "dark" ? "bg-[#F4F6FA]" : "bg-[#F4F6FA]"
+          tone === "dark" ? "bg-[#09122B]" : "bg-[#EFECE5]"
         } ${className}`}
       >
         <img
@@ -132,7 +132,7 @@ export function ProjectFrame({
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          className="w-full h-full object-contain rounded-lg transition-transform duration-500 group-hover:scale-[1.015]"
+          className="w-full h-full object-contain rounded-none transition-transform duration-500 group-hover:scale-[1.015]"
         />
       </div>
     );
@@ -141,7 +141,7 @@ export function ProjectFrame({
   return (
     <div
       className={`relative aspect-[3/2] w-full overflow-hidden ${
-        tone === "dark" ? "bg-[#0B1020]" : "bg-[#EDF1F7]"
+        tone === "dark" ? "bg-[#09122B]" : "bg-[#EFECE5]"
       } ${className}`}
     >
       <img
@@ -158,17 +158,28 @@ export function ProjectFrame({
 
 export function BrandMark({ light = false }: { light?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0">
-      <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#2F5BFF] to-[#6C4EFF] flex items-center justify-center font-display font-extrabold text-sm text-white shrink-0">
-        M
-      </span>
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
       <span
-        className={`font-display font-bold text-[17px] tracking-[-0.02em] ${
-          light ? "text-[#0E1320]" : "text-[#F5F7FF]"
+        className={`font-sans font-extrabold text-[19px] tracking-[-0.03em] leading-none ${
+          light ? "text-[#040A1C]" : "text-white"
         }`}
       >
-        Mohan<span className={light ? "text-[#2F5BFF]" : "text-[#6E94FF]"}>Insights</span>
+        MohanInsights
       </span>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 18 18"
+        fill="none"
+        className="w-[15px] h-[15px] shrink-0"
+      >
+        <path
+          d="M3 15L14.5 3.5M14.5 3.5H5.5M14.5 3.5V12.5"
+          stroke={light ? "#0B28F5" : "#496BFF"}
+          strokeWidth="3.2"
+          strokeLinecap="square"
+          strokeLinejoin="miter"
+        />
+      </svg>
     </span>
   );
 }
@@ -182,9 +193,9 @@ export function Breadcrumbs({
   onNavigate: (href: string) => void;
   tone?: "light" | "dark";
 }) {
-  const muted = tone === "dark" ? "text-[#8B98B5]" : "text-[#64728A]";
-  const current = tone === "dark" ? "text-[#F5F7FF]" : "text-[#0E1320]";
-  const hover = tone === "dark" ? "hover:text-white" : "hover:text-[#2F5BFF]";
+  const muted = tone === "dark" ? "text-[#9AA6C2]" : "text-[#5D6475]";
+  const current = tone === "dark" ? "text-white" : "text-[#040A1C]";
+  const hover = tone === "dark" ? "hover:text-white" : "hover:text-[#0B28F5]";
 
   return (
     <nav aria-label="Breadcrumb" className={`flex flex-wrap items-center gap-1.5 text-xs ${muted}`}>
@@ -203,7 +214,7 @@ export function Breadcrumbs({
               {item.label}
             </a>
           ) : (
-            <span className={`${current} font-medium`}>{item.label}</span>
+            <span className={`${current} font-semibold`}>{item.label}</span>
           )}
         </span>
       ))}

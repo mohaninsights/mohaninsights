@@ -108,31 +108,32 @@ export function ServicesTilesVisual({ onNavigate }: { onNavigate: (href: string)
   ];
 
   return (
-    <div className="relative w-full max-w-[560px] ml-auto [perspective:1200px]">
-      <div
-        aria-hidden="true"
-        className="absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(61,107,255,0.28)_0%,rgba(122,94,255,0.14)_50%,transparent_75%)] blur-2xl pointer-events-none"
-      />
-      <div className="relative grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4 lg:[transform:rotateY(-8deg)_rotateX(3deg)]">
+    <div className="relative w-full max-w-[560px] ml-auto">
+      <div className="relative grid grid-cols-2 sm:grid-cols-3 gap-3.5">
         {tiles.map((tile, idx) => {
           const Icon = tile.icon;
           return (
             <motion.a
               key={tile.id}
               href={`#${tile.id}`}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.08 + idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.4, delay: 0.06 + idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate(`/services#${tile.id}`);
               }}
-              className="group rounded-2xl border border-[#84A4FF]/30 bg-gradient-to-br from-[#162145]/80 via-[#0E1530]/85 to-[#090E22]/90 backdrop-blur-md p-4 sm:p-5 flex flex-col justify-between gap-4 min-h-[118px] hover:border-[#8CA8FF]/70 hover:-translate-y-1 transition-all shadow-[0_16px_40px_-20px_rgba(47,91,255,0.45)]"
+              className="group relative rounded-none border border-[#CFCAC0] bg-white hover:bg-[#030818] hover:border-[#030818] p-5 flex flex-col justify-between gap-5 min-h-[128px] transition-all shadow-[4px_4px_0_rgba(4,10,28,0.08)] hover:shadow-[6px_6px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
             >
-              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#3D6BFF]/30 to-[#7C5CFF]/25 border border-[#8CA8FF]/35 flex items-center justify-center text-[#9BB8FF] group-hover:text-white group-hover:bg-[#2F5BFF] transition-colors">
-                <Icon className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="font-display font-semibold text-sm text-[#EEF3FF] leading-snug">
+              <div className="flex items-start justify-between gap-2">
+                <span className="w-9 h-9 rounded-none bg-[#EFECE5] group-hover:bg-[#0B28F5] flex items-center justify-center text-[#040A1C] group-hover:text-white transition-colors">
+                  <Icon className="w-4 h-4" aria-hidden="true" />
+                </span>
+                <span className="font-mono text-[10px] tracking-[0.14em] text-[#787F92] group-hover:text-[#9CB0FF]">
+                  0{idx + 1}
+                </span>
+              </div>
+              <span className="font-sans font-bold text-sm text-[#040A1C] group-hover:text-white leading-snug transition-colors">
                 {tile.label}
               </span>
             </motion.a>
@@ -149,11 +150,7 @@ export function CaseStudiesBannerVisual({ onNavigate }: { onNavigate: (href: str
   const hanish = CASE_STUDIES[1];
 
   return (
-    <div className="relative w-full max-w-[560px] ml-auto py-4">
-      <div
-        aria-hidden="true"
-        className="absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(61,107,255,0.3)_0%,transparent_72%)] blur-2xl pointer-events-none"
-      />
+    <div className="relative w-full max-w-[560px] ml-auto py-2">
       <div className="relative grid grid-cols-12 gap-3.5 items-end">
         <motion.a
           href={`/case-studies/${acharya.slug}`}
@@ -161,18 +158,22 @@ export function CaseStudiesBannerVisual({ onNavigate }: { onNavigate: (href: str
             e.preventDefault();
             onNavigate(`/case-studies/${acharya.slug}`);
           }}
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.1 }}
-          className="col-span-7 block rounded-2xl overflow-hidden border border-white/20 bg-[#F4F6FA] p-2 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)] hover:border-[#8CA8FF] transition-colors lg:-rotate-2"
+          transition={{ duration: 0.45, delay: 0.08 }}
+          className="group col-span-7 block rounded-none overflow-hidden border border-[#CFCAC0] bg-white hover:border-[#0B28F5] transition-all shadow-[6px_6px_0_rgba(4,10,28,0.1)] hover:shadow-[6px_6px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
         >
-          <div className="aspect-[3/2] w-full flex items-center justify-center">
+          <div className="aspect-[16/11] w-full flex items-center justify-center bg-[#EFECE5] overflow-hidden">
             <img
-              src={acharya.heroImage}
+              src={AGENCY_MEDIA.acharyaArch}
               alt={acharya.client}
               referrerPolicy="no-referrer"
-              className="w-full h-full object-contain rounded-lg"
+              className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
             />
+          </div>
+          <div className="p-3.5 border-t border-[#DFDAD0] flex items-center justify-between">
+            <span className="font-sans font-bold text-xs text-[#040A1C]">{acharya.client}</span>
+            <span className="font-editorial font-bold text-lg text-[#0B28F5] tabular-nums">180K</span>
           </div>
         </motion.a>
 
@@ -183,38 +184,41 @@ export function CaseStudiesBannerVisual({ onNavigate }: { onNavigate: (href: str
               e.preventDefault();
               onNavigate(`/case-studies/${hanish.slug}`);
             }}
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.18 }}
-            className="block rounded-2xl overflow-hidden border border-white/20 bg-[#F4F6FA] p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.65)] hover:border-[#8CA8FF] transition-colors lg:rotate-2"
+            transition={{ duration: 0.45, delay: 0.14 }}
+            className="group block rounded-none overflow-hidden border border-[#CFCAC0] bg-white hover:border-[#0B28F5] transition-all shadow-[5px_5px_0_rgba(4,10,28,0.08)] hover:shadow-[5px_5px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
           >
-            <div className="aspect-[3/2] w-full flex items-center justify-center">
+            <div className="aspect-[4/3] w-full bg-[#EFECE5] overflow-hidden">
               <img
-                src={hanish.heroImage}
+                src={AGENCY_MEDIA.hanishArch}
                 alt={hanish.client}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-contain rounded-md"
+                className="w-full h-full object-cover"
               />
+            </div>
+            <div className="p-3 border-t border-[#DFDAD0] flex items-center justify-between">
+              <span className="font-sans font-bold text-xs text-[#040A1C]">{hanish.client}</span>
+              <span className="font-editorial font-bold text-base text-[#0B28F5] tabular-nums">1.67K</span>
             </div>
           </motion.a>
 
-          {/* Verified GSC metric card from Acharya Ganesh */}
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.28 }}
-            className="rounded-2xl border border-[#DCE4FF]/60 bg-white text-[#0E1320] p-4 shadow-[0_18px_40px_-18px_rgba(12,24,72,0.55)]"
+            transition={{ duration: 0.45, delay: 0.22 }}
+            className="rounded-none bg-[#030818] text-white p-4 border border-[#030818] border-t-4 border-t-[#0B28F5]"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-medium text-[#5A6780]">6-mo GSC Clicks</span>
-              <TrendingUp className="w-4 h-4 text-[#2F5BFF]" aria-hidden="true" />
+              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#B8C4DE]">
+                6-mo Impressions
+              </span>
+              <TrendingUp className="w-3.5 h-3.5 text-[#5E7BFF]" aria-hidden="true" />
             </div>
-            <p className="font-display font-bold text-2xl text-[#0E1320] tabular-nums mt-1">
-              180K
+            <p className="font-editorial font-bold text-3xl text-white tabular-nums mt-1">
+              11.2M
             </p>
-            <p className="text-[11px] text-[#5A6780] tabular-nums">
-              from 47.9K · acharyaganesh.com
-            </p>
+            <p className="text-[11px] text-[#9AA6C2] tabular-nums">acharyaganesh.com</p>
           </motion.div>
         </div>
       </div>
@@ -226,20 +230,19 @@ export function CaseStudiesBannerVisual({ onNavigate }: { onNavigate: (href: str
 export function WorkCollageVisual({ onNavigate }: { onNavigate: (href: string) => void }) {
   return (
     <div className="relative w-full max-w-[580px] ml-auto py-3">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(circle_at_60%_50%,rgba(47,91,255,0.16),transparent_72%)] blur-2xl pointer-events-none"
-      />
-      <div className="relative grid grid-cols-12 gap-3 lg:-rotate-2">
-        <a
+      <div className="relative grid grid-cols-12 gap-3.5">
+        <motion.a
           href="/case-studies/acharya-ganesh"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.06 }}
           onClick={(e) => {
             e.preventDefault();
             onNavigate("/case-studies/acharya-ganesh");
           }}
-          className="col-span-6 rounded-xl border border-[#D7E0F0] bg-white p-1.5 shadow-[0_16px_38px_-22px_rgba(14,19,32,0.28)] hover:border-[#2F5BFF]/60 transition-colors"
+          className="col-span-6 rounded-none border border-[#CFCAC0] bg-white p-1.5 hover:border-[#0B28F5] transition-all shadow-[5px_5px_0_rgba(4,10,28,0.08)] hover:shadow-[5px_5px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px]"
         >
-          <div className="aspect-[3/2] bg-[#F4F6FA] rounded-lg flex items-center justify-center overflow-hidden">
+          <div className="aspect-[3/2] bg-[#EFECE5] flex items-center justify-center overflow-hidden">
             <img
               src={AGENCY_MEDIA.acharyaWeb}
               alt="Acharya Ganesh"
@@ -247,16 +250,19 @@ export function WorkCollageVisual({ onNavigate }: { onNavigate: (href: string) =
               className="w-full h-full object-contain"
             />
           </div>
-        </a>
-        <a
+        </motion.a>
+        <motion.a
           href="/case-studies/thinkbiz-hightech"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.12 }}
           onClick={(e) => {
             e.preventDefault();
             onNavigate("/case-studies/thinkbiz-hightech");
           }}
-          className="col-span-6 rounded-xl border border-[#D7E0F0] bg-white p-1.5 shadow-[0_16px_38px_-22px_rgba(14,19,32,0.28)] translate-y-4 hover:border-[#2F5BFF]/60 transition-colors"
+          className="col-span-6 rounded-none border border-[#CFCAC0] bg-white p-1.5 translate-y-4 hover:border-[#0B28F5] transition-all shadow-[5px_5px_0_rgba(4,10,28,0.08)] hover:shadow-[5px_5px_0_#0B28F5] hover:-translate-x-[2px]"
         >
-          <div className="aspect-[3/2] bg-[#F4F6FA] rounded-lg flex items-center justify-center overflow-hidden">
+          <div className="aspect-[3/2] bg-[#EFECE5] flex items-center justify-center overflow-hidden">
             <img
               src={AGENCY_MEDIA.thinkbizWeb}
               alt="ThinkBiz HighTech"
@@ -264,16 +270,19 @@ export function WorkCollageVisual({ onNavigate }: { onNavigate: (href: string) =
               className="w-full h-full object-contain"
             />
           </div>
-        </a>
-        <a
+        </motion.a>
+        <motion.a
           href="/case-studies/hanish-bagga"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.18 }}
           onClick={(e) => {
             e.preventDefault();
             onNavigate("/case-studies/hanish-bagga");
           }}
-          className="col-span-8 col-start-3 rounded-xl border border-[#D7E0F0] bg-white p-1.5 shadow-[0_16px_38px_-22px_rgba(14,19,32,0.28)] -translate-y-1 hover:border-[#2F5BFF]/60 transition-colors"
+          className="col-span-8 col-start-3 rounded-none border border-[#CFCAC0] bg-white p-1.5 -translate-y-1 hover:border-[#0B28F5] transition-all shadow-[6px_6px_0_#030818] hover:shadow-[6px_6px_0_#0B28F5] hover:-translate-x-[2px]"
         >
-          <div className="aspect-[3/2] bg-[#F4F6FA] rounded-lg flex items-center justify-center overflow-hidden">
+          <div className="aspect-[3/2] bg-[#EFECE5] flex items-center justify-center overflow-hidden">
             <img
               src={AGENCY_MEDIA.hanishWeb}
               alt="Hanish Bagga"
@@ -281,7 +290,7 @@ export function WorkCollageVisual({ onNavigate }: { onNavigate: (href: string) =
               className="w-full h-full object-contain"
             />
           </div>
-        </a>
+        </motion.a>
       </div>
     </div>
   );
@@ -301,24 +310,19 @@ export function InsightsBannerVisual({
   };
 
   return (
-    <div className="relative w-full max-w-[590px] ml-auto py-3 [perspective:1200px]">
-      {/* Ambient radial glow */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-4 rounded-full bg-[radial-gradient(circle_at_58%_50%,rgba(47,91,255,0.22),rgba(108,78,255,0.12)_52%,transparent_75%)] blur-2xl pointer-events-none"
-      />
+    <div className="relative w-full max-w-[590px] ml-auto py-3">
 
-      <div className="relative grid grid-cols-12 gap-3.5 items-end lg:[transform:rotateY(-7deg)_rotateX(3deg)] transition-transform duration-500">
-        {/* Card 1: Technical SEO (Primary large photo card) */}
+      <div className="relative grid grid-cols-12 gap-3.5 items-end">
+        {/* Card 1: Technical SEO */}
         <motion.button
           type="button"
           onClick={() => triggerFilter("Technical SEO")}
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-          className="group col-span-7 text-left rounded-2xl border border-[#D4DDF2] bg-white p-1.5 shadow-[0_22px_48px_-24px_rgba(18,36,92,0.34)] hover:border-[#2F5BFF]/70 hover:-translate-y-1 transition-all cursor-pointer"
+          transition={{ duration: 0.42, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+          className="group col-span-7 text-left rounded-none border border-[#CFCAC0] bg-white p-1.5 hover:border-[#0B28F5] transition-all shadow-[5px_5px_0_rgba(4,10,28,0.1)] hover:shadow-[6px_6px_0_#0B28F5] hover:-translate-x-[2px] hover:-translate-y-[2px] cursor-pointer"
         >
-          <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#0E1530]">
+          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#030818]">
             <img
               src={AGENCY_MEDIA.blogBanner}
               alt="Technical SEO guides"
@@ -327,35 +331,35 @@ export function InsightsBannerVisual({
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#081028]/85 via-[#081028]/25 to-transparent"
+              className="absolute inset-0 bg-gradient-to-t from-[#030818]/85 via-[#030818]/25 to-transparent"
             />
             <div className="absolute inset-x-0 bottom-0 p-3.5 flex items-end justify-between gap-2 text-white">
               <div>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#BFD0FF]">
-                  <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#A8B8FF]">
+                  <Settings className="w-3 h-3" aria-hidden="true" />
                   Core Audits
                 </span>
-                <p className="font-display font-bold text-sm sm:text-[15px] leading-tight mt-0.5">
+                <p className="font-editorial font-bold text-xl leading-tight mt-0.5">
                   Technical SEO
                 </p>
               </div>
-              <span className="w-7 h-7 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center group-hover:bg-[#2F5BFF] group-hover:border-[#2F5BFF] transition-colors shrink-0">
+              <span className="w-7 h-7 bg-[#0B28F5] text-white flex items-center justify-center shrink-0">
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </span>
             </div>
           </div>
         </motion.button>
 
-        {/* Card 2: Search Strategy / International */}
+        {/* Card 2: SEO Guides */}
         <motion.button
           type="button"
           onClick={() => triggerFilter("Search Engine Optimisation")}
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-          className="group col-span-5 text-left rounded-2xl border border-[#D4DDF2] bg-white p-1.5 shadow-[0_20px_44px_-24px_rgba(18,36,92,0.3)] translate-y-4 hover:border-[#2F5BFF]/70 hover:translate-y-3 transition-all cursor-pointer"
+          transition={{ duration: 0.42, delay: 0.11, ease: [0.16, 1, 0.3, 1] }}
+          className="group col-span-5 text-left rounded-none border border-[#CFCAC0] bg-white p-1.5 translate-y-4 hover:border-[#0B28F5] transition-all shadow-[5px_5px_0_rgba(4,10,28,0.08)] hover:shadow-[5px_5px_0_#0B28F5] hover:-translate-x-[2px] cursor-pointer"
         >
-          <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#14203E]">
+          <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#030818]">
             <img
               src={AGENCY_MEDIA.serviceKeyword}
               alt="SEO strategy and global rankings"
@@ -364,30 +368,30 @@ export function InsightsBannerVisual({
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#081028]/82 via-[#081028]/20 to-transparent"
+              className="absolute inset-0 bg-gradient-to-t from-[#030818]/85 via-[#030818]/20 to-transparent"
             />
             <div className="absolute inset-x-0 bottom-0 p-3 text-white">
-              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#BFD0FF]">
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#A8B8FF]">
                 <Globe className="w-3 h-3" aria-hidden="true" />
                 Rankings
               </span>
-              <p className="font-display font-bold text-xs sm:text-sm leading-tight mt-0.5">
+              <p className="font-editorial font-bold text-lg leading-tight mt-0.5">
                 SEO Guides
               </p>
             </div>
           </div>
         </motion.button>
 
-        {/* Card 3: Content Marketing */}
+        {/* Card 3: Content Strategy */}
         <motion.button
           type="button"
           onClick={() => triggerFilter("Content Marketing")}
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.19, ease: [0.16, 1, 0.3, 1] }}
-          className="group col-span-5 text-left rounded-2xl border border-[#D4DDF2] bg-white p-1.5 shadow-[0_20px_44px_-24px_rgba(18,36,92,0.3)] -translate-y-1 hover:border-[#2F5BFF]/70 hover:-translate-y-2 transition-all cursor-pointer"
+          transition={{ duration: 0.42, delay: 0.17, ease: [0.16, 1, 0.3, 1] }}
+          className="group col-span-5 text-left rounded-none border border-[#CFCAC0] bg-white p-1.5 -translate-y-1 hover:border-[#0B28F5] transition-all shadow-[5px_5px_0_rgba(4,10,28,0.08)] hover:shadow-[5px_5px_0_#0B28F5] hover:-translate-x-[2px] cursor-pointer"
         >
-          <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#14203E]">
+          <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#030818]">
             <img
               src={AGENCY_MEDIA.serviceOnpage}
               alt="Content marketing and strategy"
@@ -396,40 +400,40 @@ export function InsightsBannerVisual({
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#081028]/82 via-[#081028]/20 to-transparent"
+              className="absolute inset-0 bg-gradient-to-t from-[#030818]/85 via-[#030818]/20 to-transparent"
             />
             <div className="absolute inset-x-0 bottom-0 p-3 text-white">
-              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#BFD0FF]">
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#A8B8FF]">
                 <PenTool className="w-3 h-3" aria-hidden="true" />
                 Editorial
               </span>
-              <p className="font-display font-bold text-xs sm:text-sm leading-tight mt-0.5">
+              <p className="font-editorial font-bold text-lg leading-tight mt-0.5">
                 Content Strategy
               </p>
             </div>
           </div>
         </motion.button>
 
-        {/* Card 4: Dark Interactive Accent Tile (Services + Case Studies feel) */}
+        {/* Card 4: Obsidian Midnight Accent Tile */}
         <motion.button
           type="button"
           onClick={() => triggerFilter("All")}
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.26, ease: [0.16, 1, 0.3, 1] }}
-          className="group col-span-7 text-left rounded-2xl border border-[#84A4FF]/35 bg-gradient-to-br from-[#0E1530] via-[#152452] to-[#2F5BFF] text-white p-4 sm:p-5 shadow-[0_24px_52px_-20px_rgba(32,62,170,0.52)] hover:-translate-y-1 transition-all cursor-pointer flex flex-col justify-between min-h-[126px] sm:min-h-[146px]"
+          transition={{ duration: 0.42, delay: 0.23, ease: [0.16, 1, 0.3, 1] }}
+          className="group col-span-7 text-left rounded-none border border-[#030818] bg-[#030818] hover:bg-[#0B28F5] hover:border-[#0B28F5] text-white p-4 sm:p-5 transition-all shadow-[6px_6px_0_#0B28F5] hover:shadow-[6px_6px_0_#030818] hover:-translate-x-[2px] hover:-translate-y-[2px] cursor-pointer flex flex-col justify-between min-h-[126px] sm:min-h-[146px]"
         >
           <div className="flex items-start justify-between gap-3">
-            <span className="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-[#D6E2FF] group-hover:bg-white group-hover:text-[#2F5BFF] transition-colors shrink-0">
+            <span className="w-9 h-9 bg-[#0B28F5] group-hover:bg-white flex items-center justify-center text-white group-hover:text-[#0B28F5] transition-colors shrink-0">
               <TrendingUp className="w-4 h-4" aria-hidden="true" />
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#D6E2FF] group-hover:text-white transition-colors">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C6D5FF] group-hover:text-white transition-colors">
               View All
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
             </span>
           </div>
           <div className="pt-3">
-            <p className="font-display font-bold text-base sm:text-lg leading-snug text-white">
+            <p className="font-editorial font-bold text-2xl sm:text-3xl leading-none text-white">
               {typeof articleCount === "number" && articleCount > 0 ? (
                 <>
                   <span className="tabular-nums">{articleCount}</span>{" "}
@@ -439,7 +443,7 @@ export function InsightsBannerVisual({
                 "SEO & Growth Library"
               )}
             </p>
-            <p className="text-[11px] sm:text-xs text-[#C6D5FF] mt-0.5">
+            <p className="text-[11px] sm:text-xs text-[#BAC5DC] mt-1">
               Actionable checklists, technical audits &amp; playbooks
             </p>
           </div>
@@ -449,62 +453,78 @@ export function InsightsBannerVisual({
   );
 }
 
-/* 6. About Hero (Light) — Architectural Studio Photo + Subtle Brand Mark */
+/* 6. About Hero — Cobalt Prism Architectural Studio Photo */
 export function AboutBannerVisual() {
   return (
-    <div className="relative w-full max-w-[520px] ml-auto">
-      <div className="relative rounded-2xl overflow-hidden border border-[#C9D6F2] shadow-[0_28px_65px_-28px_rgba(18,36,92,0.38)] aspect-[16/10] bg-[#0B1020]">
+    <motion.div
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+      className="relative w-full max-w-[540px] ml-auto"
+    >
+      <div
+        aria-hidden="true"
+        className="hidden sm:block absolute -bottom-3 -right-3 w-[88%] h-[82%] border border-[#0B28F5] bg-[#0B28F5]/[0.08]"
+      />
+      <span
+        aria-hidden="true"
+        className="hidden sm:block absolute -top-2.5 -left-2.5 w-7 h-7 border-t-2 border-l-2 border-[#040A1C] z-20"
+      />
+      <div className="group relative rounded-none overflow-hidden border border-[#CFCAC0] aspect-[16/10] bg-[#030818] shadow-[0_22px_50px_-24px_rgba(4,10,28,0.28)]">
         <img
-          src={AGENCY_MEDIA.cta3d}
-          alt="MohanInsights modern studio workspace"
+          src={AGENCY_MEDIA.acharyaArch}
+          alt="MohanInsights architectural cobalt glass studio"
           referrerPolicy="no-referrer"
-          className="w-full h-full object-cover object-center"
+          className="w-full h-full object-cover object-center group-hover:scale-[1.035] transition-transform duration-700"
         />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-tr from-[#0B1433]/55 via-transparent to-transparent pointer-events-none"
-        />
-        <div className="absolute bottom-4 left-4 w-11 h-11 rounded-xl bg-gradient-to-br from-[#2F5BFF] to-[#6C4EFF] text-white font-display font-extrabold text-xl flex items-center justify-center shadow-[0_10px_28px_rgba(47,91,255,0.6)]">
-          M
+        <div className="absolute bottom-0 left-0 bg-[#030818] text-white px-4 py-2 flex items-center gap-2.5 border-t border-r border-white/15">
+          <span className="w-2 h-2 bg-[#0B28F5]" aria-hidden="true" />
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#DCE4FF]">
+            Delhi · Global Reach
+          </span>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
-/* 7. Contact Hero (Dark) — Floating Illuminated Mail Envelope Card */
+/* 7. Contact Hero — Sharp Cobalt Mail Block + Prism Accent */
 export function ContactEnvelopeVisual() {
   return (
-    <div className="relative w-full max-w-[420px] aspect-[5/4] mx-auto flex items-center justify-center select-none">
+    <motion.div
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+      className="relative w-full max-w-[440px] aspect-[5/4] mx-auto flex items-center justify-center select-none"
+    >
       <div
         aria-hidden="true"
-        className="absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(72,112,255,0.34),rgba(122,94,255,0.16)_52%,transparent_75%)] blur-2xl pointer-events-none"
+        className="hidden sm:block absolute -bottom-3 -right-3 w-[88%] h-[82%] border border-[#0B28F5] bg-[#0B28F5]/[0.08]"
       />
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 360 140"
-        className="absolute w-[95%] h-auto pointer-events-none z-10"
-      >
-        <ellipse
-          cx="180"
-          cy="72"
-          rx="156"
-          ry="38"
-          fill="none"
-          stroke="rgba(147,174,255,0.6)"
-          strokeWidth="2.5"
-          transform="rotate(-14 180 72)"
+      <div className="group relative w-full h-full overflow-hidden border border-[#CFCAC0] bg-[#EFECE5] shadow-[0_22px_50px_-24px_rgba(4,10,28,0.28)]">
+        <img
+          src={AGENCY_MEDIA.prismService}
+          alt="Cobalt glass architectural blocks"
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-cover object-center group-hover:scale-[1.04] transition-transform duration-700"
         />
-      </svg>
-
-      <motion.div
-        animate={{ y: [0, -8, 0] }}
-        transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
-        className="relative z-20 w-44 h-36 sm:w-52 sm:h-40 rounded-3xl border border-[#B9CCFF]/60 bg-gradient-to-br from-[#9EB7FF] via-[#6E8DFF] to-[#4A5FFF] shadow-[0_28px_70px_-18px_rgba(47,91,255,0.75)] flex items-center justify-center -rotate-6"
-      >
-        <Mail className="w-16 h-16 sm:w-20 sm:h-20 text-white drop-shadow-[0_6px_16px_rgba(14,26,84,0.35)]" aria-hidden="true" />
-      </motion.div>
-    </div>
+        <div className="absolute inset-0 flex items-center justify-center bg-[#030818]/10">
+          <motion.div
+            whileHover={{ scale: 1.06, rotate: -2 }}
+            transition={{ type: "spring", stiffness: 280, damping: 18 }}
+            className="w-24 h-24 bg-[#0B28F5] text-white flex items-center justify-center border-2 border-white shadow-[7px_7px_0_#030818]"
+          >
+            <Mail className="w-11 h-11" aria-hidden="true" />
+          </motion.div>
+        </div>
+        <div className="absolute bottom-0 left-0 bg-[#030818] text-white px-4 py-2 flex items-center gap-2.5 border-t border-r border-white/15">
+          <span className="w-2 h-2 bg-[#0B28F5]" aria-hidden="true" />
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#DCE4FF]">
+            Direct Response
+          </span>
+        </div>
+      </div>
+    </motion.div>
   );
 }
 

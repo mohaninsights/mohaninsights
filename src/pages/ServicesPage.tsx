@@ -1,9 +1,11 @@
 import { useMemo } from "react";
+import { motion } from "motion/react";
 import { ArrowRight, Check } from "lucide-react";
 import { BRAND, PROCESS_STEPS } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
 import { usePageContent, usePublicCms } from "../lib/publicCms";
 import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
+import { EditorialHeroBackdrop } from "../components/agency/EditorialHeroBackdrop";
 import { ServicesTilesVisual } from "../components/agency/BannerVisuals";
 import CtaSection from "../components/agency/CtaSection";
 
@@ -54,28 +56,36 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
   });
 
   return (
-    <div className="bg-[#05070D]">
-      {/* Dark Header Band */}
-      <section className="relative bg-[#05070D] text-[#F5F7FF] pt-28 pb-16 sm:pt-36 sm:pb-22 border-b border-white/[0.06] overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_76%_50%,rgba(47,91,255,0.22),rgba(108,78,255,0.08)_55%,transparent_80%)] pointer-events-none"
-        />
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+    <div className="bg-[#F7F5F0]">
+      {/* Alabaster Editorial Header Band */}
+      <section className="relative bg-[#F7F5F0] text-[#040A1C] pt-28 pb-16 sm:pt-36 sm:pb-24 border-b border-[#CFCAC0] overflow-hidden">
+        <EditorialHeroBackdrop watermark="SERVICES" indexLabel="01 / SERVICES" />
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-5 space-y-5">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-5 space-y-5"
+            >
               <Breadcrumbs
-                tone="dark"
+                tone="light"
                 onNavigate={onNavigate}
                 items={[{ label: "Home", href: "/" }, { label: "Services" }]}
               />
-              <p className="text-xs sm:text-sm font-medium text-[#8CA8FF] pt-1">Our Services</p>
-              <h1 className="font-display font-bold text-[2.1rem] sm:text-5xl tracking-[-0.025em] leading-[1.08] text-white">
+              <div className="flex items-center gap-3 pt-1">
+                <span aria-hidden="true" className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]" />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0B28F5]">
+                  Our Services
+                </span>
+                <span aria-hidden="true" className="h-px w-10 bg-[#0B28F5]/45" />
+              </div>
+              <h1 className="font-editorial font-bold uppercase text-5xl sm:text-6xl leading-[0.94] text-[#040A1C]">
                 {heroLine1}
                 <br />
                 {heroLine2}
               </h1>
-              <p className="font-sans text-[15px] sm:text-base text-[#B5C1DA] leading-[1.6] max-w-md">
+              <p className="font-sans text-[15px] sm:text-base text-[#2F3748] leading-[1.6] max-w-md">
                 {pageContent.heroSubtitle ||
                   "SEO, content, social media and web development built to move your business forward."}
               </p>
@@ -86,13 +96,13 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
                     e.preventDefault();
                     document.getElementById("seo")?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#4970FF] text-white font-sans font-semibold text-sm transition-colors"
+                  className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-none bg-[#0B28F5] hover:bg-[#081EC9] text-white font-sans font-semibold text-sm transition-all shadow-[5px_5px_0_#040A1C] hover:shadow-[2px_2px_0_#040A1C] hover:translate-x-[3px] hover:translate-y-[3px]"
                 >
                   Explore All Services
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                 </a>
               </div>
-            </div>
+            </motion.div>
 
             <div className="lg:col-span-7">
               <ServicesTilesVisual onNavigate={onNavigate} />
@@ -101,7 +111,7 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
         </div>
       </section>
 
-      {/* Alternating Light & Dark Service Bands */}
+      {/* Alternating Alabaster & Midnight Service Bands */}
       {services.map((service, index) => {
         const isLight = index % 2 === 0;
         const isReversed = index % 2 === 1;
@@ -112,8 +122,8 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
             id={service.id}
             className={`scroll-mt-20 py-16 sm:py-22 border-b ${
               isLight
-                ? "bg-[#F6F8FC] text-[#0E1320] border-[#E1E6F0]"
-                : "bg-[#090D18] text-[#F5F7FF] border-white/[0.06]"
+                ? "bg-[#F7F5F0] text-[#040A1C] border-[#D5D0C6]"
+                : "bg-[#030818] text-white border-white/10"
             }`}
           >
             <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
@@ -126,26 +136,30 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
                 <Reveal className="lg:col-span-7 space-y-5">
                   <div className="flex items-center gap-2.5 text-xs font-medium">
                     <span
-                      className={`font-mono tabular-nums ${
-                        isLight ? "text-[#2F5BFF]" : "text-[#8CA8FF]"
+                      className={`font-mono tabular-nums font-semibold ${
+                        isLight ? "text-[#0B28F5]" : "text-[#7E98FF]"
                       }`}
                     >
                       {service.number}
                     </span>
                     <span
                       aria-hidden="true"
-                      className={isLight ? "text-[#CBD3E1]" : "text-white/20"}
+                      className={isLight ? "text-[#B8B2A6]" : "text-white/25"}
                     >
-                      ·
+                      /
                     </span>
-                    <span className={isLight ? "text-[#5A6780]" : "text-[#9BA8C4]"}>
+                    <span
+                      className={`uppercase tracking-[0.16em] text-[11px] font-semibold ${
+                        isLight ? "text-[#5D6475]" : "text-[#9AA6C2]"
+                      }`}
+                    >
                       Capability
                     </span>
                   </div>
 
                   <h2
-                    className={`font-display font-bold text-2xl sm:text-4xl tracking-[-0.025em] leading-[1.12] ${
-                      isLight ? "text-[#0E1320]" : "text-white"
+                    className={`font-editorial font-bold text-4xl sm:text-5xl leading-[0.98] ${
+                      isLight ? "text-[#040A1C]" : "text-white"
                     }`}
                   >
                     {service.title}
@@ -153,7 +167,7 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
 
                   <p
                     className={`text-base leading-relaxed max-w-xl ${
-                      isLight ? "text-[#3F4C63]" : "text-[#B8C4DE]"
+                      isLight ? "text-[#32394A]" : "text-[#B8C4DE]"
                     }`}
                   >
                     {service.fullDesc}
@@ -161,7 +175,7 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
 
                   <div
                     className={`grid grid-cols-1 sm:grid-cols-2 gap-6 pt-5 border-t ${
-                      isLight ? "border-[#DDE3EE]" : "border-white/[0.1]"
+                      isLight ? "border-[#D5D0C6]" : "border-white/15"
                     }`}
                   >
                     <div>
@@ -177,12 +191,12 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
                           <li
                             key={item}
                             className={`flex items-start gap-2 text-sm leading-snug ${
-                              isLight ? "text-[#2D384D]" : "text-[#C4CFE6]"
+                              isLight ? "text-[#2A3142]" : "text-[#C4CFE6]"
                             }`}
                           >
                             <Check
                               className={`w-4 h-4 shrink-0 mt-0.5 ${
-                                isLight ? "text-[#2F5BFF]" : "text-[#6E94FF]"
+                                isLight ? "text-[#0B28F5]" : "text-[#7E98FF]"
                               }`}
                               aria-hidden="true"
                             />
@@ -194,8 +208,8 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
 
                     <div>
                       <h3
-                        className={`font-display font-semibold text-xs uppercase tracking-[0.06em] mb-3 ${
-                          isLight ? "text-[#5A6780]" : "text-[#8CA8FF]"
+                        className={`font-sans font-semibold text-[11px] uppercase tracking-[0.14em] mb-3 ${
+                          isLight ? "text-[#5D6475]" : "text-[#7E98FF]"
                         }`}
                       >
                         Deliverables
@@ -205,12 +219,12 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
                           <li
                             key={item}
                             className={`flex items-start gap-2 text-sm leading-snug ${
-                              isLight ? "text-[#2D384D]" : "text-[#C4CFE6]"
+                              isLight ? "text-[#2A3142]" : "text-[#C4CFE6]"
                             }`}
                           >
                             <ArrowRight
                               className={`w-4 h-4 shrink-0 mt-0.5 ${
-                                isLight ? "text-[#6C4EFF]" : "text-[#9B87FF]"
+                                isLight ? "text-[#0B28F5]" : "text-[#7E98FF]"
                               }`}
                               aria-hidden="true"
                             />
@@ -228,10 +242,10 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
                         e.preventDefault();
                         onNavigate("/contact");
                       }}
-                      className={`inline-flex items-center gap-2 text-sm font-display font-semibold transition-colors ${
+                      className={`inline-flex items-center gap-2 text-xs font-sans font-semibold uppercase tracking-[0.14em] transition-colors ${
                         isLight
-                          ? "text-[#2F5BFF] hover:text-[#1F44D6]"
-                          : "text-[#8CA8FF] hover:text-white"
+                          ? "text-[#0B28F5] hover:text-[#040A1C]"
+                          : "text-[#7E98FF] hover:text-white"
                       }`}
                     >
                       Discuss this service
@@ -243,10 +257,10 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
                 {/* Visual Column (Exact 4:3 Editorial Photo) */}
                 <Reveal delay={0.08} className="lg:col-span-5">
                   <div
-                    className={`rounded-2xl overflow-hidden border aspect-[4/3] ${
+                    className={`rounded-none overflow-hidden border aspect-[4/3] ${
                       isLight
-                        ? "bg-[#EDF1F7] border-[#DCE2EE] shadow-[0_18px_40px_-28px_rgba(14,19,32,0.2)]"
-                        : "bg-[#05070D] border-white/[0.09] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)]"
+                        ? "bg-[#EFECE5] border-[#CFCAC0]"
+                        : "bg-[#09122B] border-white/15"
                     }`}
                   >
                     <img
@@ -265,14 +279,17 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
         );
       })}
 
-      {/* Process Strip (Light) */}
-      <section className="bg-white text-[#0E1320] py-20 sm:py-28 border-b border-[#E1E6F0]">
+      {/* Process Strip (Alabaster) */}
+      <section className="bg-white text-[#040A1C] py-20 sm:py-24 border-b border-[#D5D0C6]">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <Reveal className="max-w-2xl space-y-3 mb-14">
-            <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#2F5BFF]">
-              Delivery Workflow
-            </p>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em]">
+          <Reveal className="max-w-2xl space-y-3 mb-12">
+            <div className="flex items-center gap-3">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0B28F5]">
+                Delivery Workflow
+              </span>
+              <span aria-hidden="true" className="h-px w-12 bg-[#0B28F5]/45" />
+            </div>
+            <h2 className="font-editorial font-bold text-4xl sm:text-5xl leading-[0.98] text-[#040A1C]">
               How Every Engagement Moves Forward
             </h2>
           </Reveal>
@@ -282,15 +299,15 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
               <Reveal
                 key={step.number}
                 delay={i * 0.05}
-                className="rounded-2xl border border-[#E1E6F0] bg-[#F8FAFD] p-6 space-y-3"
+                className="border-t-2 border-[#040A1C] pt-4 space-y-2.5"
               >
-                <span className="font-mono text-xs text-[#2F5BFF] tabular-nums block">
+                <span className="font-mono text-xs font-semibold text-[#0B28F5] tabular-nums block">
                   {step.number}
                 </span>
-                <h3 className="font-display font-semibold text-lg text-[#0E1320]">
+                <h3 className="font-sans font-bold text-base text-[#040A1C]">
                   {step.title}
                 </h3>
-                <p className="text-sm text-[#4D5A72] leading-relaxed">{step.desc}</p>
+                <p className="text-sm text-[#32394A] leading-relaxed">{step.desc}</p>
               </Reveal>
             ))}
           </div>
@@ -299,8 +316,8 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
 
       <CtaSection
         onNavigate={onNavigate}
-        title="Not Sure Which Service Fits First?"
-        subtitle="Share your website URL and goals. We'll outline a clear, prioritised starting scope with no pressure or inflated promises."
+        title="Not sure which service fits first?"
+        subtitle="Share your website URL and goals. We'll outline a clear, prioritised starting scope."
         buttonLabel="Request a Scope Review"
       />
     </div>

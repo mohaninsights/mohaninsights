@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { motion } from "motion/react";
 import { collection, doc, getDocs, limit, query, setDoc, where } from "firebase/firestore/lite";
 import {
   ArrowLeft,
@@ -23,6 +24,7 @@ import { AGENCY_MEDIA, BRAND } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
 import { usePageContent, usePublicCms } from "../lib/publicCms";
 import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
+import { EditorialHeroBackdrop } from "../components/agency/EditorialHeroBackdrop";
 import { InsightsBannerVisual } from "../components/agency/BannerVisuals";
 import CtaSection from "../components/agency/CtaSection";
 
@@ -471,14 +473,14 @@ function SidebarLeadForm({ defaultService }: { defaultService: string }) {
   };
 
   return (
-    <div className="rounded-2xl border border-[#D4DFFF] bg-gradient-to-b from-[#F4F7FF] to-white p-5 sm:p-6 shadow-[0_14px_34px_-24px_rgba(14,19,32,0.16)]">
-      <h2 className="font-display font-bold text-xl text-[#0E1320]">Get In Touch</h2>
-      <p className="text-xs text-[#526078] mt-1 leading-relaxed">
+    <div className="rounded-none border border-[#CFCAC0] bg-[#F7F5F0] p-5 sm:p-6">
+      <h2 className="font-editorial font-bold text-2xl uppercase text-[#040A1C]">Get In Touch</h2>
+      <p className="text-xs text-[#545D72] mt-1 leading-relaxed">
         Want practical SEO help for your website? Send a quick message directly to MohanInsights.
       </p>
 
       {sent ? (
-        <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 space-y-2 text-xs text-emerald-900">
+        <div className="mt-4 rounded-none border border-emerald-300 bg-emerald-50 p-4 space-y-2 text-xs text-emerald-900">
           <p className="font-semibold flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             Enquiry received!
@@ -489,7 +491,7 @@ function SidebarLeadForm({ defaultService }: { defaultService: string }) {
           <button
             type="button"
             onClick={() => setSent(false)}
-            className="text-[#2F5BFF] font-semibold hover:underline cursor-pointer"
+            className="text-[#0B28F5] font-semibold hover:underline cursor-pointer"
           >
             Send another message
           </button>
@@ -497,7 +499,7 @@ function SidebarLeadForm({ defaultService }: { defaultService: string }) {
       ) : (
         <form onSubmit={(e) => void handleSubmit(e)} noValidate className="mt-4 space-y-3">
           <div>
-            <label htmlFor="blog-lead-name" className="block text-[11px] font-semibold text-[#2D384D] mb-1">
+            <label htmlFor="blog-lead-name" className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#353D52] mb-1">
               Full name *
             </label>
             <input
@@ -506,11 +508,11 @@ function SidebarLeadForm({ defaultService }: { defaultService: string }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Your name"
-              className="w-full rounded-lg border border-[#DCE2EE] bg-white px-3 py-2 text-xs text-[#0E1320] placeholder:text-[#8A97AE] focus:border-[#2F5BFF] focus:outline-none"
+              className="w-full rounded-none border border-[#CFCAC0] bg-white px-3 py-2 text-xs text-[#040A1C] placeholder:text-[#787F92] focus:border-[#0B28F5] focus:outline-none"
             />
           </div>
           <div>
-            <label htmlFor="blog-lead-email" className="block text-[11px] font-semibold text-[#2D384D] mb-1">
+            <label htmlFor="blog-lead-email" className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#353D52] mb-1">
               Email address *
             </label>
             <input
@@ -519,18 +521,18 @@ function SidebarLeadForm({ defaultService }: { defaultService: string }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@company.com"
-              className="w-full rounded-lg border border-[#DCE2EE] bg-white px-3 py-2 text-xs text-[#0E1320] placeholder:text-[#8A97AE] focus:border-[#2F5BFF] focus:outline-none"
+              className="w-full rounded-none border border-[#CFCAC0] bg-white px-3 py-2 text-xs text-[#040A1C] placeholder:text-[#787F92] focus:border-[#0B28F5] focus:outline-none"
             />
           </div>
           <div>
-            <label htmlFor="blog-lead-service" className="block text-[11px] font-semibold text-[#2D384D] mb-1">
+            <label htmlFor="blog-lead-service" className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#353D52] mb-1">
               Service
             </label>
             <select
               id="blog-lead-service"
               value={service}
               onChange={(e) => setService(e.target.value)}
-              className="w-full rounded-lg border border-[#DCE2EE] bg-white px-2.5 py-2 text-xs text-[#0E1320] focus:border-[#2F5BFF] focus:outline-none"
+              className="w-full rounded-none border border-[#CFCAC0] bg-white px-2.5 py-2 text-xs text-[#040A1C] focus:border-[#0B28F5] focus:outline-none"
             >
               {serviceOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -540,7 +542,7 @@ function SidebarLeadForm({ defaultService }: { defaultService: string }) {
             </select>
           </div>
           <div>
-            <label htmlFor="blog-lead-message" className="block text-[11px] font-semibold text-[#2D384D] mb-1">
+            <label htmlFor="blog-lead-message" className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#353D52] mb-1">
               Message *
             </label>
             <textarea
@@ -549,14 +551,14 @@ function SidebarLeadForm({ defaultService }: { defaultService: string }) {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Share your website or SEO goal..."
-              className="w-full rounded-lg border border-[#DCE2EE] bg-white px-3 py-2 text-xs text-[#0E1320] placeholder:text-[#8A97AE] focus:border-[#2F5BFF] focus:outline-none resize-y"
+              className="w-full rounded-none border border-[#CFCAC0] bg-white px-3 py-2 text-xs text-[#040A1C] placeholder:text-[#787F92] focus:border-[#0B28F5] focus:outline-none resize-y"
             />
           </div>
-          {error && <p className="text-[11px] font-medium text-rose-600">{error}</p>}
+          {error && <p className="text-[11px] font-medium text-rose-700">{error}</p>}
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#2F5BFF] hover:bg-[#1F44D6] disabled:opacity-65 px-4 py-2.5 text-xs font-display font-semibold text-white transition-colors cursor-pointer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-none bg-[#0B28F5] hover:bg-[#081EC9] disabled:opacity-65 px-4 py-2.5 text-xs font-sans font-semibold text-white transition-colors cursor-pointer"
           >
             {submitting ? (
               <>
@@ -721,7 +723,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
     return (
       <div className="bg-white">
         {/* Split Editorial Hero */}
-        <section className="relative bg-gradient-to-br from-[#EEF2FF] via-[#F4F7FF] to-[#FFFFFF] text-[#0E1320] pt-28 pb-12 sm:pt-36 sm:pb-14 border-b border-[#DCE2EE]">
+        <section className="relative bg-[#F7F5F0] text-[#040A1C] pt-28 pb-12 sm:pt-36 sm:pb-14 border-b border-[#D5D0C6]">
           <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
             <Breadcrumbs
               tone="light"
@@ -734,20 +736,20 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
             />
 
             {loading ? (
-              <p className="mt-10 text-sm text-[#5A6780]">Loading article...</p>
+              <p className="mt-10 text-sm text-[#5D6475]">Loading article...</p>
             ) : currentPost ? (
               <div className="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                 <div className="lg:col-span-7 space-y-4">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="inline-block rounded-md border border-[#C9D8FF] bg-white px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#2F5BFF]">
+                    <span className="inline-block border border-[#0B28F5]/35 bg-white px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0B28F5]">
                       {currentPost.category || "SEO Guide"}
                     </span>
-                    <span className="text-xs font-medium text-[#5A6780]">
+                    <span className="text-xs font-medium text-[#5D6475]">
                       MohanInsights Editorial Guide
                     </span>
                   </div>
 
-                  <h1 className="font-display font-bold text-3xl sm:text-4xl lg:text-[2.6rem] tracking-[-0.025em] leading-[1.16] text-[#0E1320] text-balance">
+                  <h1 className="font-editorial font-bold text-4xl sm:text-5xl leading-[1.0] text-[#040A1C] text-balance">
                     {currentPost.title}
                   </h1>
 
@@ -1012,7 +1014,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                                   .getElementById(item.id)
                                   ?.scrollIntoView({ behavior: "smooth", block: "start" });
                               }}
-                              className="block text-[#4D5A72] hover:text-[#2F5BFF] leading-snug transition-colors"
+                              className="block text-[#353D52] hover:text-[#0B28F5] leading-snug transition-colors"
                             >
                               {item.text}
                             </a>
@@ -1022,14 +1024,14 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                     </div>
                   )}
 
-                  <div className="rounded-2xl bg-[#090D18] text-white p-6 space-y-3 border border-white/[0.06]">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#8CA8FF]">
+                  <div className="rounded-none bg-[#030818] text-white p-6 space-y-3 border border-[#030818]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7D9BFF]">
                       MohanInsights Services
                     </p>
-                    <h3 className="font-display font-bold text-lg leading-snug">
+                    <h3 className="font-editorial font-bold text-2xl uppercase leading-tight">
                       Need help executing these SEO steps on your website?
                     </h3>
-                    <p className="text-xs text-[#B5C1DA] leading-relaxed">
+                    <p className="text-xs text-[#BAC5DC] leading-relaxed">
                       Technical audits, on-page optimisation, keyword strategy, and custom web
                       builds tailored to your market.
                     </p>
@@ -1040,7 +1042,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                           e.preventDefault();
                           onNavigate("/contact");
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#2F5BFF] hover:bg-[#4970FF] px-4 py-2 text-xs font-display font-semibold text-white transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-none bg-[#0B28F5] hover:bg-[#081EC9] px-4 py-2 text-xs font-sans font-semibold text-white transition-colors"
                       >
                         Talk to Us
                         <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1051,7 +1053,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                           e.preventDefault();
                           onNavigate("/services");
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-white/20 hover:border-white/40 px-3.5 py-2 text-xs font-semibold text-white transition-colors"
+                        className="inline-flex items-center gap-1 rounded-none border border-white/25 hover:border-white px-3.5 py-2 text-xs font-semibold text-white transition-colors"
                       >
                         All Services
                       </a>
@@ -1061,14 +1063,14 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
               </div>
             ) : (
               <div className="text-center py-8 space-y-4">
-                <BookOpen className="w-9 h-9 text-[#2F5BFF] mx-auto" aria-hidden="true" />
+                <BookOpen className="w-9 h-9 text-[#0B28F5] mx-auto" aria-hidden="true" />
                 <a
                   href="/blogs"
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate("/blogs");
                   }}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0E1320] hover:bg-[#2F5BFF] text-white text-sm font-display font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-none bg-[#030818] hover:bg-[#0B28F5] text-white text-sm font-sans font-semibold transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                   View Published Blogs
@@ -1157,26 +1159,36 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
   }
 
   return (
-    <div className="bg-[#F6F8FC]">
-      {/* Light Banner */}
-      <section className="relative bg-gradient-to-r from-[#EEF2FF] via-[#E8EEFF] to-[#F4F7FF] text-[#0E1320] pt-28 pb-16 sm:pt-36 sm:pb-20 border-b border-[#DCE2EE] overflow-hidden">
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+    <div className="bg-[#F7F5F0]">
+      {/* Alabaster Editorial Banner */}
+      <section className="relative bg-[#F7F5F0] text-[#040A1C] pt-28 pb-16 sm:pt-36 sm:pb-24 border-b border-[#CFCAC0] overflow-hidden">
+        <EditorialHeroBackdrop watermark="JOURNAL" indexLabel="04 / BLOGS" />
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-6 space-y-5">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-6 space-y-5"
+            >
               <Breadcrumbs
                 tone="light"
                 onNavigate={onNavigate}
                 items={[{ label: "Home", href: "/" }, { label: "Blogs" }]}
               />
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#2F5BFF] pt-1">
-                BLOGS &amp; SEO GUIDES
-              </p>
-              <h1 className="font-display font-bold text-[2.1rem] sm:text-5xl tracking-[-0.025em] leading-[1.08] text-[#0E1320]">
+              <div className="flex items-center gap-3 pt-1">
+                <span aria-hidden="true" className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]" />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0B28F5]">
+                  Blogs &amp; SEO Guides
+                </span>
+                <span aria-hidden="true" className="h-px w-10 bg-[#0B28F5]/45" />
+              </div>
+              <h1 className="font-editorial font-bold uppercase text-5xl sm:text-6xl leading-[0.94] text-[#040A1C]">
                 {heroLine1}
                 <br />
                 {heroLine2}
               </h1>
-              <p className="font-sans text-[15px] sm:text-base text-[#4D5A72] leading-[1.6] max-w-md">
+              <p className="font-sans text-[15px] sm:text-base text-[#2F3748] leading-[1.6] max-w-md">
                 {pageContent.heroSubtitle ||
                   "Practical guides and perspectives on SEO, content strategy and digital growth."}
               </p>
@@ -1189,13 +1201,13 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                       .getElementById("articles-list")
                       ?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#1F44D6] text-white font-sans font-semibold text-sm transition-colors"
+                  className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-none bg-[#0B28F5] hover:bg-[#081EC9] text-white font-sans font-semibold text-sm transition-all shadow-[5px_5px_0_#040A1C] hover:shadow-[2px_2px_0_#040A1C] hover:translate-x-[3px] hover:translate-y-[3px]"
                 >
                   Explore Latest Articles
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                 </a>
               </div>
-            </div>
+            </motion.div>
 
             <div className="lg:col-span-6">
               <InsightsBannerVisual
@@ -1207,17 +1219,17 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
         </div>
       </section>
 
-      {/* Search, Filter & Articles (Light) */}
+      {/* Search, Filter & Articles */}
       <section
         id="articles-list"
-        className="scroll-mt-20 bg-[#F6F8FC] text-[#0E1320] py-20 sm:py-24 border-b border-[#E1E6F0]"
+        className="scroll-mt-20 bg-[#F7F5F0] text-[#040A1C] py-20 sm:py-24 border-b border-[#D5D0C6]"
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 space-y-10">
           <div className="max-w-2xl space-y-2">
-            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.02em] leading-[1.15] text-[#0E1320]">
+            <h2 className="font-editorial font-bold text-4xl sm:text-5xl leading-[0.98] text-[#040A1C]">
               Explore Our Latest Blogs.
             </h2>
-            <p className="font-sans text-[15px] sm:text-base text-[#4D5A72] leading-[1.6]">
+            <p className="font-sans text-[15px] sm:text-base text-[#32394A] leading-[1.6]">
               Fresh ideas and actionable strategies to stay ahead.
             </p>
           </div>
@@ -1225,7 +1237,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="relative w-full lg:max-w-sm shrink-0">
               <Search
-                className="w-4 h-4 text-[#64728A] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-[#5D6475] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -1234,7 +1246,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search articles, topics, or tags..."
                 aria-label="Search blogs"
-                className="w-full pl-11 pr-4 py-2.5 rounded-full bg-white border border-[#DCE2EE] text-sm text-[#0E1320] placeholder:text-[#7D8AA3] focus:outline-none focus:border-[#2F5BFF]"
+                className="w-full pl-11 pr-4 py-2.5 rounded-none bg-white border border-[#CFCAC0] text-sm text-[#040A1C] placeholder:text-[#7A8091] focus:outline-none focus:border-[#0B28F5]"
               />
             </div>
 
@@ -1244,10 +1256,10 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                   key={cat}
                   type="button"
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-none text-xs font-semibold transition-colors cursor-pointer ${
                     activeCategory === cat
-                      ? "bg-[#0E1320] text-white"
-                      : "bg-white text-[#4D5A72] border border-[#DCE2EE] hover:border-[#2F5BFF]/50 hover:text-[#0E1320]"
+                      ? "bg-[#040A1C] text-white border border-[#040A1C]"
+                      : "bg-white text-[#32394A] border border-[#CFCAC0] hover:border-[#0B28F5] hover:text-[#040A1C]"
                   }`}
                 >
                   {cat}
@@ -1306,42 +1318,42 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                       e.preventDefault();
                       onNavigate(`/blogs/${post.slug}`);
                     }}
-                    className="group h-full rounded-2xl border border-[#DCE2EE] bg-white hover:border-[#2F5BFF]/50 overflow-hidden flex flex-col transition-colors shadow-[0_14px_34px_-28px_rgba(14,19,32,0.2)]"
+                    className="group h-full rounded-none border border-[#CFCAC0] bg-white hover:border-[#0B28F5] overflow-hidden flex flex-col transition-colors"
                   >
-                    <div className="p-3 pb-0">
+                    <div className="p-0 border-b border-[#DFDAD0]">
                       <BlogCoverImage
                         src={post.featuredImage}
                         alt={post.title}
                         category={post.category}
-                        className="aspect-[16/10]"
+                        className="aspect-[16/10] rounded-none border-0"
                       />
                     </div>
                     <div className="p-6 flex-1 flex flex-col justify-between gap-5">
                       <div className="space-y-2.5">
                         <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="text-[#2F5BFF] font-medium truncate">
+                          <span className="text-[#0B28F5] font-semibold uppercase tracking-[0.08em] truncate">
                             {post.category}
                           </span>
-                          <span className="font-mono text-[#64728A] tabular-nums shrink-0">
+                          <span className="font-mono text-[#5D6475] tabular-nums shrink-0">
                             {post.updatedAt}
                           </span>
                         </div>
-                        <h2 className="font-display font-bold text-xl text-[#0E1320] leading-snug group-hover:text-[#2F5BFF] transition-colors">
+                        <h2 className="font-editorial font-bold text-2xl text-[#040A1C] leading-[1.06] group-hover:text-[#0B28F5] transition-colors">
                           {post.title}
                         </h2>
-                        <p className="text-sm text-[#4D5A72] leading-relaxed line-clamp-3">
+                        <p className="text-sm text-[#32394A] leading-relaxed line-clamp-3">
                           {post.metaDescription || post.content}
                         </p>
                       </div>
-                      <div className="flex items-center justify-between pt-2 border-t border-[#EEF1F7] text-xs">
-                        <span className="inline-flex items-center gap-1.5 font-display font-semibold text-[#0E1320] group-hover:text-[#2F5BFF] transition-colors">
+                      <div className="flex items-center justify-between pt-3 border-t border-[#E6E2D9] text-xs">
+                        <span className="inline-flex items-center gap-1.5 font-sans font-semibold uppercase tracking-[0.1em] text-[#040A1C] group-hover:text-[#0B28F5] transition-colors">
                           Read article
                           <ArrowRight
                             className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform"
                             aria-hidden="true"
                           />
                         </span>
-                        <span className="text-[#64728A]">
+                        <span className="text-[#5D6475]">
                           {estimateReadMinutes(post.content)} min read
                         </span>
                       </div>

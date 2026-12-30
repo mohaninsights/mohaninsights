@@ -1,8 +1,10 @@
+import { motion } from "motion/react";
 import { ArrowRight, Globe2, MapPin } from "lucide-react";
 import { BRAND, FOUNDER, WHY_PILLARS } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
 import { usePageContent } from "../lib/publicCms";
 import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
+import { EditorialHeroBackdrop } from "../components/agency/EditorialHeroBackdrop";
 import { AboutBannerVisual } from "../components/agency/BannerVisuals";
 import CtaSection from "../components/agency/CtaSection";
 
@@ -43,26 +45,36 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
   });
 
   return (
-    <div className="bg-white">
-      {/* Light Banner */}
-      <section className="relative bg-gradient-to-br from-[#E2EAFF] via-[#EDF2FF] to-[#F7F9FF] text-[#0E1320] pt-28 pb-16 sm:pt-36 sm:pb-20 border-b border-[#D5DFF5] overflow-hidden">
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+    <div className="bg-[#F7F5F0]">
+      {/* Alabaster Editorial Banner */}
+      <section className="relative bg-[#F7F5F0] text-[#040A1C] pt-28 pb-16 sm:pt-36 sm:pb-24 border-b border-[#CFCAC0] overflow-hidden">
+        <EditorialHeroBackdrop watermark="AGENCY" indexLabel="05 / ABOUT" />
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-6 space-y-5">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-6 space-y-5"
+            >
               <Breadcrumbs
                 tone="light"
                 onNavigate={onNavigate}
                 items={[{ label: "Home", href: "/" }, { label: "About" }]}
               />
-              <p className="text-xs sm:text-sm font-medium text-[#2F5BFF] pt-1">
-                About MohanInsights
-              </p>
-              <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.06] text-[#0E1320]">
+              <div className="flex items-center gap-3 pt-1">
+                <span aria-hidden="true" className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]" />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0B28F5]">
+                  About MohanInsights
+                </span>
+                <span aria-hidden="true" className="h-px w-10 bg-[#0B28F5]/45" />
+              </div>
+              <h1 className="font-editorial font-bold uppercase text-5xl sm:text-6xl leading-[0.94] text-[#040A1C]">
                 {heroLine1}
                 <br />
                 {heroLine2}
               </h1>
-              <p className="text-base text-[#4D5A72] leading-relaxed max-w-md">
+              <p className="text-base text-[#2F3748] leading-relaxed max-w-md">
                 {pageContent.heroSubtitle ||
                   "A digital growth agency focused on strategy, clarity, and performance."}
               </p>
@@ -73,13 +85,13 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
                     e.preventDefault();
                     document.getElementById("our-approach")?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#1F44D6] text-white font-display font-semibold text-sm transition-colors"
+                  className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-none bg-[#0B28F5] hover:bg-[#081EC9] text-white font-sans font-semibold text-sm transition-all shadow-[5px_5px_0_#040A1C] hover:shadow-[2px_2px_0_#040A1C] hover:translate-x-[3px] hover:translate-y-[3px]"
                 >
                   Our Journey
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                 </a>
               </div>
-            </div>
+            </motion.div>
 
             <div className="lg:col-span-6">
               <AboutBannerVisual />
@@ -88,17 +100,17 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
         </div>
       </section>
 
-      {/* Agency Philosophy (Light) */}
+      {/* Agency Philosophy */}
       <section
         id="our-approach"
-        className="scroll-mt-20 bg-white text-[#0E1320] py-20 sm:py-28 border-b border-[#E1E6F0]"
+        className="scroll-mt-20 bg-white text-[#040A1C] py-20 sm:py-24 border-b border-[#D5D0C6]"
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           <Reveal className="lg:col-span-5 space-y-4">
-            <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#2F5BFF]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0B28F5]">
               How We Think
             </p>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em] leading-[1.12]">
+            <h2 className="font-editorial font-bold text-4xl sm:text-5xl leading-[0.98]">
               Built to Replace Guesswork with Structured Execution
             </h2>
           </Reveal>
@@ -123,31 +135,31 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
         </div>
       </section>
 
-      {/* Why MohanInsights (Dark) */}
-      <section className="bg-[#090D18] text-[#F5F7FF] py-20 sm:py-28 border-b border-white/[0.06]">
+      {/* Why MohanInsights (Midnight) */}
+      <section className="bg-[#030818] text-white py-20 sm:py-24 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <Reveal className="max-w-2xl space-y-3 mb-14">
-            <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#8CA8FF]">
+          <Reveal className="max-w-2xl space-y-3 mb-12">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7E98FF]">
               Principles
             </p>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em] text-white">
+            <h2 className="font-editorial font-bold text-4xl sm:text-5xl leading-[0.98] text-white">
               What Clients Can Expect From Working With Us
             </h2>
           </Reveal>
 
-          <div className="divide-y divide-white/[0.08] border-y border-white/[0.08] max-w-4xl">
+          <div className="divide-y divide-white/15 border-y border-white/15 max-w-4xl">
             {WHY_PILLARS.map((pillar, idx) => (
               <Reveal
                 key={pillar.title}
                 delay={idx * 0.04}
                 className="py-6 flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-8"
               >
-                <span className="font-mono text-xs text-[#6E94FF] tabular-nums shrink-0">
+                <span className="font-mono text-xs text-[#6C88FF] tabular-nums shrink-0">
                   0{idx + 1}
                 </span>
                 <div className="space-y-1">
-                  <h3 className="font-display font-semibold text-lg text-white">{pillar.title}</h3>
-                  <p className="text-sm text-[#A6B3CF] leading-relaxed">{pillar.desc}</p>
+                  <h3 className="font-sans font-bold text-lg text-white">{pillar.title}</h3>
+                  <p className="text-sm text-[#AAB6CE] leading-relaxed">{pillar.desc}</p>
                 </div>
               </Reveal>
             ))}
@@ -155,14 +167,14 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
         </div>
       </section>
 
-      {/* Markets We Support (Light Off-White) */}
-      <section className="bg-[#F6F8FC] text-[#0E1320] py-20 sm:py-28 border-b border-[#E1E6F0]">
+      {/* Markets We Support */}
+      <section className="bg-[#F7F5F0] text-[#040A1C] py-20 sm:py-24 border-b border-[#D5D0C6]">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <Reveal className="max-w-2xl space-y-3 mb-14">
-            <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#2F5BFF]">
+          <Reveal className="max-w-2xl space-y-3 mb-12">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0B28F5]">
               Global Collaboration
             </p>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em]">
+            <h2 className="font-editorial font-bold text-4xl sm:text-5xl leading-[0.98]">
               Markets We Support
             </h2>
           </Reveal>
@@ -172,21 +184,21 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
               <Reveal
                 key={market.region}
                 delay={idx * 0.05}
-                className="rounded-2xl border border-[#DCE2EE] bg-white p-6 space-y-2.5"
+                className="rounded-none border border-[#CFCAC0] bg-white p-6 space-y-2.5"
               >
-                <h3 className="font-display font-bold text-lg text-[#0E1320]">{market.region}</h3>
-                <p className="text-sm text-[#4D5A72] leading-relaxed">{market.desc}</p>
+                <h3 className="font-sans font-bold text-base text-[#040A1C]">{market.region}</h3>
+                <p className="text-sm text-[#32394A] leading-relaxed">{market.desc}</p>
               </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Founder Spotlight (White) */}
-      <section className="bg-white text-[#0E1320] py-20 sm:py-28 border-b border-[#E1E6F0]">
+      {/* Founder Spotlight */}
+      <section className="bg-white text-[#040A1C] py-20 sm:py-24 border-b border-[#D5D0C6]">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <Reveal className="lg:col-span-5">
-            <div className="rounded-3xl overflow-hidden border border-[#DCE2EE] bg-[#F6F8FC] aspect-[4/5] max-w-sm mx-auto lg:mx-0">
+            <div className="rounded-none overflow-hidden border border-[#CFCAC0] bg-[#EFECE5] aspect-[4/5] max-w-sm mx-auto lg:mx-0">
               <img
                 src={FOUNDER.portrait}
                 alt={`${FOUNDER.name}, ${FOUNDER.role}`}
@@ -199,23 +211,23 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
           </Reveal>
 
           <Reveal delay={0.08} className="lg:col-span-7 space-y-6">
-            <p className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#2F5BFF]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0B28F5]">
               Leadership · {FOUNDER.role}
             </p>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em]">
+            <h2 className="font-editorial font-bold text-4xl sm:text-5xl leading-[0.98]">
               Founded &amp; Led by {FOUNDER.name}
             </h2>
-            <p className="text-base sm:text-lg text-[#3F4C63] leading-relaxed max-w-2xl">
+            <p className="text-base text-[#32394A] leading-relaxed max-w-2xl">
               {FOUNDER.summary}
             </p>
-            <div className="pt-2 flex flex-wrap items-center gap-4">
+            <div className="pt-2 flex flex-wrap items-center gap-5">
               <a
                 href="/founder"
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate("/founder");
                 }}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0E1320] hover:bg-[#2F5BFF] text-white font-display font-semibold text-sm transition-colors"
+                className="inline-flex items-center gap-2.5 px-6 py-3 rounded-none bg-[#040A1C] hover:bg-[#0B28F5] text-white font-sans font-semibold text-sm transition-colors"
               >
                 Explore Founder Portfolio
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -226,9 +238,9 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
                   e.preventDefault();
                   onNavigate("/founder/resume");
                 }}
-                className="inline-flex items-center gap-1.5 text-sm font-display font-semibold text-[#2F5BFF] hover:text-[#1F44D6] transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-sans font-semibold uppercase tracking-[0.14em] text-[#0B28F5] hover:text-[#040A1C] transition-colors"
               >
-                View Resume
+                View Resume →
               </a>
             </div>
           </Reveal>

@@ -15,11 +15,21 @@ import hanishLogoImg from "../assets/images/regenerated_image_1783337685641.png"
 import thinkbizWebImg from "../assets/images/regenerated_image_1798280366029.png";
 import mohanPortraitImg from "../assets/images/mohan_portrait_1782472920337_1782473530886.jpg";
 import blogHeroEditorialImg from "../assets/images/blog_hero_editorial_1798539585814.jpg";
+import heroCobaltPrismImg from "../assets/images/hero_cobalt_prism_1798612484852.jpg";
+import serviceCobaltPrismImg from "../assets/images/service_cobalt_prism_1798612485203.jpg";
+import caseAcharyaArchImg from "../assets/images/case_acharya_arch_1798612487978.jpg";
+import caseHanishArchImg from "../assets/images/case_hanish_arch_1798612487589.jpg";
+import ctaCobaltPrismImg from "../assets/images/cta_cobalt_prism_1798612487696.jpg";
 
 export const AGENCY_MEDIA = {
   hero3d: heroStudioImg,
   cta3d: ctaStudioImg,
   blogBanner: blogHeroEditorialImg,
+  prismHero: heroCobaltPrismImg,
+  prismService: serviceCobaltPrismImg,
+  acharyaArch: caseAcharyaArchImg,
+  hanishArch: caseHanishArchImg,
+  prismCta: ctaCobaltPrismImg,
   workSeo: photoSeoStrategyImg,
   workWeb: photoWebDeskImg,
   mohanPortrait: mohanPortraitImg,

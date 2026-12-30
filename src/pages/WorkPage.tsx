@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
+import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { WorkItem } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
 import { usePageContent, usePublicCms } from "../lib/publicCms";
 import { Breadcrumbs, ProjectFrame, Reveal } from "../components/agency/AgencyUI";
+import { EditorialHeroBackdrop } from "../components/agency/EditorialHeroBackdrop";
 import { WorkCollageVisual } from "../components/agency/BannerVisuals";
 import CtaSection from "../components/agency/CtaSection";
 
@@ -38,28 +40,36 @@ export default function WorkPage({ onNavigate }: WorkPageProps) {
       : workItems.filter((item) => item.category === activeFilter);
 
   return (
-    <div className="bg-[#F6F8FC]">
-      {/* Light Banner */}
-      <section className="relative bg-gradient-to-br from-[#F4F6FC] via-[#EEF2FF] to-[#F8FAFF] text-[#0E1320] pt-28 pb-16 sm:pt-36 sm:pb-20 border-b border-[#DCE2EE] overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="absolute -top-12 right-0 w-[520px] h-[520px] rounded-full bg-[radial-gradient(circle,rgba(47,91,255,0.14)_0%,transparent_70%)] pointer-events-none"
-        />
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+    <div className="bg-[#F7F5F0]">
+      {/* Alabaster Editorial Banner */}
+      <section className="relative bg-[#F7F5F0] text-[#040A1C] pt-28 pb-16 sm:pt-36 sm:pb-24 border-b border-[#CFCAC0] overflow-hidden">
+        <EditorialHeroBackdrop watermark="ARCHIVE" indexLabel="03 / OUR WORK" />
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-5 space-y-5">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-5 space-y-5"
+            >
               <Breadcrumbs
                 tone="light"
                 onNavigate={onNavigate}
                 items={[{ label: "Home", href: "/" }, { label: "Our Work" }]}
               />
-              <p className="text-xs sm:text-sm font-medium text-[#2F5BFF] pt-1">Our Work</p>
-              <h1 className="font-display font-bold text-[2.1rem] sm:text-5xl tracking-[-0.025em] leading-[1.08] text-[#0E1320]">
+              <div className="flex items-center gap-3 pt-1">
+                <span aria-hidden="true" className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]" />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0B28F5]">
+                  Our Work
+                </span>
+                <span aria-hidden="true" className="h-px w-10 bg-[#0B28F5]/45" />
+              </div>
+              <h1 className="font-editorial font-bold uppercase text-5xl sm:text-6xl leading-[0.94] text-[#040A1C]">
                 {heroLine1}
                 <br />
                 {heroLine2}
               </h1>
-              <p className="font-sans text-[15px] sm:text-base text-[#4D5A72] leading-[1.6] max-w-md">
+              <p className="font-sans text-[15px] sm:text-base text-[#2F3748] leading-[1.6] max-w-md">
                 {pageContent.heroSubtitle ||
                   "A curated collection of digital projects, websites and creative solutions."}
               </p>
@@ -70,13 +80,13 @@ export default function WorkPage({ onNavigate }: WorkPageProps) {
                     e.preventDefault();
                     document.getElementById("work-grid")?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2F5BFF] hover:bg-[#1F44D6] text-white font-sans font-semibold text-sm transition-colors"
+                  className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-none bg-[#0B28F5] hover:bg-[#081EC9] text-white font-sans font-semibold text-sm transition-all shadow-[5px_5px_0_#040A1C] hover:shadow-[2px_2px_0_#040A1C] hover:translate-x-[3px] hover:translate-y-[3px]"
                 >
                   View Portfolio
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                 </a>
               </div>
-            </div>
+            </motion.div>
 
             <div className="lg:col-span-7">
               <WorkCollageVisual onNavigate={onNavigate} />
@@ -85,13 +95,12 @@ export default function WorkPage({ onNavigate }: WorkPageProps) {
         </div>
       </section>
 
-      {/* Filterable Work Grid (Light) */}
+      {/* Filterable Work Grid */}
       <section
         id="work-grid"
-        className="scroll-mt-20 bg-[#F6F8FC] text-[#0E1320] py-20 sm:py-24 border-b border-[#E1E6F0]"
+        className="scroll-mt-20 bg-[#F7F5F0] text-[#040A1C] py-20 sm:py-24 border-b border-[#D5D0C6]"
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          {/* Interactive Filter Controls — shown automatically once multiple categories exist */}
           {availableCategories.length > 1 && (
             <div className="flex flex-wrap items-center gap-2 mb-12" role="tablist" aria-label="Filter work by category">
               {filters.map((filter) => {
@@ -103,10 +112,10 @@ export default function WorkPage({ onNavigate }: WorkPageProps) {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveFilter(filter)}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer ${
+                    className={`px-4 py-2 rounded-none text-xs uppercase tracking-[0.12em] font-semibold transition-colors cursor-pointer ${
                       isActive
-                        ? "bg-[#0E1320] text-white"
-                        : "bg-white text-[#4D5A72] border border-[#DCE2EE] hover:border-[#2F5BFF]/50 hover:text-[#0E1320]"
+                        ? "bg-[#040A1C] text-white border border-[#040A1C]"
+                        : "bg-white text-[#32394A] border border-[#CFCAC0] hover:border-[#0B28F5] hover:text-[#040A1C]"
                     }`}
                   >
                     {filter}
@@ -125,9 +134,9 @@ export default function WorkPage({ onNavigate }: WorkPageProps) {
                     e.preventDefault();
                     onNavigate(item.href);
                   }}
-                  className="group flex flex-col h-full rounded-2xl overflow-hidden border border-[#DCE2EE] bg-white hover:border-[#2F5BFF]/50 transition-colors shadow-[0_14px_38px_-28px_rgba(14,19,32,0.2)]"
+                  className="group flex flex-col h-full rounded-none overflow-hidden border border-[#CFCAC0] bg-white hover:border-[#0B28F5] transition-colors"
                 >
-                  <div className="border-b border-[#E6EAF2]">
+                  <div className="border-b border-[#DFDAD0]">
                     <ProjectFrame
                       src={item.image}
                       alt={item.title}
@@ -136,19 +145,19 @@ export default function WorkPage({ onNavigate }: WorkPageProps) {
                   </div>
                   <div className="p-6 flex-1 flex flex-col justify-between gap-5">
                     <div className="space-y-2.5">
-                      <div className="flex items-center gap-2 text-xs text-[#5A6780]">
-                        <span className="text-[#2F5BFF] font-medium">{item.category}</span>
+                      <div className="flex items-center gap-2 text-xs text-[#5D6475]">
+                        <span className="text-[#0B28F5] font-semibold">{item.category}</span>
                         <span aria-hidden="true" className="opacity-40">
                           ·
                         </span>
                         <span>{item.client}</span>
                       </div>
-                      <h2 className="font-display font-bold text-xl text-[#0E1320] group-hover:text-[#2F5BFF] transition-colors">
+                      <h2 className="font-editorial font-bold text-2xl text-[#040A1C] group-hover:text-[#0B28F5] transition-colors">
                         {item.title}
                       </h2>
-                      <p className="text-sm text-[#4D5A72] leading-relaxed">{item.summary}</p>
+                      <p className="text-sm text-[#32394A] leading-relaxed">{item.summary}</p>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 text-sm font-display font-semibold text-[#0E1320] group-hover:text-[#2F5BFF] transition-colors">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-sans font-semibold uppercase tracking-[0.12em] text-[#040A1C] group-hover:text-[#0B28F5] transition-colors">
                       Explore details
                       <ArrowUpRight
                         className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"

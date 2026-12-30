@@ -134,34 +134,43 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Public website typography system (scoped so /admin stays untouched) */
+/* Public website typography & editorial cobalt-prism system (scoped so /admin stays untouched) */
 .agency-root {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --ed-canvas: #f7f5f0;
+  --ed-surface: #efece5;
+  --ed-surface-strong: #e6e2d9;
+  --ed-line: #d5d0c6;
+  --ed-ink: #040a1c;
+  --ed-body: #32394a;
+  --ed-muted: #5d6475;
+  --ed-cobalt: #0b28f5;
+  --ed-cobalt-hover: #081ec9;
+  --ed-midnight: #030818;
+
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Antonio", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   font-weight: 400;
+  background-color: var(--ed-canvas);
+  color: var(--ed-ink);
+}
+
+.agency-root .font-editorial {
+  font-family: "Antonio", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.015em;
 }
 
 .agency-root h1,
-.agency-root h2,
+.agency-root h2 {
+  font-family: "Antonio", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+}
+
 .agency-root h3,
 .agency-root h4,
 .agency-root header nav a {
-  font-family: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-}
-
-.agency-root h1 {
-  letter-spacing: -0.025em;
-  line-height: 1.08;
-}
-
-.agency-root h2 {
-  letter-spacing: -0.02em;
-  line-height: 1.16;
-}
-
-.agency-root h3 {
-  letter-spacing: -0.012em;
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 .agency-root p,
@@ -169,17 +178,19 @@
 .agency-root input,
 .agency-root select,
 .agency-root textarea {
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 .agency-root button,
+.agency-root a.rounded-none,
 .agency-root a.rounded-full {
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   font-weight: 600;
 }
 
-.agency-root main nav a.rounded-full {
-  font-family: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+.agency-root :focus-visible {
+  outline: 2px solid var(--ed-cobalt);
+  outline-offset: 2px;
 }
 
 /* Admin dashboard light theme compatibility layer for inner management views */
