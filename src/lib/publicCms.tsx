@@ -11,6 +11,8 @@ import {
   type WorkItem,
 } from "../data/agencyData";
 import { DEFAULT_SITE_PAGES, slugifyText, splitHeadlineLines } from "../data/cmsDefaults";
+import { parseSectionsJson } from "../data/pageEditorSchemas";
+import { useResolvedBlogImage, isFirestoreImageRef } from "./blogImages";
 import type { CmsCaseStudy, CmsService, PortfolioItem, SitePage } from "../admin/types";
 
 interface PublicCmsContextValue {
@@ -243,16 +245,29 @@ export function usePublicCms() {
   return useContext(PublicCmsContext);
 }
 
+export function useResolvedCmsImage(overrideSrc: string | undefined, fallbackSrc: string): string {
+  const trimmed = overrideSrc?.trim() ?? "";
+  const isRef = isFirestoreImageRef(trimmed);
+  const { url, failed } = useResolvedBlogImage(isRef ? trimmed : undefined);
+  if (!trimmed) return fallbackSrc;
+  if (isRef) return url && !failed ? url : fallbackSrc;
+  if (isSafeImageUrl(trimmed)) return trimmed;
+  return fallbackSrc;
+}
+
 export function usePageContent(pageId: string) {
   const { pages } = usePublicCms();
   const page = pages.get(pageId) ?? DEFAULT_PAGE_MAP.get(pageId);
   const heroTitle = page?.heroTitle ?? "";
   const heroLines = splitHeadlineLines(heroTitle);
+  const sections = useMemo(() => parseSectionsJson(page?.sectionsJson), [page?.sectionsJson]);
   return {
     page,
     heroTitle,
     heroLines,
     heroSubtitle: page?.heroSubtitle ?? "",
+    heroImage: page?.heroImage ?? "",
+    sections,
     metaTitle: page?.metaTitle ?? "",
     metaDescription: page?.metaDescription ?? "",
   };

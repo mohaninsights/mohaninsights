@@ -1,10 +1,19 @@
 export type AdminRoute =
   | "dashboard"
   | "leads"
+  | "contact-activity"
   | "clients"
   | "projects"
   | "tasks"
   | "team"
+  | "page-home"
+  | "page-services"
+  | "page-case-studies"
+  | "page-work"
+  | "page-blogs"
+  | "page-about"
+  | "page-contact"
+  | "page-founder"
   | "services"
   | "portfolio"
   | "case-studies"
@@ -183,10 +192,26 @@ export interface SitePage {
   path: string;
   heroTitle: string;
   heroSubtitle: string;
+  heroImage?: string;
+  sectionsJson?: string;
   metaTitle: string;
   metaDescription: string;
   status: "Published" | "Draft";
   updatedAt: string;
+}
+
+export type ContactChannel = "Call" | "WhatsApp" | "Email";
+
+export interface ContactEvent {
+  id: string;
+  channel: ContactChannel;
+  target: string;
+  pagePath: string;
+  buttonLabel: string;
+  device: "Mobile" | "Tablet" | "Desktop";
+  screenSize: string;
+  referrer: string;
+  createdAt: string;
 }
 
 export interface TestimonialItem {

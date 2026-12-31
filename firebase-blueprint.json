@@ -194,7 +194,7 @@
     },
     "SitePage": {
       "title": "SitePage",
-      "description": "Core website page copy and SEO metadata.",
+      "description": "Core website page copy, images, section overrides, and SEO metadata.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -202,12 +202,31 @@
         "path": { "type": "string", "minLength": 1, "maxLength": 160 },
         "heroTitle": { "type": "string", "maxLength": 240 },
         "heroSubtitle": { "type": "string", "maxLength": 600 },
+        "heroImage": { "type": "string", "maxLength": 1000 },
+        "sectionsJson": { "type": "string", "maxLength": 16000 },
         "metaTitle": { "type": "string", "maxLength": 180 },
         "metaDescription": { "type": "string", "maxLength": 400 },
         "status": { "type": "string", "enum": ["Published", "Draft"] },
         "updatedAt": { "type": "string", "maxLength": 40 }
       },
       "required": ["id", "name", "path", "heroTitle", "heroSubtitle", "metaTitle", "metaDescription", "status", "updatedAt"]
+    },
+    "ContactEvent": {
+      "title": "ContactEvent",
+      "description": "Direct Call, WhatsApp, or Email click event captured from the public website.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channel": { "type": "string", "enum": ["Call", "WhatsApp", "Email"] },
+        "target": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "pagePath": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "buttonLabel": { "type": "string", "maxLength": 200 },
+        "device": { "type": "string", "enum": ["Mobile", "Tablet", "Desktop"] },
+        "screenSize": { "type": "string", "maxLength": 40 },
+        "referrer": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "minLength": 1, "maxLength": 40 }
+      },
+      "required": ["id", "channel", "target", "pagePath", "buttonLabel", "device", "screenSize", "referrer", "createdAt"]
     },
     "TestimonialItem": {
       "title": "TestimonialItem",
@@ -340,6 +359,7 @@
     "/activities/{activityId}": { "schema": { "$ref": "#/entities/ActivityEntry" }, "description": "Audit activity entries" },
     "/settings/{settingId}": { "schema": { "$ref": "#/entities/AgencySettings" }, "description": "Agency settings doc (main)" },
     "/rolePermissions/{roleId}": { "schema": { "$ref": "#/entities/RolePermissionMap" }, "description": "Role permission matrix entries" },
-    "/meta/{docId}": { "schema": { "$ref": "#/entities/MetaSentinel" }, "description": "Workspace initialization sentinel" }
+    "/meta/{docId}": { "schema": { "$ref": "#/entities/MetaSentinel" }, "description": "Workspace initialization sentinel" },
+    "/contactEvents/{eventId}": { "schema": { "$ref": "#/entities/ContactEvent" }, "description": "Direct Call, WhatsApp, and Email interaction events (public create, admin-only read/delete)" }
   }
 }

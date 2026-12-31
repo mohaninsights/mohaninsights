@@ -14,6 +14,9 @@ import MediaLibrary from "./components/MediaLibrary";
 import Invoices from "./components/Invoices";
 import Reports from "./components/Reports";
 import Settings from "./components/Settings";
+import ContactActivityView from "./components/ContactActivityView";
+import PageEditorPanel from "./components/PageEditorPanel";
+import { PAGE_EDITOR_BY_ROUTE, PAGE_EDITOR_SCHEMAS } from "../data/pageEditorSchemas";
 
 interface BoundaryProps {
   children: ReactNode;
@@ -60,6 +63,23 @@ function renderRoute(route: AdminRoute) {
       return <DashboardOverview />;
     case "leads":
       return <LeadManagement />;
+    case "contact-activity":
+      return <ContactActivityView />;
+    case "page-home":
+    case "page-services":
+    case "page-case-studies":
+    case "page-work":
+    case "page-blogs":
+    case "page-about":
+    case "page-contact":
+    case "page-founder": {
+      const schema = PAGE_EDITOR_BY_ROUTE.get(route) ?? PAGE_EDITOR_SCHEMAS[0];
+      return (
+        <div key={schema.pageId}>
+          <PageEditorPanel schema={schema} />
+        </div>
+      );
+    }
     case "clients":
       return <ClientManagement />;
     case "projects":
@@ -79,7 +99,11 @@ function renderRoute(route: AdminRoute) {
     case "blog":
       return <ContentManagement section="blog" />;
     case "pages":
-      return <ContentManagement section="pages" />;
+      return (
+        <div key="home">
+          <PageEditorPanel schema={PAGE_EDITOR_SCHEMAS[0]} />
+        </div>
+      );
     case "testimonials":
       return <ContentManagement section="testimonials" />;
     case "media":

@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 import { ArrowRight, Globe2, MapPin } from "lucide-react";
 import { BRAND, FOUNDER, WHY_PILLARS } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
-import { usePageContent } from "../lib/publicCms";
+import { usePageContent, useResolvedCmsImage } from "../lib/publicCms";
 import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
 import { EditorialHeroBackdrop } from "../components/agency/EditorialHeroBackdrop";
 import { AboutBannerVisual } from "../components/agency/BannerVisuals";
@@ -33,6 +33,11 @@ const MARKETS = [
 
 export default function AboutPage({ onNavigate }: AboutPageProps) {
   const pageContent = usePageContent("about");
+  const customHeroImg = useResolvedCmsImage(pageContent.heroImage, "");
+  const founderImageSrc = useResolvedCmsImage(
+    pageContent.sections.founderImage,
+    FOUNDER.portrait
+  );
   const heroLine1 = pageContent.heroLines[0] || "Turning Ideas";
   const heroLine2 = pageContent.heroLines[1] || "into Impact.";
 
@@ -94,7 +99,17 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
             </motion.div>
 
             <div className="lg:col-span-6">
-              <AboutBannerVisual />
+              {customHeroImg ? (
+                <div className="relative border-[1.5px] border-[#040A1C] bg-[#EFECE5] aspect-[16/10] overflow-hidden shadow-[6px_6px_0_#0B28F5]">
+                  <img
+                    src={customHeroImg}
+                    alt={`${heroLine1} ${heroLine2}`}
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
+              ) : (
+                <AboutBannerVisual />
+              )}
             </div>
           </div>
         </div>
@@ -117,9 +132,8 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
 
           <Reveal delay={0.08} className="lg:col-span-7 space-y-5 text-base sm:text-lg text-[#3F4C63] leading-relaxed">
             <p>
-              Instead of Dense Automated SEO Reports, We Take a Direct Approach: Inspect Crawl
-              Health, Match Pages to Real Buyer Intent, Document Fixes Clearly, and Track Outcomes
-              Inside Google Search Console.
+              {pageContent.sections.storyParagraph ||
+                "Instead of Dense Automated SEO Reports, We Take a Direct Approach: Inspect Crawl Health, Match Pages to Real Buyer Intent, Document Fixes Clearly, and Track Outcomes Inside Google Search Console."}
             </p>
             <div className="pt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#5A6780]">
               <span className="inline-flex items-center gap-1.5">
@@ -200,7 +214,7 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
           <Reveal className="lg:col-span-5">
             <div className="rounded-none overflow-hidden border border-[#CFCAC0] bg-[#EFECE5] aspect-[4/5] max-w-sm mx-auto lg:mx-0">
               <img
-                src={FOUNDER.portrait}
+                src={founderImageSrc}
                 alt={`${FOUNDER.name}, ${FOUNDER.role}`}
                 loading="lazy"
                 decoding="async"
@@ -218,7 +232,7 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
               Founded &amp; Led by {FOUNDER.name}
             </h2>
             <p className="text-base text-[#32394A] leading-relaxed max-w-2xl">
-              {FOUNDER.summary}
+              {pageContent.sections.founderSummary || FOUNDER.summary}
             </p>
             <div className="pt-2 flex flex-wrap items-center gap-5">
               <a
@@ -247,7 +261,10 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
         </div>
       </section>
 
-      <CtaSection onNavigate={onNavigate} />
+      <CtaSection
+        onNavigate={onNavigate}
+        title={pageContent.sections.ctaTitle || undefined}
+      />
     </div>
   );
 }

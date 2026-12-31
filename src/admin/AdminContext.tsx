@@ -45,6 +45,7 @@ import type {
   CmsCaseStudy,
   BlogPost,
   SitePage,
+  ContactEvent,
   TestimonialItem,
   MediaAsset,
   Invoice,
@@ -124,6 +125,10 @@ interface AdminContextValue {
   setHasUnsavedChanges: (dirty: boolean) => void;
   pages: SitePage[];
   setPages: Dispatch<SetStateAction<SitePage[]>>;
+  savePage: (page: SitePage) => Promise<{ ok: boolean; error?: string; page?: SitePage }>;
+  contactEvents: ContactEvent[];
+  deleteContactEvent: (id: string) => Promise<{ ok: boolean; error?: string }>;
+  refreshContactEvents: () => Promise<void>;
   testimonials: TestimonialItem[];
   setTestimonials: Dispatch<SetStateAction<TestimonialItem[]>>;
   media: MediaAsset[];
@@ -150,10 +155,19 @@ const AdminContext = createContext<AdminContextValue | null>(null);
 export const VALID_ADMIN_ROUTES: AdminRoute[] = [
   "dashboard",
   "leads",
+  "contact-activity",
   "clients",
   "projects",
   "tasks",
   "team",
+  "page-home",
+  "page-services",
+  "page-case-studies",
+  "page-work",
+  "page-blogs",
+  "page-about",
+  "page-contact",
+  "page-founder",
   "services",
   "portfolio",
   "case-studies",
@@ -334,7 +348,7 @@ function sanitizeBlogPost(item: BlogPost): BlogPost {
 }
 
 function sanitizePage(item: SitePage): SitePage {
-  return {
+  const base: SitePage = {
     id: sanitizeDocId(item.id),
     name: clampStr(item.name || "Page", 120),
     path: clampStr(item.path || "/", 160),
@@ -345,6 +359,13 @@ function sanitizePage(item: SitePage): SitePage {
     status: item.status,
     updatedAt: clampStr(item.updatedAt, 40),
   };
+  if (typeof item.heroImage === "string") {
+    base.heroImage = clampStr(item.heroImage, 1000);
+  }
+  if (typeof item.sectionsJson === "string") {
+    base.sectionsJson = clampStr(item.sectionsJson, 16000);
+  }
+  return base;
 }
 
 function sanitizeTestimonial(item: TestimonialItem): TestimonialItem {
@@ -437,6 +458,7 @@ export function AdminProvider({
   const [caseStudies, setCaseStudiesState] = useState<CmsCaseStudy[]>([]);
   const [blogPosts, setBlogPostsState] = useState<BlogPost[]>([]);
   const [pages, setPagesState] = useState<SitePage[]>([]);
+  const [contactEvents, setContactEventsState] = useState<ContactEvent[]>([]);
   const [testimonials, setTestimonialsState] = useState<TestimonialItem[]>([]);
   const [media, setMediaState] = useState<MediaAsset[]>([]);
   const [invoices, setInvoicesState] = useState<Invoice[]>([]);
@@ -688,6 +710,75 @@ export function AdminProvider({
       makeSyncedSetter<SitePage>("pages", setPagesState, sanitizePage)(u),
     [makeSyncedSetter]
   );
+
+  const savePage = useCallback(
+    async (page: SitePage): Promise<{ ok: boolean; error?: string; page?: SitePage }> => {
+      if (!isAuthorizedRef.current) {
+        return { ok: false, error: "Your admin session is no longer active." };
+      }
+      const payload = sanitizePage({
+        ...page,
+        updatedAt: new Date().toISOString().slice(0, 10),
+      });
+      try {
+        await setDoc(doc(db, "pages", payload.id), payload);
+        setPagesState((prev) => {
+          const exists = prev.some((p) => p.id === payload.id);
+          return exists ? prev.map((p) => (p.id === payload.id ? payload : p)) : [...prev, payload];
+        });
+        return { ok: true, page: payload };
+      } catch (err) {
+        const message =
+          err instanceof Error && err.message ? err.message : "Could not save page to Firestore.";
+        try {
+          handleFirestoreError(err, OperationType.WRITE, `pages/${payload.id}`);
+        } catch {
+          // Return clean error to keep editor state intact
+        }
+        return { ok: false, error: message };
+      }
+    },
+    []
+  );
+
+  const deleteContactEvent = useCallback(
+    async (id: string): Promise<{ ok: boolean; error?: string }> => {
+      if (!isAuthorizedRef.current) {
+        return { ok: false, error: "Your admin session is no longer active." };
+      }
+      const docId = sanitizeDocId(id);
+      try {
+        await deleteDoc(doc(db, "contactEvents", docId));
+        setContactEventsState((prev) => prev.filter((e) => e.id !== docId));
+        return { ok: true };
+      } catch (err) {
+        const message =
+          err instanceof Error && err.message
+            ? err.message
+            : "Could not delete interaction from Firestore.";
+        try {
+          handleFirestoreError(err, OperationType.DELETE, `contactEvents/${docId}`);
+        } catch {
+          // Keep UI unchanged on failure
+        }
+        return { ok: false, error: message };
+      }
+    },
+    []
+  );
+
+  const refreshContactEvents = useCallback(async () => {
+    if (!isAuthorizedRef.current) return;
+    try {
+      const snap = await getDocs(query(collection(db, "contactEvents"), limit(150)));
+      const rows = snap.docs
+        .map((d) => ({ ...d.data(), id: d.id }) as ContactEvent)
+        .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      setContactEventsState(rows);
+    } catch {
+      // Non-fatal if rules are pending deploy
+    }
+  }, []);
   const setTestimonials = useCallback(
     (u: SetStateAction<TestimonialItem[]>) =>
       makeSyncedSetter<TestimonialItem>("testimonials", setTestimonialsState, sanitizeTestimonial)(
@@ -815,6 +906,7 @@ export function AdminProvider({
         settingsSnap,
         rolePermsSnap,
         seedSnap,
+        contactEventsData,
       ] = await Promise.all([
         fetchCol<Lead>("leads"),
         fetchCol<Client>("clients"),
@@ -833,6 +925,9 @@ export function AdminProvider({
         getDoc(doc(db, "settings", "main")),
         getDocs(query(collection(db, "rolePermissions"), limit(20))),
         getDoc(doc(db, "meta", "seed")),
+        getDocs(query(collection(db, "contactEvents"), limit(150)))
+          .then((snap) => snap.docs.map((d) => ({ ...d.data(), id: d.id }) as ContactEvent))
+          .catch(() => [] as ContactEvent[]),
       ]);
 
       setLeadsState(leadsData);
@@ -848,6 +943,9 @@ export function AdminProvider({
       setTestimonialsState(testimonialsData);
       setMediaState(mediaData);
       setInvoicesState(invoicesData);
+
+      contactEventsData.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      setContactEventsState(contactEventsData);
 
       activitiesData.sort((a, b) => (b.id || "").localeCompare(a.id || ""));
       setActivitiesState(activitiesData);
@@ -1147,6 +1245,10 @@ export function AdminProvider({
         setHasUnsavedChanges,
         pages,
         setPages,
+        savePage,
+        contactEvents,
+        deleteContactEvent,
+        refreshContactEvents,
         testimonials,
         setTestimonials,
         media,

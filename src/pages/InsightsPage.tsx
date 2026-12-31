@@ -22,7 +22,7 @@ import { isFirestoreImageRef, useResolvedBlogImage } from "../lib/blogImages";
 import type { BlogPost, Lead } from "../admin/types";
 import { AGENCY_MEDIA, BRAND } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
-import { usePageContent, usePublicCms } from "../lib/publicCms";
+import { usePageContent, usePublicCms, useResolvedCmsImage } from "../lib/publicCms";
 import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
 import { EditorialHeroBackdrop } from "../components/agency/EditorialHeroBackdrop";
 import { InsightsBannerVisual } from "../components/agency/BannerVisuals";
@@ -586,6 +586,7 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [linkCopied, setLinkCopied] = useState(false);
   const pageContent = usePageContent("insights");
+  const customHeroImg = useResolvedCmsImage(pageContent.heroImage, "");
   const heroLine1 = pageContent.heroLines[0] || "Practical Blogs.";
   const heroLine2 = pageContent.heroLines[1] || "Ideas That Drive Growth.";
 
@@ -1203,17 +1204,27 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
                   }}
                   className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-none bg-[#0B28F5] hover:bg-[#081EC9] text-white font-sans font-semibold text-sm transition-all shadow-[5px_5px_0_#040A1C] hover:shadow-[2px_2px_0_#040A1C] hover:translate-x-[3px] hover:translate-y-[3px]"
                 >
-                  Explore Latest Articles
+                  {pageContent.sections.heroButton || "Explore Latest Articles"}
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                 </a>
               </div>
             </motion.div>
 
             <div className="lg:col-span-6">
-              <InsightsBannerVisual
-                onSelectCategory={(cat) => setActiveCategory(cat)}
-                articleCount={posts.length}
-              />
+              {customHeroImg ? (
+                <div className="relative border-[1.5px] border-[#040A1C] bg-[#EFECE5] aspect-[16/10] overflow-hidden shadow-[6px_6px_0_#0B28F5]">
+                  <img
+                    src={customHeroImg}
+                    alt={`${heroLine1} ${heroLine2}`}
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
+              ) : (
+                <InsightsBannerVisual
+                  onSelectCategory={(cat) => setActiveCategory(cat)}
+                  articleCount={posts.length}
+                />
+              )}
             </div>
           </div>
         </div>
@@ -1366,7 +1377,10 @@ export default function InsightsPage({ slug, onNavigate }: InsightsPageProps) {
         </div>
       </section>
 
-      <CtaSection onNavigate={onNavigate} />
+      <CtaSection
+        onNavigate={onNavigate}
+        title={pageContent.sections.ctaTitle || undefined}
+      />
     </div>
   );
 }

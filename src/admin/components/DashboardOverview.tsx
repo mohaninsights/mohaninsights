@@ -25,6 +25,9 @@ import {
   Layers,
   Grid2x2,
   BookOpen,
+  PhoneCall,
+  MessageCircle,
+  Mail,
 } from "lucide-react";
 import { useAdmin } from "../AdminContext";
 import { LEAD_ACQUISITION_SERIES } from "../mockData";
@@ -39,7 +42,23 @@ const PIE_COLORS: Record<string, string> = {
 };
 
 export default function DashboardOverview() {
-  const { leads, clients, projects, tasks, activities, blogPosts, navigate, isSeeded, isSeeding, seedStarterData } = useAdmin();
+  const {
+    leads,
+    clients,
+    projects,
+    tasks,
+    activities,
+    blogPosts,
+    contactEvents,
+    navigate,
+    isSeeded,
+    isSeeding,
+    seedStarterData,
+  } = useAdmin();
+
+  const callClicks = contactEvents.filter((e) => e.channel === "Call").length;
+  const whatsappClicks = contactEvents.filter((e) => e.channel === "WhatsApp").length;
+  const emailClicks = contactEvents.filter((e) => e.channel === "Email").length;
 
   const activeClientsCount = clients.filter((c) => c.status === "Active" || c.status === "Onboarding").length;
   const activeProjectsCount = projects.filter((p) => p.status !== "Completed").length;
@@ -229,6 +248,65 @@ export default function DashboardOverview() {
             </button>
           );
         })}
+      </div>
+
+      {/* Direct Call / WhatsApp / Email Interactions Strip */}
+      <div className="rounded-xl border border-[#DCE2EE] bg-white p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[0_4px_14px_-10px_rgba(14,19,32,0.12)]">
+        <div className="space-y-0.5">
+          <p className="font-display font-semibold text-sm text-[#0E1320]">
+            Direct Visitor Contacts (Call / WhatsApp / Mail)
+          </p>
+          <p className="text-xs text-[#64728A]">
+            Live clicks tracked automatically across every page of your website.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-[#2F5BFF]">
+              <PhoneCall className="w-4 h-4" />
+            </span>
+            <div>
+              <p className="font-display font-bold text-base text-[#0E1320] leading-none tabular-nums">
+                {callClicks}
+              </p>
+              <p className="text-[11px] text-[#64728A]">Calls</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+              <MessageCircle className="w-4 h-4" />
+            </span>
+            <div>
+              <p className="font-display font-bold text-base text-[#0E1320] leading-none tabular-nums">
+                {whatsappClicks}
+              </p>
+              <p className="text-[11px] text-[#64728A]">WhatsApp</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
+              <Mail className="w-4 h-4" />
+            </span>
+            <div>
+              <p className="font-display font-bold text-base text-[#0E1320] leading-none tabular-nums">
+                {emailClicks}
+              </p>
+              <p className="text-[11px] text-[#64728A]">Emails</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => navigate("contact-activity")}
+            className={BTN_SECONDARY + " !py-2 !px-3.5 text-xs"}
+          >
+            View Details
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
 
       {/* Charts Row */}

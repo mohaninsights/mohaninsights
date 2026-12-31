@@ -3,7 +3,7 @@ import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Info } from "lucide-react";
 import { BRAND, type CaseStudyRecord } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
-import { usePageContent, usePublicCms } from "../lib/publicCms";
+import { usePageContent, usePublicCms, useResolvedCmsImage } from "../lib/publicCms";
 import { Breadcrumbs, ProjectFrame, Reveal } from "../components/agency/AgencyUI";
 import { EditorialHeroBackdrop } from "../components/agency/EditorialHeroBackdrop";
 import { CaseStudiesBannerVisual } from "../components/agency/BannerVisuals";
@@ -358,6 +358,7 @@ function CaseStudyDetail({
 export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPageProps) {
   const { caseStudies } = usePublicCms();
   const pageContent = usePageContent("case-studies");
+  const customHeroImg = useResolvedCmsImage(pageContent.heroImage, "");
   const heroLine1 = pageContent.heroLines[0] || "Real Challenges.";
   const heroLine2 = pageContent.heroLines[1] || "Meaningful Digital Impact.";
   const matched = slug ? caseStudies.find((c) => c.slug === slug) ?? null : null;
@@ -422,14 +423,24 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
                   }}
                   className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-none bg-[#0B28F5] hover:bg-[#081EC9] text-white font-sans font-semibold text-sm transition-all shadow-[5px_5px_0_#040A1C] hover:shadow-[2px_2px_0_#040A1C] hover:translate-x-[3px] hover:translate-y-[3px]"
                 >
-                  View All Case Studies
+                  {pageContent.sections.heroButton || "View All Case Studies"}
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                 </a>
               </div>
             </motion.div>
 
             <div className="lg:col-span-7">
-              <CaseStudiesBannerVisual onNavigate={onNavigate} />
+              {customHeroImg ? (
+                <div className="relative border-[1.5px] border-[#040A1C] bg-[#EFECE5] aspect-[16/10] overflow-hidden shadow-[6px_6px_0_#0B28F5]">
+                  <img
+                    src={customHeroImg}
+                    alt={`${heroLine1} ${heroLine2}`}
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
+              ) : (
+                <CaseStudiesBannerVisual onNavigate={onNavigate} />
+              )}
             </div>
           </div>
         </div>
@@ -519,7 +530,11 @@ export default function CaseStudiesPage({ slug, onNavigate }: CaseStudiesPagePro
         </div>
       </section>
 
-      <CtaSection onNavigate={onNavigate} />
+      <CtaSection
+        onNavigate={onNavigate}
+        title={pageContent.sections.ctaTitle || undefined}
+        subtitle={pageContent.sections.ctaSubtitle || undefined}
+      />
     </div>
   );
 }

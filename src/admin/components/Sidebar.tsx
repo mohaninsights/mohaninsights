@@ -22,6 +22,11 @@ import {
   PanelLeftOpen,
   X,
   ArrowLeft,
+  PhoneCall,
+  Home,
+  Info,
+  Mail,
+  User,
 } from "lucide-react";
 import type { AdminRoute } from "../types";
 import { useAdmin, adminRouteToPath } from "../AdminContext";
@@ -40,6 +45,7 @@ export const SIDEBAR_GROUPS: NavGroup[] = [
     label: "Agency Management",
     items: [
       { id: "leads", name: "Leads / CRM", icon: Users },
+      { id: "contact-activity", name: "Calls, WhatsApp & Mail", icon: PhoneCall },
       { id: "clients", name: "Clients", icon: Briefcase },
       { id: "projects", name: "Projects", icon: FolderKanban },
       { id: "tasks", name: "Tasks", icon: CheckSquare },
@@ -47,13 +53,25 @@ export const SIDEBAR_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: "Website Management",
+    label: "Website Pages",
     items: [
-      { id: "services", name: "Services", icon: Layers },
-      { id: "portfolio", name: "Projects Portfolio", icon: Grid2x2 },
-      { id: "case-studies", name: "Case Studies", icon: BookOpen },
+      { id: "page-home", name: "Home Page", icon: Home },
+      { id: "page-services", name: "Services Page", icon: Layers },
+      { id: "page-case-studies", name: "Case Studies Page", icon: BookOpen },
+      { id: "page-work", name: "Our Work Page", icon: Grid2x2 },
+      { id: "page-blogs", name: "Blogs Page", icon: FileEdit },
+      { id: "page-about", name: "About Page", icon: Info },
+      { id: "page-contact", name: "Contact Page", icon: Mail },
+      { id: "page-founder", name: "Founder Portfolio", icon: User },
+    ],
+  },
+  {
+    label: "Website Content",
+    items: [
+      { id: "services", name: "Services Items", icon: Layers },
+      { id: "portfolio", name: "Portfolio Items", icon: Grid2x2 },
+      { id: "case-studies", name: "Case Studies Data", icon: BookOpen },
       { id: "blog", name: "Blog Manager", icon: FileEdit },
-      { id: "pages", name: "Pages Manager", icon: FileText },
       { id: "testimonials", name: "Testimonials", icon: Quote },
       { id: "media", name: "Media Library", icon: ImageIcon },
     ],
@@ -89,8 +107,9 @@ export default function Sidebar({
   mobileOpen,
   onCloseMobile,
 }: SidebarProps) {
-  const { route, navigate, leads } = useAdmin();
+  const { route, navigate, leads, contactEvents } = useAdmin();
   const newLeadsCount = leads.filter((l) => l.status === "New").length;
+  const directClicksCount = contactEvents.length;
 
   const renderContent = (isMobile: boolean) => {
     const isNarrow = !isMobile && collapsed;
@@ -196,6 +215,11 @@ export default function Sidebar({
                     {!isNarrow && item.id === "leads" && newLeadsCount > 0 && (
                       <span className="ml-auto px-1.5 py-0.5 rounded-full bg-[#2F5BFF] text-white text-[10px] font-mono font-semibold leading-none tabular-nums">
                         {newLeadsCount}
+                      </span>
+                    )}
+                    {!isNarrow && item.id === "contact-activity" && directClicksCount > 0 && (
+                      <span className="ml-auto px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-mono font-semibold leading-none tabular-nums">
+                        {directClicksCount}
                       </span>
                     )}
                   </a>

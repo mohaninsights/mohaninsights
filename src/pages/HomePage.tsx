@@ -18,11 +18,12 @@ import {
 import { publicDb } from "../lib/firebase";
 import { useResolvedBlogImage } from "../lib/blogImages";
 import { usePageSeo } from "../lib/seo";
-import { usePageContent, usePublicCms } from "../lib/publicCms";
+import { usePageContent, usePublicCms, useResolvedCmsImage } from "../lib/publicCms";
 import type { BlogPost } from "../admin/types";
 import { Reveal } from "../components/agency/AgencyUI";
 import CtaSection from "../components/agency/CtaSection";
 import ClarityCtaBlock from "../components/agency/ClarityCtaBlock";
+import GrowthPreviewLab from "../components/agency/GrowthPreviewLab";
 
 function estimateBlogMinutes(content: string): number {
   const words = (content || "")
@@ -125,6 +126,15 @@ export default function HomePage({ onNavigate }: HomePageProps) {
   const [insightsLoaded, setInsightsLoaded] = useState(false);
   const { services: liveServices } = usePublicCms();
   const homeContent = usePageContent("home");
+  const heroImageSrc = useResolvedCmsImage(homeContent.heroImage, AGENCY_MEDIA.prismHero);
+  const founderImageSrc = useResolvedCmsImage(
+    homeContent.sections.founderImage,
+    FOUNDER.portrait
+  );
+  const heroLines =
+    homeContent.heroLines.length > 0
+      ? homeContent.heroLines
+      : ["Make Your", "Brand Impossible", "To Ignore."];
 
   const acharyaStudy = CASE_STUDIES.find((c) => c.slug === "acharya-ganesh") ?? CASE_STUDIES[0];
   const hanishStudy = CASE_STUDIES.find((c) => c.slug === "hanish-bagga") ?? CASE_STUDIES[1];
@@ -276,7 +286,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                   className="inline-block w-2.5 h-4 bg-[#0B28F5] -skew-x-[16deg]"
                 />
                 <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0B28F5]">
-                  Digital Growth Agency · Delhi
+                  {homeContent.sections.heroEyebrow || "Digital Growth Agency · Delhi"}
                 </span>
                 <span aria-hidden="true" className="hidden sm:block h-px w-10 bg-[#040A1C]/25" />
               </motion.div>
@@ -287,21 +297,29 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 transition={{ duration: 0.55, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
                 className="font-editorial font-bold uppercase text-[clamp(3.1rem,5.9vw,5.4rem)] leading-[0.92] tracking-[-0.015em] text-[#040A1C]"
               >
-                Make Your
-                <br />
-                Brand Impossible
-                <br />
-                <span className="relative inline-block">
-                  To Ignore.
-                  <motion.span
-                    aria-hidden="true"
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.7, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                    style={{ transformOrigin: "left" }}
-                    className="absolute left-0 right-0 -bottom-1 h-[5px] sm:h-[6px] bg-[#0B28F5]"
-                  />
-                </span>
+                {heroLines.map((line, i) => {
+                  const isLast = i === heroLines.length - 1;
+                  return (
+                    <span key={`${line}-${i}`}>
+                      {i > 0 && <br />}
+                      {isLast ? (
+                        <span className="relative inline-block">
+                          {line}
+                          <motion.span
+                            aria-hidden="true"
+                            initial={{ scaleX: 0 }}
+                            animate={{ scaleX: 1 }}
+                            transition={{ duration: 0.7, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                            style={{ transformOrigin: "left" }}
+                            className="absolute left-0 right-0 -bottom-1 h-[5px] sm:h-[6px] bg-[#0B28F5]"
+                          />
+                        </span>
+                      ) : (
+                        line
+                      )}
+                    </span>
+                  );
+                })}
               </motion.h1>
 
               <motion.p
@@ -328,7 +346,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                   }}
                   className="group inline-flex items-center gap-3 px-7 py-3.5 rounded-none bg-[#0B28F5] hover:bg-[#081EC9] text-white font-sans font-semibold text-sm transition-all shadow-[5px_5px_0_#040A1C] hover:shadow-[2px_2px_0_#040A1C] hover:translate-x-[3px] hover:translate-y-[3px] whitespace-nowrap"
                 >
-                  Explore Services
+                  {homeContent.sections.heroPrimaryCta || "Explore Services"}
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                 </a>
                 <a
@@ -339,7 +357,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                   }}
                   className="group inline-flex items-center gap-3 px-7 py-3.5 rounded-none border border-[#040A1C] bg-[#F7F5F0]/80 hover:bg-[#040A1C] hover:text-white text-[#040A1C] font-sans font-semibold text-sm transition-colors whitespace-nowrap"
                 >
-                  View Our Work
+                  {homeContent.sections.heroSecondaryCta || "View Our Work"}
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                 </a>
               </motion.div>
@@ -375,7 +393,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 
               <div className="group relative aspect-[16/10] lg:aspect-[16/11] lg:max-h-[min(480px,calc(100svh-196px))] w-full overflow-hidden bg-[#EFECE5] border border-[#CFCAC0] shadow-[0_24px_60px_-28px_rgba(4,10,28,0.28)]">
                 <motion.img
-                  src={AGENCY_MEDIA.prismHero}
+                  src={heroImageSrc}
                   alt="Cobalt glass growth prisms viewed through a brushed silver magnifying glass"
                   referrerPolicy="no-referrer"
                   whileHover={{ scale: 1.035 }}
@@ -581,17 +599,18 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 <div className="flex items-center gap-3">
                   <span aria-hidden="true" className="inline-block w-2 h-3.5 bg-[#0B28F5] -skew-x-[16deg]" />
                   <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#040A1C]">
-                    Services
+                    {homeContent.sections.servicesEyebrow || "Services"}
                   </span>
                 </div>
                 <h2 className="font-editorial font-bold uppercase text-5xl sm:text-[3.5rem] leading-[0.94] tracking-[-0.01em] text-[#040A1C]">
-                  Growth Solutions For Ambitious Brands.
+                  {homeContent.sections.servicesHeading || "Growth Solutions For Ambitious Brands."}
                 </h2>
               </div>
 
               <div className="space-y-4">
                 <p className="text-[14.5px] text-[#2F3748] leading-relaxed max-w-xs">
-                  Explore Any Discipline to See How We Execute It — From Technical Audits to Full SEO-Ready Builds.
+                  {homeContent.sections.servicesSubtext ||
+                    "Explore Any Discipline to See How We Execute It — From Technical Audits to Full SEO-Ready Builds."}
                 </p>
                 <a
                   href="/services"
@@ -806,7 +825,10 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* 5. OUR PROCESS — MIDNIGHT EDITORIAL BAND */}
+      {/* 5B. INTERACTIVE GROWTH PREVIEW LAB — SERP, INSTAGRAM 9-POST & GOOGLE ADS */}
+      <GrowthPreviewLab onNavigate={onNavigate} />
+
+      {/* 6. OUR PROCESS — MIDNIGHT EDITORIAL BAND */}
       <section className="relative bg-[#030818] text-white py-16 sm:py-22 border-t-4 border-t-[#0B28F5] overflow-hidden">
         {/* Soft architectural cobalt spotlight & subtle diagonal slash */}
         <div
@@ -836,7 +858,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 <span aria-hidden="true" className="h-px w-12 bg-white/25" />
               </div>
               <h2 className="font-editorial font-bold uppercase text-4xl sm:text-5xl leading-[0.95] text-white">
-                Disciplined execution from audit to growth.
+                {homeContent.sections.processHeading || "Disciplined execution from audit to growth."}
               </h2>
               <span aria-hidden="true" className="block w-14 h-[5px] bg-[#0B28F5]" />
             </div>
@@ -895,7 +917,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
               <span aria-hidden="true" className="h-px w-8 sm:w-12 bg-[#040A1C]/35" />
             </div>
             <h2 className="font-editorial font-bold uppercase text-4xl sm:text-5xl leading-[0.95] text-[#040A1C]">
-              Honest work over agency hype.
+              {homeContent.sections.whyUsHeading || "Honest work over agency hype."}
             </h2>
             <span aria-hidden="true" className="block w-14 h-[5px] bg-[#0B28F5] mt-1" />
           </Reveal>
@@ -973,7 +995,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 
                 <div className="group relative aspect-[4/5] w-full overflow-hidden border-[1.5px] border-[#040A1C] bg-[#EFECE5] shadow-[0_22px_50px_-28px_rgba(4,10,28,0.34)]">
                   <img
-                    src={FOUNDER.portrait}
+                    src={founderImageSrc}
                     alt="Mohan Kumar — Founder of MohanInsights"
                     loading="lazy"
                     decoding="async"
@@ -1024,7 +1046,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 {FOUNDER.role} · {FOUNDER.location}
               </p>
               <p className="text-[15.5px] text-[#32394A] leading-[1.7] max-w-2xl">
-                {FOUNDER.summary}
+                {homeContent.sections.founderSummary || FOUNDER.summary}
               </p>
               <div className="pt-2 flex flex-wrap items-center gap-4">
                 <a
@@ -1081,7 +1103,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 <span aria-hidden="true" className="h-px w-12 bg-[#040A1C]/35" />
               </div>
               <h2 className="font-editorial font-bold uppercase text-4xl sm:text-5xl leading-[0.95] text-[#040A1C]">
-                Practical SEO guides and notes.
+                {homeContent.sections.blogsHeading || "Practical SEO guides and notes."}
               </h2>
               <span aria-hidden="true" className="block w-14 h-[5px] bg-[#0B28F5]" />
               <div className="pt-2">
@@ -1240,7 +1262,11 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* 8. MIDNIGHT COBALT PRISM CTA */}
-      <CtaSection onNavigate={onNavigate} />
+      <CtaSection
+        onNavigate={onNavigate}
+        title={homeContent.sections.ctaTitle || undefined}
+        buttonLabel={homeContent.sections.ctaButton || undefined}
+      />
     </div>
   );
 }

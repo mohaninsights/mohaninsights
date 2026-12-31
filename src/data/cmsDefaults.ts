@@ -6,9 +6,9 @@ export const DEFAULT_SITE_PAGES: SitePage[] = [
     id: "home",
     name: "Home Page",
     path: "/",
-    heroTitle: "Grow Your Brand.\nOwn Your Digital Future.",
+    heroTitle: "Make Your\nBrand Impossible\nTo Ignore.",
     heroSubtitle:
-      "Strategic SEO, content marketing and modern web solutions for growing businesses.",
+      "SEO, Content and Digital Experiences That Create Visibility, Drive Real Growth and Build Lasting Brand Value.",
     metaTitle: "MohanInsights — Digital Growth Agency | SEO & Web Solutions",
     metaDescription:
       "MohanInsights is a digital growth agency helping businesses across India, the UK, UAE, and USA strengthen organic visibility through SEO, technical audits, content, and web solutions.",

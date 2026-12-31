@@ -18,7 +18,7 @@ import { BRAND } from "../data/agencyData";
 import { publicDb } from "../lib/firebase";
 import type { Lead } from "../admin/types";
 import { usePageSeo } from "../lib/seo";
-import { usePageContent, usePublicCms } from "../lib/publicCms";
+import { usePageContent, usePublicCms, useResolvedCmsImage } from "../lib/publicCms";
 import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
 import { EditorialHeroBackdrop } from "../components/agency/EditorialHeroBackdrop";
 import { ContactEnvelopeVisual } from "../components/agency/BannerVisuals";
@@ -30,6 +30,7 @@ interface ContactPageProps {
 export default function ContactPage({ onNavigate }: ContactPageProps) {
   const { services: liveServices } = usePublicCms();
   const pageContent = usePageContent("contact");
+  const customHeroImg = useResolvedCmsImage(pageContent.heroImage, "");
   const heroLine1 = pageContent.heroLines[0] || "Have a Vision?";
   const heroLine2 = pageContent.heroLines[1] || "Let's Make It Happen.";
 
@@ -189,7 +190,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                   }}
                   className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-none bg-[#0B28F5] hover:bg-[#081EC9] text-white font-sans font-semibold text-sm transition-all shadow-[5px_5px_0_#040A1C] hover:shadow-[2px_2px_0_#040A1C] hover:translate-x-[3px] hover:translate-y-[3px]"
                 >
-                  Send a Message
+                  {pageContent.sections.heroButton || "Send a Message"}
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                 </a>
                 <a
@@ -208,7 +209,17 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
             </motion.div>
 
             <div className="lg:col-span-6">
-              <ContactEnvelopeVisual />
+              {customHeroImg ? (
+                <div className="relative border-[1.5px] border-[#040A1C] bg-[#EFECE5] aspect-[16/10] overflow-hidden shadow-[6px_6px_0_#0B28F5]">
+                  <img
+                    src={customHeroImg}
+                    alt={`${heroLine1} ${heroLine2}`}
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
+              ) : (
+                <ContactEnvelopeVisual />
+              )}
             </div>
           </div>
         </div>
@@ -312,8 +323,8 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                   Project Enquiry
                 </h2>
                 <p className="text-sm text-[#5A6780]">
-                  Submit Your Project Details Below — Your Enquiry Goes Straight to Our Team
-                  Dashboard Without Needing to Open an Email App.
+                  {pageContent.sections.formIntro ||
+                    "Submit Your Project Details Below — Your Enquiry Goes Straight to Our Team Dashboard Without Needing to Open an Email App."}
                 </p>
               </div>
 

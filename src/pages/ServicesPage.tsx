@@ -3,7 +3,7 @@ import { motion } from "motion/react";
 import { ArrowRight, Check } from "lucide-react";
 import { BRAND, PROCESS_STEPS } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
-import { usePageContent, usePublicCms } from "../lib/publicCms";
+import { usePageContent, usePublicCms, useResolvedCmsImage } from "../lib/publicCms";
 import { Breadcrumbs, Reveal } from "../components/agency/AgencyUI";
 import { EditorialHeroBackdrop } from "../components/agency/EditorialHeroBackdrop";
 import { ServicesTilesVisual } from "../components/agency/BannerVisuals";
@@ -16,6 +16,7 @@ interface ServicesPageProps {
 export default function ServicesPage({ onNavigate }: ServicesPageProps) {
   const { services } = usePublicCms();
   const pageContent = usePageContent("services");
+  const customHeroImg = useResolvedCmsImage(pageContent.heroImage, "");
   const heroLine1 = pageContent.heroLines[0] || "Smart Strategies.";
   const heroLine2 = pageContent.heroLines[1] || "Powerful Digital Solutions.";
 
@@ -98,14 +99,24 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
                   }}
                   className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-none bg-[#0B28F5] hover:bg-[#081EC9] text-white font-sans font-semibold text-sm transition-all shadow-[5px_5px_0_#040A1C] hover:shadow-[2px_2px_0_#040A1C] hover:translate-x-[3px] hover:translate-y-[3px]"
                 >
-                  Explore All Services
+                  {pageContent.sections.heroButton || "Explore All Services"}
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                 </a>
               </div>
             </motion.div>
 
             <div className="lg:col-span-7">
-              <ServicesTilesVisual onNavigate={onNavigate} />
+              {customHeroImg ? (
+                <div className="relative border-[1.5px] border-[#040A1C] bg-[#EFECE5] aspect-[16/10] overflow-hidden shadow-[6px_6px_0_#0B28F5]">
+                  <img
+                    src={customHeroImg}
+                    alt={`${heroLine1} ${heroLine2}`}
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
+              ) : (
+                <ServicesTilesVisual onNavigate={onNavigate} />
+              )}
             </div>
           </div>
         </div>
@@ -316,8 +327,11 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
 
       <CtaSection
         onNavigate={onNavigate}
-        title="Not sure which service fits first?"
-        subtitle="Share Your Website URL and Goals. We'll Outline a Clear, Prioritised Starting Scope."
+        title={pageContent.sections.ctaTitle || "Not sure which service fits first?"}
+        subtitle={
+          pageContent.sections.ctaSubtitle ||
+          "Share Your Website URL and Goals. We'll Outline a Clear, Prioritised Starting Scope."
+        }
         buttonLabel="Request a Scope Review"
       />
     </div>

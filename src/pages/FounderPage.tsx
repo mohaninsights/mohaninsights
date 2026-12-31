@@ -3,7 +3,7 @@ import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Download, Mail, MessageCircle, Phone, Printer } from "lucide-react";
 import { BRAND, CASE_STUDIES, FOUNDER } from "../data/agencyData";
 import { usePageSeo } from "../lib/seo";
-import { usePageContent } from "../lib/publicCms";
+import { usePageContent, useResolvedCmsImage } from "../lib/publicCms";
 import { Breadcrumbs, ProjectFrame, Reveal } from "../components/agency/AgencyUI";
 import { EditorialHeroBackdrop } from "../components/agency/EditorialHeroBackdrop";
 import { ResumePreviewVisual } from "../components/agency/BannerVisuals";
@@ -107,12 +107,16 @@ const HERO_BY_SECTION: Record<
 
 export default function FounderPage({ section, onNavigate }: FounderPageProps) {
   const founderCms = usePageContent("founder");
+  const founderPortrait = useResolvedCmsImage(founderCms.heroImage, FOUNDER.portrait);
+  const founderRole = founderCms.sections.role || FOUNDER.role;
+  const founderLocation = founderCms.sections.location || FOUNDER.location;
+  const founderBio = founderCms.sections.bioSummary || FOUNDER.summary;
   const seo = SEO_BY_SECTION[section];
   const baseHero = HERO_BY_SECTION[section];
   const hero =
     section === "about"
       ? {
-          eyebrow: baseHero.eyebrow,
+          eyebrow: `${FOUNDER.name} · ${founderLocation}`,
           line1: founderCms.heroLines[0] || baseHero.line1,
           line2: founderCms.heroLines[1] || baseHero.line2,
           description: founderCms.heroSubtitle || baseHero.description,
@@ -229,7 +233,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                     />
                     <div className="relative w-28 h-[142px] sm:w-32 sm:h-[160px] overflow-hidden border-[1.5px] border-[#040A1C] bg-[#EFECE5] shadow-[0_14px_30px_-18px_rgba(4,10,28,0.45)]">
                       <img
-                        src={FOUNDER.portrait}
+                        src={founderPortrait}
                         alt={FOUNDER.name}
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover object-top"
@@ -245,10 +249,10 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                       {FOUNDER.name}
                     </p>
                     <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#0B28F5]">
-                      {FOUNDER.role}
+                      {founderRole}
                     </p>
                     <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#545D72]">
-                      {FOUNDER.location}
+                      {founderLocation}
                     </p>
                   </div>
                 </div>
@@ -354,7 +358,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
 
               <div className="pt-4 lg:pt-3 border-t border-[#CFCAC0] max-w-lg flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.15em] text-[#545D72]">
                 <span>SEO · Technical · Content</span>
-                <span>{FOUNDER.location}</span>
+                <span>{founderLocation}</span>
               </div>
             </div>
 
@@ -394,7 +398,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
 
                   <div className="relative aspect-[4/5] w-full overflow-hidden border-[1.5px] border-[#040A1C] bg-[#EFECE5] shadow-[0_22px_50px_-28px_rgba(4,10,28,0.32)]">
                     <img
-                      src={FOUNDER.portrait}
+                      src={founderPortrait}
                       alt={FOUNDER.name}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover object-top"
@@ -405,7 +409,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                           {FOUNDER.name}
                         </p>
                         <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8DA9FF] mt-0.5 truncate">
-                          Founder · SEO Executive
+                          {founderRole}
                         </p>
                       </div>
                       <span
@@ -434,7 +438,7 @@ export default function FounderPage({ section, onNavigate }: FounderPageProps) {
                   Practical SEO Specialist Behind {BRAND.name}
                 </h2>
                 <p className="text-base sm:text-lg text-[#3F4C63] leading-relaxed">
-                  {FOUNDER.summary}
+                  {founderBio}
                 </p>
                 <p className="text-base text-[#4D5A72] leading-relaxed">
                   Outside of Day-to-Day Execution, I Focus on Sharpening Technical Site Audit

@@ -219,16 +219,32 @@ service cloud.firestore {
 
     function isValidSitePage(data) {
       return data.keys().hasAll(['id', 'name', 'path', 'heroTitle', 'heroSubtitle', 'metaTitle', 'metaDescription', 'status', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'name', 'path', 'heroTitle', 'heroSubtitle', 'metaTitle', 'metaDescription', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'path', 'heroTitle', 'heroSubtitle', 'heroImage', 'sectionsJson', 'metaTitle', 'metaDescription', 'status', 'updatedAt'])
         && isValidId(data.id)
         && isNonEmptyStr(data.name, 120)
         && isNonEmptyStr(data.path, 160)
         && isStr(data.heroTitle, 240)
         && isStr(data.heroSubtitle, 600)
+        && (!('heroImage' in data) || isStr(data.heroImage, 1000))
+        && (!('sectionsJson' in data) || isStr(data.sectionsJson, 16000))
         && isStr(data.metaTitle, 180)
         && isStr(data.metaDescription, 400)
         && data.status in ['Published', 'Draft']
         && isStr(data.updatedAt, 40);
+    }
+
+    function isValidContactEvent(data) {
+      return data.keys().hasAll(['id', 'channel', 'target', 'pagePath', 'buttonLabel', 'device', 'screenSize', 'referrer', 'createdAt'])
+        && data.keys().hasOnly(['id', 'channel', 'target', 'pagePath', 'buttonLabel', 'device', 'screenSize', 'referrer', 'createdAt'])
+        && isValidId(data.id)
+        && data.channel in ['Call', 'WhatsApp', 'Email']
+        && isNonEmptyStr(data.target, 300)
+        && isNonEmptyStr(data.pagePath, 200)
+        && isStr(data.buttonLabel, 200)
+        && data.device in ['Mobile', 'Tablet', 'Desktop']
+        && isStr(data.screenSize, 40)
+        && isStr(data.referrer, 300)
+        && isNonEmptyStr(data.createdAt, 40);
     }
 
     function isValidTestimonial(data) {
@@ -410,7 +426,7 @@ service cloud.firestore {
       allow get: if isValidId(pageId) && (existing().status == 'Published' || isAdmin());
       allow list: if existing().status == 'Published' || isAdmin();
       allow create: if isValidId(pageId) && isAdmin() && isValidSitePage(incoming()) && incoming().id == pageId;
-      allow update: if isValidId(pageId) && isValidSitePage(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'path', 'heroTitle', 'heroSubtitle', 'metaTitle', 'metaDescription', 'status', 'updatedAt']);
+      allow update: if isValidId(pageId) && isValidSitePage(incoming()) && isAdmin() && incoming().id == existing().id && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'path', 'heroTitle', 'heroSubtitle', 'heroImage', 'sectionsJson', 'metaTitle', 'metaDescription', 'status', 'updatedAt']);
       allow delete: if isValidId(pageId) && isAdmin();
     }
 
@@ -468,6 +484,14 @@ service cloud.firestore {
       allow create: if isValidId(docId) && isAdmin() && isValidMetaSentinel(incoming()) && incoming().seededBy == request.auth.uid && incoming().seededAt == request.time;
       allow update: if isValidId(docId) && isValidMetaSentinel(incoming()) && isAdmin() && incoming().seededBy == existing().seededBy && incoming().seededAt == existing().seededAt && incoming().diff(existing()).affectedKeys().hasOnly(['seeded']);
       allow delete: if false;
+    }
+
+    match /contactEvents/{eventId} {
+      allow get: if isValidId(eventId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(eventId) && incoming().id == eventId && isValidContactEvent(incoming());
+      allow update: if false;
+      allow delete: if isValidId(eventId) && isAdmin();
     }
   }
 }

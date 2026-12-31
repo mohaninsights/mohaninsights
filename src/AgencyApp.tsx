@@ -12,6 +12,7 @@ import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
 import FounderPage, { type FounderSection } from "./pages/FounderPage";
 import { PublicCmsProvider } from "./lib/publicCms";
+import { initGlobalContactTracking } from "./lib/contactTracker";
 
 function normalizePath(path: string): string {
   const cleaned = path.replace(/\/+$/, "");
@@ -53,6 +54,10 @@ export default function AgencyApp() {
       window.history.replaceState({}, "", `${redirect}${window.location.search}${window.location.hash}`);
       setPathname(redirect);
     }
+  }, []);
+
+  useEffect(() => {
+    return initGlobalContactTracking();
   }, []);
 
   useEffect(() => {
