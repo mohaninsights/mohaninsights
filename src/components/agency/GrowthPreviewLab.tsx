@@ -1493,25 +1493,29 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
   return (
     <section
       id="growth-preview-lab"
-      className="relative text-white py-12 sm:py-16 border-b-[1.5px] border-[#040A1C] overflow-hidden"
-      style={{
-        background:
-          "linear-gradient(128deg, #0B28F5 0%, #0920C9 56%, #051387 100%)",
-      }}
+      className="relative bg-white text-[#040A1C] py-12 sm:py-16 border-b-[1.5px] border-[#040A1C] overflow-hidden"
     >
-      {/* Subtle architectural drafting grid matching Cobalt Prism identity */}
+      {/* Faint architectural drafting grid & subtle warm-cool tonal atmosphere */}
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-0 opacity-[0.14]"
+        className="pointer-events-none select-none absolute inset-0"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(255,255,255,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.22) 1px, transparent 1px)",
+            "radial-gradient(620px circle at 10% 12%, rgba(226, 217, 200, 0.42), transparent 65%), radial-gradient(560px circle at 92% 88%, rgba(11, 40, 245, 0.045), transparent 65%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute inset-0 opacity-[0.45]"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(4,10,28,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(4,10,28,0.045) 1px, transparent 1px)",
           backgroundSize: "56px 56px",
         }}
       />
       <div
         aria-hidden="true"
-        className="hidden lg:block pointer-events-none absolute -top-12 right-[18%] w-px h-[130%] bg-white/20 -skew-x-[18deg]"
+        className="hidden lg:block pointer-events-none absolute -top-12 right-[18%] w-px h-[130%] bg-[#0B28F5]/12 -skew-x-[18deg]"
       />
 
       <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 space-y-6">
@@ -1521,13 +1525,13 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
             <div className="flex items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="inline-block w-2 h-3 bg-white -skew-x-[16deg]"
+                className="inline-block w-2 h-3 bg-[#0B28F5] -skew-x-[16deg]"
               />
-              <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.2em] text-white/85">
+              <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#5D6475]">
                 Live Preview
               </span>
             </div>
-            <h2 className="font-editorial font-bold uppercase text-4xl sm:text-5xl leading-[0.94] text-white">
+            <h2 className="font-editorial font-bold uppercase text-4xl sm:text-5xl leading-[0.94] text-[#040A1C]">
               Explore. Experiment. Grow.
             </h2>
           </div>
@@ -1535,7 +1539,7 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
           <div
             role="tablist"
             aria-label="Choose a growth preview studio"
-            className="grid grid-cols-3 sm:inline-flex rounded-2xl border border-white/15 bg-[#030818] p-1.5 gap-1 shadow-[0_10px_28px_-12px_rgba(4,10,28,0.65)]"
+            className="grid grid-cols-3 sm:inline-flex rounded-2xl border border-[#DAD5CB] bg-[#F7F5F0] p-1.5 gap-1 shadow-[0_8px_22px_-16px_rgba(4,10,28,0.22)]"
           >
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id;
@@ -1548,8 +1552,8 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
                   onClick={() => setActiveTab(tab.id)}
                   className={`px-3 sm:px-4 py-2 rounded-xl text-center transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center gap-2 ${
                     isActive
-                      ? "bg-[#F7F5F0] text-[#040A1C] shadow-sm"
-                      : "bg-transparent text-white/85 hover:text-white hover:bg-white/10"
+                      ? "bg-[#040A1C] text-white shadow-[0_4px_12px_-4px_rgba(4,10,28,0.35)]"
+                      : "bg-transparent text-[#3A4154] hover:text-[#040A1C] hover:bg-white/80"
                   }`}
                 >
                   {tab.id === "serp" && <GoogleGLogo className="w-4 h-4 shrink-0" />}
@@ -1564,21 +1568,21 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
           </div>
         </Reveal>
 
-        {/* Main Compact Studio Box */}
-        <div className="border-[1.5px] border-[#040A1C] bg-[#F7F5F0] text-[#040A1C] shadow-[7px_7px_0_#040A1C]">
+        {/* Main Compact Studio Box — overflow visible so searchable dropdown isn't clipped */}
+        <div className="rounded-2xl border border-[#CFCAC0] bg-[#F7F5F0] text-[#040A1C] shadow-[0_24px_60px_-28px_rgba(4,10,28,0.2)]">
           {/* Shared 1-Row Quick Input Strip (Only Website Link + Searchable Category Dropdown!) */}
-          <div className="bg-[#030818] text-white px-4 sm:px-6 py-4 border-b-[1.5px] border-[#040A1C] grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div className="rounded-t-2xl bg-[#030818] text-white px-4 sm:px-6 py-4 border-b border-white/10 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
             {/* Website Link Input */}
             <div className="md:col-span-5 space-y-1">
               <label
                 htmlFor="lab-website-input"
-                className="block font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8DA9FF]"
+                className="block font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#B4BCCB]"
               >
                 Website Link
               </label>
               <div className="relative">
                 <Globe
-                  className="w-4 h-4 text-[#8DA9FF] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-[#6E768A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -1588,7 +1592,7 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
                   maxLength={70}
                   onChange={(e) => setWebsiteInput(e.target.value)}
                   placeholder={`e.g. ${activeCategory.defaultDomain}`}
-                  className="w-full pl-9 pr-8 py-2.5 bg-white text-sm font-mono text-[#040A1C] placeholder:text-[#7B8396] border border-transparent focus:border-[#0B28F5] focus:outline-none"
+                  className="w-full pl-9 pr-8 py-2.5 rounded-lg bg-white text-sm font-mono text-[#040A1C] placeholder:text-[#7B8396] border border-transparent focus:border-[#4F77FF] focus:outline-none"
                 />
                 {websiteInput && (
                   <button
@@ -1607,13 +1611,13 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
             <div className="md:col-span-5 space-y-1 relative" ref={dropdownRef}>
               <label
                 htmlFor="lab-category-search"
-                className="block font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8DA9FF]"
+                className="block font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#B4BCCB]"
               >
                 Business Category
               </label>
               <div className="relative">
                 <Search
-                  className="w-4 h-4 text-[#5D6475] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-[#6E768A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -1635,7 +1639,7 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
                   }}
                   onKeyDown={handleCategoryKeyDown}
                   placeholder="Type to search (e.g. Gym, Grocery)..."
-                  className="w-full pl-9 pr-9 py-2.5 bg-white text-sm font-semibold text-[#040A1C] placeholder:text-[#7B8396] placeholder:font-normal border border-transparent focus:border-[#0B28F5] focus:outline-none"
+                  className="w-full pl-9 pr-9 py-2.5 rounded-lg bg-white text-sm font-semibold text-[#040A1C] placeholder:text-[#7B8396] placeholder:font-normal border border-transparent focus:border-[#4F77FF] focus:outline-none"
                 />
                 <button
                   type="button"
@@ -1658,7 +1662,7 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
                 <ul
                   id="lab-category-listbox"
                   role="listbox"
-                  className="absolute left-0 right-0 top-[calc(100%+4px)] z-40 max-h-56 overflow-y-auto bg-white text-[#040A1C] border-[1.5px] border-[#040A1C] shadow-[5px_5px_0_rgba(4,10,28,0.28)]"
+                  className="absolute left-0 right-0 top-[calc(100%+6px)] z-40 max-h-56 overflow-y-auto rounded-xl bg-white text-[#040A1C] border border-[#CFCAC0] shadow-[0_18px_36px_-14px_rgba(4,10,28,0.28)] py-1"
                 >
                   {filteredCategories.map((cat, idx) => {
                     const isSelected = !customCategoryLabel && cat.id === selectedCatId;
@@ -1703,7 +1707,7 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
               <button
                 type="button"
                 onClick={() => setVariantIdx((v) => v + 1)}
-                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 bg-[#0B28F5] hover:bg-[#1E3CFF] text-white text-xs font-sans font-semibold border border-[#4F77FF] cursor-pointer whitespace-nowrap transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-[#F7F5F0] hover:bg-[#0B28F5] text-[#040A1C] hover:text-white text-xs font-sans font-semibold border border-white/15 cursor-pointer whitespace-nowrap transition-colors"
               >
                 <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                 New Copy
@@ -1712,7 +1716,7 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
           </div>
 
           {/* Live Stage Area — Tight, Zero Wasted Height */}
-          <div className="p-4 sm:p-6 bg-[#F7F5F0]">
+          <div className="p-4 sm:p-6 bg-[#F7F5F0] rounded-b-2xl">
             <AnimatePresence mode="wait">
               {/* TAB 1: GOOGLE SERP PREVIEW — DESKTOP + MOBILE SIDE-BY-SIDE */}
               {activeTab === "serp" && (
@@ -1729,7 +1733,7 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
                     {/* DESKTOP / LAPTOP PREVIEW */}
                     <div className="lg:col-span-8 flex flex-col">
                       <div className="flex items-center gap-1.5 mb-1.5 px-0.5 text-[#32394A]">
-                        <Monitor className="w-3.5 h-3.5 text-[#0B28F5]" aria-hidden="true" />
+                        <Monitor className="w-3.5 h-3.5 text-[#4D5156]" aria-hidden="true" />
                         <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em]">
                           Desktop / Laptop
                         </span>
@@ -1768,7 +1772,7 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
 
                           <div className="space-y-1.5">
                             <div className="flex items-center gap-2.5">
-                              <div className="w-7 h-7 rounded-full bg-[#0B28F5] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+                              <div className="w-7 h-7 rounded-full bg-[#040A1C] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
                                 {getInitials(brandName)}
                               </div>
                               <div className="min-w-0 leading-tight">
@@ -1802,7 +1806,7 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
                     {/* MOBILE PREVIEW */}
                     <div className="lg:col-span-4 flex flex-col">
                       <div className="flex items-center gap-1.5 mb-1.5 px-0.5 text-[#32394A]">
-                        <Smartphone className="w-3.5 h-3.5 text-[#0B28F5]" aria-hidden="true" />
+                        <Smartphone className="w-3.5 h-3.5 text-[#4D5156]" aria-hidden="true" />
                         <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em]">
                           Mobile
                         </span>
@@ -1833,7 +1837,7 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
 
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
-                              <div className="w-6 h-6 rounded-full bg-[#0B28F5] text-white text-[9px] font-bold flex items-center justify-center shrink-0">
+                              <div className="w-6 h-6 rounded-full bg-[#040A1C] text-white text-[9px] font-bold flex items-center justify-center shrink-0">
                                 {getInitials(brandName)}
                               </div>
                               <div className="min-w-0 leading-tight">
@@ -1881,7 +1885,7 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
                   <div className="lg:col-span-8 flex flex-col">
                     <div className="flex items-center justify-between gap-2 mb-1.5 px-0.5 text-[#32394A]">
                       <div className="flex items-center gap-1.5">
-                        <Monitor className="w-3.5 h-3.5 text-[#0B28F5]" aria-hidden="true" />
+                        <Monitor className="w-3.5 h-3.5 text-[#4D5156]" aria-hidden="true" />
                         <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em]">
                           Desktop / Laptop
                         </span>
@@ -2009,7 +2013,7 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
                   {/* MOBILE INSTAGRAM PREVIEW */}
                   <div className="lg:col-span-4 flex flex-col">
                     <div className="flex items-center gap-1.5 mb-1.5 px-0.5 text-[#32394A]">
-                      <Smartphone className="w-3.5 h-3.5 text-[#0B28F5]" aria-hidden="true" />
+                      <Smartphone className="w-3.5 h-3.5 text-[#4D5156]" aria-hidden="true" />
                       <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em]">
                         Mobile
                       </span>
@@ -2135,7 +2139,7 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
                     {/* DESKTOP / LAPTOP AD */}
                     <div className="lg:col-span-8 flex flex-col">
                       <div className="flex items-center gap-1.5 mb-1.5 px-0.5 text-[#32394A]">
-                        <Monitor className="w-3.5 h-3.5 text-[#0B28F5]" aria-hidden="true" />
+                        <Monitor className="w-3.5 h-3.5 text-[#4D5156]" aria-hidden="true" />
                         <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em]">
                           Desktop / Laptop
                         </span>
@@ -2158,7 +2162,7 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
                             <p className="text-[12px] font-bold text-[#202124]">Sponsored</p>
 
                             <div className="flex items-center gap-2.5">
-                              <div className="w-7 h-7 rounded-full bg-[#0B28F5] text-white font-bold text-[10px] flex items-center justify-center shrink-0">
+                              <div className="w-7 h-7 rounded-full bg-[#040A1C] text-white font-bold text-[10px] flex items-center justify-center shrink-0">
                                 {getInitials(brandName)}
                               </div>
                               <div className="min-w-0 leading-tight">
@@ -2205,7 +2209,7 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
                     {/* MOBILE AD */}
                     <div className="lg:col-span-4 flex flex-col">
                       <div className="flex items-center gap-1.5 mb-1.5 px-0.5 text-[#32394A]">
-                        <Smartphone className="w-3.5 h-3.5 text-[#0B28F5]" aria-hidden="true" />
+                        <Smartphone className="w-3.5 h-3.5 text-[#4D5156]" aria-hidden="true" />
                         <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em]">
                           Mobile
                         </span>
@@ -2220,7 +2224,7 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
                             <p className="text-[10.5px] font-bold text-[#202124]">Sponsored</p>
 
                             <div className="flex items-center gap-2">
-                              <div className="w-6 h-6 rounded-full bg-[#0B28F5] text-white font-bold text-[9px] flex items-center justify-center shrink-0">
+                              <div className="w-6 h-6 rounded-full bg-[#040A1C] text-white font-bold text-[9px] flex items-center justify-center shrink-0">
                                 {getInitials(brandName)}
                               </div>
                               <div className="min-w-0 leading-tight">
@@ -2272,7 +2276,7 @@ export default function GrowthPreviewLab({ onNavigate }: GrowthPreviewLabProps) 
                   e.preventDefault();
                   onNavigate("/contact");
                 }}
-                className="group inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#040A1C] hover:bg-[#0B28F5] text-white text-xs sm:text-sm font-sans font-semibold transition-colors whitespace-nowrap shrink-0"
+                className="group inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#040A1C] hover:bg-[#0B28F5] text-white text-xs sm:text-sm font-sans font-semibold transition-colors whitespace-nowrap shrink-0"
               >
                 {ctaCopy[activeTab].btn}
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />

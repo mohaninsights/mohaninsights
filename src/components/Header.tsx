@@ -68,29 +68,14 @@ export default function Header({ onNavClick }: HeaderProps) {
             e.preventDefault();
             handleLinkClick("home");
           }}
-          className="inline-flex items-center gap-2.5 font-display font-bold text-lg tracking-tight text-[var(--text-main)] hover:text-white transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center whitespace-nowrap shrink-0"
         >
-          <svg
-            viewBox="0 0 28 28"
-            className="w-7 h-7 shrink-0 drop-shadow-[0_0_12px_rgba(61,107,255,0.45)]"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id="brandMGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#6090FF" />
-                <stop offset="100%" stopColor="#6D5CFF" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M4 22V6.5a1.5 1.5 0 012.5-1.1L14 12.2l7.5-6.8A1.5 1.5 0 0124 6.5V22"
-              fill="none"
-              stroke="url(#brandMGrad)"
-              strokeWidth="3.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span>MohanInsights</span>
+          <img
+            src="/logo-full-dark.png"
+            alt="MohanInsights"
+            className="h-8 sm:h-9 w-auto object-contain select-none"
+            decoding="async"
+          />
         </a>
 
         {/* Zone 2: Clean single-line navigation links */}

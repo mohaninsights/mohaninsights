@@ -158,28 +158,13 @@ export function ProjectFrame({
 
 export function BrandMark({ light = false }: { light?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
-      <span
-        className={`font-sans font-extrabold text-[19px] tracking-[-0.03em] leading-none ${
-          light ? "text-[#040A1C]" : "text-white"
-        }`}
-      >
-        MohanInsights
-      </span>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 18 18"
-        fill="none"
-        className="w-[15px] h-[15px] shrink-0"
-      >
-        <path
-          d="M3 15L14.5 3.5M14.5 3.5H5.5M14.5 3.5V12.5"
-          stroke={light ? "#0B28F5" : "#496BFF"}
-          strokeWidth="3.2"
-          strokeLinecap="square"
-          strokeLinejoin="miter"
-        />
-      </svg>
+    <span className="inline-flex items-center whitespace-nowrap shrink-0">
+      <img
+        src={light ? "/logo-full.png" : "/logo-full-dark.png"}
+        alt="MohanInsights"
+        className="h-9 sm:h-10 w-auto object-contain select-none"
+        decoding="async"
+      />
     </span>
   );
 }
